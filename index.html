@@ -171,81 +171,9 @@ input[type=text]{background:#101a30;color:#9cc3ff;border-color:#27365a}label,.lo
 .tab-btn,.ax-seg button,.ax-btn.sec,.ax-ch button{background:#1b2744;color:#cfe0ff}.tab-btn.active,.ax-seg button.on{color:#fff}body.logado .tabs{background:rgba(14,22,40,.96)}
 .empty-msg{color:#7f90ad}#ax-card,.ax-bx{background:#16213a;color:#e6edf7}.ax-sk{background:linear-gradient(90deg,#16213a 25%,#1d2b4a 50%,#16213a 75%);background-size:200% 100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-/* Splash Screen CD-84 */
-#splash-cd84{
-  --sp-bg:#f4f4f8;--b1:#3a7bd5;--b2:#1c4a96;--b3:#12356e;
-  position:fixed;inset:0;z-index:99999;background:var(--sp-bg);
-  display:flex;align-items:center;justify-content:center;
-  transition:opacity .5s ease,visibility .5s ease;
-}
-@media(prefers-color-scheme:dark){#splash-cd84{--sp-bg:#0b1220}}
-#splash-cd84.sair{opacity:0;visibility:hidden;pointer-events:none}
-#splash-cd84 svg{width:min(78vw,360px);height:auto;display:block;overflow:visible}
-#splash-cd84 text{font-family:Montserrat,"Segoe UI",Arial,sans-serif;fill:#fff;text-anchor:middle;font-weight:800}
-#splash-cd84 .w{opacity:0}
-#splash-cd84.go .tile{animation:spTile .9s cubic-bezier(.2,1.2,.3,1) both;transform-origin:200px 200px}
-#splash-cd84.go .oring{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1s .5s cubic-bezier(.6,0,.2,1) forwards}
-#splash-cd84.go .pin{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1s .75s cubic-bezier(.6,0,.2,1) forwards}
-#splash-cd84.go .check{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .45s 1.65s cubic-bezier(.5,0,.2,1) forwards}
-#splash-cd84.go .pulse{animation:spPulse .9s 2.05s ease-out forwards;transform-origin:200px 195px;opacity:0}
-#splash-cd84.go .l{animation:spDrop .6s cubic-bezier(.2,1.4,.4,1) forwards;transform-box:fill-box;transform-origin:center}
-#splash-cd84.go .conf{clip-path:inset(0 100% 0 0);animation:spWipe .7s 2s cubic-bezier(.6,0,.2,1) forwards}
-#splash-cd84.go .sub{opacity:0;animation:spRise .6s 2.5s ease-out forwards}
-#splash-cd84.go .shine{animation:spShine 1s 2.7s ease-in-out forwards}
-@keyframes spTile{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spPulse{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
-@keyframes spDrop{0%{opacity:0;transform:translateY(-34px) scale(1.3)}100%{opacity:1;transform:none}}
-@keyframes spWipe{to{clip-path:inset(0 0 0 0)}}
-@keyframes spRise{from{opacity:0;transform:translateY(8px)}to{opacity:.92;transform:none}}
-@keyframes spShine{0%{transform:translateX(-420px)}100%{transform:translateX(420px)}}
 </style>
 </head>
-<script>
-(function(){
-  const sp = document.getElementById('splash-cd84');
-  if(!sp) return;
-  const fechar = () => {
-    sp.classList.add('sair');
-    setTimeout(() => sp.remove(), 550);
-  };
-  setTimeout(fechar, 3600);
-  sp.addEventListener('click', fechar);
-})();
-</script>
- <body>
- <div id="splash-cd84" class="go" aria-hidden="true">
-  <svg viewBox="0 0 400 400" role="img" aria-label="CD-84 Confirmação de Chegada">
-    <defs>
-      <radialGradient id="sp-g" cx="50%" cy="45%" r="70%">
-        <stop offset="0" stop-color="var(--b1)"/>
-        <stop offset=".6" stop-color="var(--b2)"/>
-        <stop offset="1" stop-color="var(--b3)"/>
-      </radialGradient>
-      <clipPath id="sp-c"><rect x="20" y="20" width="360" height="360" rx="120"/></clipPath>
-      <filter id="sp-s" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0a1f4a" flood-opacity=".5"/>
-      </filter>
-    </defs>
-    <g class="tile"><rect x="20" y="20" width="360" height="360" rx="120" fill="url(#sp-g)"/></g>
-    <g filter="url(#sp-s)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
-      <circle class="pulse" cx="200" cy="195" r="62" stroke-width="3"/>
-      <path class="oring" pathLength="1" stroke-width="8" d="M200 115 A80 80 0 1 1 138 252"/>
-      <path class="pin" pathLength="1" stroke-width="12" d="M154 237 A62 62 0 1 1 246 237 L200 282 Z"/>
-      <path class="check" pathLength="1" stroke-width="15" d="M168 200 L196 228 L242 172"/>
-    </g>
-    <g filter="url(#sp-s)">
-      <text class="l w" x="140" y="100" font-size="40" style="animation-delay:.2s">C</text>
-      <text class="l w" x="172" y="100" font-size="40" style="animation-delay:.28s">D</text>
-      <text class="l w" x="198" y="100" font-size="40" style="animation-delay:.36s">-</text>
-      <text class="l w" x="226" y="100" font-size="40" style="animation-delay:.44s">8</text>
-      <text class="l w" x="258" y="100" font-size="40" style="animation-delay:.52s">4</text>
-      <text class="conf" x="200" y="326" font-size="27">CONFIRMAÇÃO</text>
-      <text class="sub" x="200" y="352" font-size="19" style="font-weight:500">DE CHEGADA</text>
-    </g>
-    <g clip-path="url(#sp-c)"><rect class="shine" x="0" y="0" width="70" height="400" fill="#fff" opacity=".22" transform="skewX(-20)"/></g>
-  </svg>
-</div>
+<body>
 <div class="container">
  <img class="celebration" src="banner-checkin.jpg" alt="CD84 - Portaria Eletrônica">
 
