@@ -309,6 +309,25 @@ html[data-anim="off"] .fx-dock,html[data-anim="off"] .fx-row{animation:none!impo
 .stat-card,.cal-day,.fila-item{transition:transform .25s var(--fx-ease-dock),box-shadow .25s}.stat-card:active,.cal-day:active{transform:scale(.99)}
 tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-color .2s}
 @media (prefers-reduced-motion:reduce){.fx-dock,.fx-row{animation:none!important}}
+
+/* ===== Impressão de Carregamento (Expedição) ===== */
+#print-area{display:none}
+#imp-back{position:fixed;inset:0;background:rgba(10,31,92,.45);backdrop-filter:blur(3px);z-index:10001;display:none;align-items:center;justify-content:center;padding:16px}
+#imp-back.on{display:flex}
+.imp-pl-btn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin-top:8px;border:1px solid #d5e1f2;border-radius:12px;background:#f6f9ff;color:#1b2740;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;transition:transform .15s,background .2s}
+.imp-pl-btn:hover{background:#e6efff;transform:translateY(-1px)}
+@media print{
+  @page{size:A4 portrait;margin:8mm 10mm}
+  body{background:#fff!important;margin:0!important;padding:0!important;color:#000!important}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important;width:100%!important;font-family:'Segoe UI',Arial,sans-serif;color:#000}
+  .pr-head{max-height:5cm;overflow:hidden;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;font-size:12px;line-height:1.45}
+  .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+  .pr-row strong{font-size:12px;text-transform:uppercase}
+  .pr-val{font-weight:700}
+  .pr-ass{margin-top:6px;display:flex;align-items:flex-end;gap:6px}
+  .pr-line{flex:1;border-bottom:1px solid #000;height:14px}
+}
 </style>
     <link rel="stylesheet" href="vidro.css">
 </head>
@@ -520,6 +539,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
         </section>
     </div>
 </div>
+<div id="print-area"></div>
+<div id="imp-back"></div>
 
 <script>
     const firebaseConfig = {
@@ -1206,9 +1227,9 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 <script>
 /* docas.js v2.1 — aba "Expedição" (Carregamentos | Histórico | Cadastros | Calendário)
    Contabilidade revisada:
-   1. Faturamento do dia = Total programado do dia (finalizados hoje + pátio). Não altera ao finalizar cargas.
-   2. A finalizar (pátio) = Soma das cargas ativas no pátio. Diminui gradativamente ou zera em "Expedição finalizada".
-   3. Faturamento do mês = Soma somente das cargas finalizadas no mês. */
+1. Faturamento do dia = Total programado do dia (finalizados hoje + pátio). Não altera ao finalizar cargas.
+2. A finalizar (pátio) = Soma das cargas ativas no pátio. Diminui gradativamente ou zera em "Expedição finalizada".
+3. Faturamento do mês = Soma somente das cargas finalizadas no mês. */
 (function () {
   const db = firebase.firestore(), auth = firebase.auth(), F = firebase.firestore.FieldValue;
   const CAL0 = {
@@ -1456,7 +1477,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
       <td><input data-f="valor" value="${x.valor ? BRL(x.valor) : ""}" style="width:130px" placeholder="R$ 0,00"></td>
       <td>${celVeic(x, usados)}</td>
       <td style="${x.data !== iso(new Date()) ? "color:#e67e22;font-weight:700" : ""}" title="${x.data !== iso(new Date()) ? "Data diferente de hoje (ao finalizar vale a data de hoje)" : ""}">${esc((x.data || "").split("-").reverse().join("/"))}</td>
-      <td><button class="btn-action btn-done" data-fin="${x.id}">Finalizar</button><button class="btn-action btn-cancel" data-del="${x.id}">✕</button></td></tr>`;
+      <td><button class="btn-action btn-done" data-fin="${x.id}">Finalizar</button><button class="btn-action btn-cancel" data-del="${x.id}">✕</button><button class="btn-action btn-move" data-imp="${x.id}" title="Imprimir folha de carregamento">🖨️</button></td></tr>`;
     }).join("");
     somaSel();
   }
@@ -1536,6 +1557,73 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     return [...new Set([...vs, ...der])];
   }
   const emDoca = x => veicAtivos(x).filter(p => (filaMap[norm(p)] || {}).status === "Em Doca");
+
+  // ---------- Impressão de Carregamento ----------
+  const impBack = $("imp-back");
+  const fechaImp = () => impBack && impBack.classList.remove("on");
+  if (impBack) {
+    impBack.addEventListener("click", e => { if (e.target === impBack || e.target.closest("[data-impx]")) fechaImp(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && impBack.classList.contains("on")) fechaImp(); });
+  }
+  function imprimirFolha(x, placaEscolhida) {
+    const pk = placaEscolhida ? norm(placaEscolhida) : "";
+    const relacionados = pk
+      ? ativos.filter(a => [...veicAtivos(a), ...(a.saiu || [])].some(p => norm(p) === pk))
+      : [x];
+    const eletros = relacionados.filter(a => /ELETRO/i.test(a.tipo || ""));
+    const abasts = relacionados.filter(a => !/ELETRO/i.test(a.tipo || ""));
+    const fmtLinha = l => l.map(a => `${esc(a.filial || "-")} ${esc(a.doca || "-")}${a.valor ? " (" + BRL(a.valor) + ")" : ""}`).join(" | ");
+    const vFila = pk ? filaMap[pk] : null;
+    const docaFisica = (vFila && vFila.doca && vFila.doca !== "-") ? vFila.doca : "-";
+    const dataFmt = ((x.data || iso(new Date())).split("-").reverse().join("/"));
+
+    $("print-area").innerHTML = `
+      <div class="pr-head">
+        <div class="pr-row">
+          <div><strong>ABASTECIMENTO:</strong> <span class="pr-val">${abasts.length ? fmtLinha(abasts) : "—"}</span></div>
+          <div><strong>DATA:</strong> <span class="pr-val">${esc(dataFmt)}</span></div>
+        </div>
+        <div class="pr-row">
+          <div><strong>ELETRO:</strong> <span class="pr-val">${eletros.length ? fmtLinha(eletros) : "—"}</span></div>
+        </div>
+        <div class="pr-row">
+          <div><strong>PLACA:</strong> <span class="pr-val">${esc(placaEscolhida || "_______________")}</span></div>
+          <div><strong>DOCA DO CAMINHÃO:</strong> <span class="pr-val">${esc(docaFisica)}</span></div>
+        </div>
+        <div class="pr-ass">
+          <strong>RESPONSÁVEL DA CARGA:</strong><span class="pr-line"></span>
+        </div>
+      </div>`;
+    setTimeout(() => window.print(), 60);
+  }
+  function iniciarImpressao(id) {
+    const x = ativos.find(a => a.id === id);
+    if (!x) return;
+    const listaP = [...new Set([...veicAtivos(x), ...(x.saiu || [])])];
+    if (listaP.length <= 1) {
+      imprimirFolha(x, listaP[0] || "");
+      return;
+    }
+    impBack.innerHTML = `<div class="ed-card"><div class="ed-h"><b>Escolher placa para impressão</b><button type="button" class="vi-x" data-impx title="Fechar">✕</button></div>
+      <div class="ed-sub">${esc(x.filial || "-")} · ${esc(x.doca || "-")}</div>
+      ${listaP.map(p => {
+        const v = filaMap[norm(p)], df = (v && v.doca && v.doca !== "-") ? "Doca física: " + v.doca : "";
+        return `<button type="button" class="imp-pl-btn" data-impl="${esc(p)}"><span>${esc(p)}</span><small style="color:#64748b;font-weight:600">${esc(df)}</small></button>`;
+      }).join("")}</div>`;
+    impBack.dataset.id = id;
+    impBack.classList.add("on");
+  }
+  if (impBack) {
+    impBack.addEventListener("click", e => {
+      const b = e.target.closest("[data-impl]");
+      if (!b) return;
+      const x = ativos.find(a => a.id === impBack.dataset.id);
+      const pl = b.dataset.impl;
+      fechaImp();
+      if (x) imprimirFolha(x, pl);
+    });
+  }
+
   function arquivar(lote, b) {
     let soma = 0; const vi = new Map();
     lote.forEach(x => {
@@ -1664,6 +1752,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
       const b = db.batch(), s = arquivar([x], b);
       b.commit().then(() => { emTransacao = false; voar(s); totais(true); }).catch(er => { emTransacao = false; totais(true); alert(er.message); });
     }
+    if (t.dataset.imp) { iniciarImpressao(t.dataset.imp); }
     if (t.dataset.del && !bloq() && confirm("Excluir esta linha sem arquivar?")) db.collection("docas_carregamentos").doc(t.dataset.del).delete();
     if (t.dataset.delh && !bloq() && confirm("Excluir este registro do histórico? O valor sai dos totais.")) {
       const x = hist.find(h => h.id === t.dataset.delh); ajusta(x.data, -(+x.valor || 0));
@@ -2600,202 +2689,285 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   function rotular() {
     ag = false; if (!root.classList.contains("mobile")) return;
     document.querySelectorAll("table").forEach(t => {
-      if (t.matches("#cal-t,.cv-tbl table")) t.classList.add("nocard");
       const hs = [...t.querySelectorAll("thead th")].map(x => x.textContent.trim()); if (!hs.length) return;
-      t.querySelectorAll("tbody tr").forEach(tr => { if (tr.dataset.lb) return; tr.dataset.lb = 1; [...tr.children].forEach((td, i) => td.dataset.l = hs[i] || ""); });
+      t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { if (hs[i] !== undefined) td.setAttribute("data-l", hs[i]); }));
     });
+  }
+  function ajustaTV() {
+    const f = $("frameTV"); if (!f) return;
+    if (!root.classList.contains("mobile")) { f.style.transform = ""; f.parentElement.style.height = ""; return; }
+    const w = f.parentElement.clientWidth || innerWidth - 20, s = Math.min(1, w / 1000);
+    f.style.transform = `scale(${s})`; f.parentElement.style.height = (620 * s) + "px";
+  }
+  function centraAba() {
+    const a = document.querySelector(".container > .tabs > .tab-btn.active");
+    if (a && root.classList.contains("mobile")) a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }
   new MutationObserver(() => { if (!ag) { ag = true; requestAnimationFrame(rotular); } }).observe(document.body, { childList: true, subtree: true });
-
-  function ajustaTV() {
-    const f = $("frameTV"); if (!f) return; const w = f.parentElement;
-    if (!root.classList.contains("mobile")) { f.style.transform = ""; w.style.height = ""; return; }
-    const s = Math.min(1, (innerWidth - 16) / 1000); f.style.transform = "scale(" + s + ")"; w.style.height = (620 * s) + "px";
-  }
-  addEventListener("resize", ajustaTV);
-
-  function centraAba() { const a = document.querySelector(".container > .tabs .tab-btn.active"); if (a && root.classList.contains("mobile")) a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
-  document.addEventListener("click", e => { if (e.target.closest(".container > .tabs .tab-btn")) setTimeout(centraAba, 60); });
-
-  const v = lerV(), app = (matchMedia("(display-mode: standalone)").matches || navigator.standalone) && innerWidth < 820;
-  if (v === "mobile" || v === "desktop") aplicar(v); else if (app) { gravaV("mobile", true); aplicar("mobile"); } else { bt.textContent = "📱 Mobile"; $("vs-back").classList.add("on"); }
+  document.addEventListener("click", e => { if (e.target.closest(".container > .tabs > .tab-btn")) setTimeout(() => { centraAba(); ajustaTV(); }, 40); });
+  window.addEventListener("resize", ajustaTV);
+  const v = lerV(); v ? aplicar(v) : (bt.textContent = "📱 Mobile", $("vs-back").classList.add("on"));
 })();
 </script>
 <script>
-/* Mobile: cartões básicos + balão de detalhes e ações (Operação, Em viagem e Doca) */
+/* Experiência Mobile: barra de resumo, filtros rápidos, cartão compacto e gaveta de detalhes */
 (function () {
-  const root = document.documentElement, $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
-  const CFG = { tabelaPatioCorpo: { show: [0, 1, 2, 5, 6], key: 1 }, tabelaViagemCorpo: { show: [0, 1, 4], key: 0 }, tabelaDocaCorpo: { show: [0, 1, 3], key: 0 } };
-  const mob = () => root.classList.contains("mobile"), vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-  let F = "todos", Q = "", sel = null, ag = false;
-  if (!$("tabelaPatioCorpo")) return;
+  const $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"']/g, "");
+  const root = document.documentElement, op = $("tab-operacao"); if (!op) return;
+  op.insertAdjacentHTML("afterbegin", `
+    <div id="mb-strip"><div><b id="mb-ag">0</b><small>Aguardando</small></div><div><b id="mb-dc">0</b><small>Em doca</small></div><div><b id="mb-vg">0</b><small>Em viagem</small></div><div><b id="mb-fat">-</b><small>Fat. dia</small></div></div>
+    <div id="mb-fil"><div class="mb-ch"><button type="button" class="on" data-mf="todos">Todos</button><button type="button" data-mf="Aguardando">Aguardando</button><button type="button" data-mf="Em Doca">Em doca</button><button type="button" data-mf="Em Viagem">Em viagem</button></div>
+    <input type="search" id="mb-q" class="input-busca" placeholder="Buscar placa, motorista ou filial..."></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div id="mb-sh"><div id="mb-box"><div class="mb-hd"><i></i><div><b id="mb-sh-t"></b><button type="button" class="vi-x" id="mb-sh-x">✕</button></div></div><div id="mb-sh-b"></div><div id="mb-sh-f"></div></div></div>`);
 
-  document.querySelector("header").insertAdjacentHTML("afterend", '<div id="mb-strip"><div><b id="mb-a">0</b><small>Aguardando</small></div><div><b id="mb-d">0</b><small>Em doca</small></div><div><b id="mb-v">0</b><small>Em viagem</small></div><div><b id="mb-fat">-</b><small>Faturamento hoje</small></div></div>');
-  $("tabelaPatioCorpo").closest("table").insertAdjacentHTML("beforebegin", '<div id="mb-fil"><div class="mb-ch"><button type="button" data-f="todos" class="on">Todos</button><button type="button" data-f="aguardando">Aguardando</button><button type="button" data-f="em doca">Em doca</button></div><input type="text" id="mb-q" class="input-busca" placeholder="Buscar placa, motorista ou filial..."></div>');
-  document.body.insertAdjacentHTML("beforeend", '<div id="mb-sh"><div id="mb-box"><div class="mb-hd" id="mb-hd"><i></i><div><b id="mb-sh-t"></b><button type="button" class="vi-x" data-x="1">✕</button></div></div><div id="mb-sh-b"></div><div id="mb-sh-f"></div></div></div>');
-  $("mb-fil").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; F = b.dataset.f; document.querySelectorAll("#mb-fil [data-f]").forEach(x => x.classList.toggle("on", x === b)); filtrar(); });
-  $("mb-q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); filtrar(); });
+  let fil = "todos", q = "";
+  const cards = [];
+  op.querySelectorAll("section.card").forEach(c => cards.push(c));
+  const fecha = () => $("mb-sh").classList.remove("on");
+  $("mb-sh").addEventListener("click", e => { if (e.target === $("mb-sh") || e.target.id === "mb-sh-x") fecha(); });
+  $("mb-sh").addEventListener("click", e => { if (e.target.closest("#mb-sh-f .btn-action")) setTimeout(fecha, 60); });
+  let ty = 0, box = $("mb-box");
+  box.querySelector(".mb-hd").addEventListener("touchstart", e => { ty = e.touches[0].clientY; box.style.transition = "none"; }, { passive: true });
+  box.querySelector(".mb-hd").addEventListener("touchmove", e => { const d = Math.max(0, e.touches[0].clientY - ty); box.style.transform = `translateY(${d}px)`; }, { passive: true });
+  box.querySelector(".mb-hd").addEventListener("touchend", e => { box.style.transition = ""; const d = e.changedTouches[0].clientY - ty; box.style.transform = ""; if (d > 90) fecha(); });
 
-  const status = tr => ((tr.children[6] || {}).textContent || "").trim().toLowerCase();
-  function filtrar() { $("tabelaPatioCorpo").querySelectorAll("tr.mb-card").forEach(tr => tr.classList.toggle("mb-hide", !((F === "todos" || status(tr) === F) && (!Q || tr.textContent.toLowerCase().includes(Q))))); }
-  function resumo() {
-    const p = [...$("tabelaPatioCorpo").querySelectorAll("tr.mb-card")], n = s => p.filter(tr => status(tr) === s).length, f = $("dc-dia");
-    const set = (id, v) => { v = String(v); if ($(id).textContent !== v) $(id).textContent = v; };
-    set("mb-a", n("aguardando")); set("mb-d", n("em doca")); set("mb-v", $("tabelaViagemCorpo").querySelectorAll("tr.mb-card").length); set("mb-fat", f ? f.textContent : "-");
-  }
-  const EXC = "#dc-corpo,#h-corpo,#cal-t tbody,.cv-tbl tbody";
-  function cartoes() {
-    ag = false; if (!mob()) return;
-    document.querySelectorAll("table").forEach(tbl => {
-      const tb = tbl.tBodies[0], th = tbl.querySelector("thead"); if (!tb || !th || tb.matches(EXC)) return;
-      const c = CFG[tb.id] || { show: [0, 1, 2], key: 0 }, hs = [...th.querySelectorAll("th")].map(x => x.textContent.trim());
-      tb.querySelectorAll(":scope>tr").forEach(tr => {
-        if (tr.dataset.mc || tr.children.length < 3) return; tr.dataset.mc = 1; tr.classList.add("mb-card"); const td = [...tr.children];
-        td.forEach((t, i) => { t.dataset.l = hs[i] || ""; t.classList.toggle("mb-show", c.show.includes(i)); });
-        tr.dataset.k = td[c.key].textContent.trim() || (td[1] || td[0]).textContent.trim();
-        const m = td[td.length - 1].querySelector(".btn-call,.btn-done"), box = document.createElement("div"); box.className = "mb-main";
-        if (m) box.appendChild(m.cloneNode(true)); box.insertAdjacentHTML("beforeend", '<span class="mb-more">Detalhes ›</span>'); tr.appendChild(box);
-      });
-    });
-    filtrar(); resumo(); if (sel) { const tr = achar(); tr ? montar(tr) : fechar(); }
-  }
-  const agenda = () => { if (!ag) { ag = true; requestAnimationFrame(cartoes); } };
-  new MutationObserver(ms => { if (ms.some(m => { const n = m.target.nodeType === 1 ? m.target : m.target.parentElement; return !n || !n.closest("#mb-sh,#mb-strip,#mb-fil,#mb-app,.mb-main,#ax-toasts,#vi-pop"); })) agenda(); }).observe(document.body, { childList: true, subtree: true });
-  new MutationObserver(agenda).observe(root, { attributes: true, attributeFilter: ["class"] }); cartoes();
-
-  const achar = () => sel && sel.tb.isConnected && [...sel.tb.querySelectorAll("tr.mb-card")].find(t => t.dataset.k === sel.k);
-  function montar(tr) {
-    const tds = [...tr.querySelectorAll(":scope>td")], ac = tds[tds.length - 1];
-    $("mb-sh-t").textContent = tr.dataset.k;
-    $("mb-sh-b").innerHTML = tds.filter(t => t.dataset.l && !t.querySelector("button")).map(t => `<div class="mb-f"><small>${esc(t.dataset.l)}</small><div>${t.innerHTML}</div></div>`).join("");
-    const f = $("mb-sh-f"); f.innerHTML = ""; ac.querySelectorAll("button").forEach(b => f.appendChild(b.cloneNode(true)));
-    if (tr.querySelector('strong[style*="1.1rem"]')) f.insertAdjacentHTML("beforeend", '<button type="button" class="btn-action btn-call" data-fr="1">💰 Frete do veículo</button>');
-  }
-  const fechar = () => { $("mb-sh").classList.remove("on"); sel = null; };
-  document.addEventListener("click", e => {
-    if (!mob()) return; const t = e.target;
-    if (t.closest("#mb-sh")) {
-      if (t === $("mb-sh") || t.dataset.x) return fechar();
-      if (t.dataset.fr) { const tr = achar(), s = tr && tr.querySelector('strong[style*="1.1rem"]'); fechar(); if (s) s.click(); return; }
-      if (t.closest("#mb-sh-f button")) { vib(40); setTimeout(fechar, 150); } return;
+  function aplicarFiltro() {
+    const patio = $("tabelaPatioCorpo"), viagem = $("tabelaViagemCorpo"); if (!patio || !viagem) return;
+    if (!root.classList.contains("mobile")) {
+      op.querySelectorAll(".mb-hide").forEach(x => x.classList.remove("mb-hide"));
+      cards.forEach(c => c.classList.remove("mb-hide")); return;
     }
-    const tr = t.closest("tr.mb-card"); if (!tr) return;
-    if (t.closest("button")) { vib(40); return; } if (t.closest('strong[style*="1.1rem"]')) return;
-    sel = { tb: tr.parentElement, k: tr.dataset.k }; montar(tr); $("mb-sh").classList.add("on"); vib(15);
+    cards[0].classList.toggle("mb-hide", fil === "Em Viagem");
+    cards[1].classList.toggle("mb-hide", fil === "Aguardando" || fil === "Em Doca");
+    const chk = tr => {
+      const st = (tr.querySelector(".badge") || {}).textContent || "";
+      const okF = fil === "todos" || st === fil;
+      const okQ = !q || tr.textContent.toLowerCase().includes(q);
+      tr.classList.toggle("mb-hide", !(okF && okQ));
+    };
+    patio.querySelectorAll("tr").forEach(chk); viagem.querySelectorAll("tr").forEach(chk);
+  }
+  op.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => {
+    fil = b.dataset.mf; op.querySelectorAll("[data-mf]").forEach(x => x.classList.toggle("on", x === b)); aplicarFiltro();
   });
-  const hd = $("mb-hd"), bx = $("mb-box"); let y0 = null;
-  hd.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; bx.style.transition = "none"; }, { passive: true });
-  hd.addEventListener("touchmove", e => { if (y0 !== null) bx.style.transform = "translateY(" + Math.max(0, e.touches[0].clientY - y0) + "px)"; }, { passive: true });
-  hd.addEventListener("touchend", e => { if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; bx.style.transition = ""; bx.style.transform = ""; y0 = null; if (d > 80) fechar(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  $("mb-q").oninput = e => { q = e.target.value.trim().toLowerCase(); aplicarFiltro(); };
+
+  function abreGaveta(tr) {
+    const tds = [...tr.children], pl = tds[1] && tds[1].textContent.trim();
+    const tit = tr.closest("#tabelaPatioCorpo") ? pl : (tds[0] && tds[0].textContent.trim());
+    $("mb-sh-t").textContent = tit || "Detalhes";
+    $("mb-sh-b").innerHTML = tds.slice(0, -1).map(td => {
+      const l = td.getAttribute("data-l"); if (!l) return "";
+      const v = td.textContent.trim(); return `<div class="mb-f"><small>${esc(l)}</small><span>${esc(v || "-")}</span></div>`;
+    }).join("");
+    const f = $("mb-sh-f"); f.innerHTML = "";
+    tds[tds.length - 1].querySelectorAll(".btn-action").forEach(b => {
+      const c = b.cloneNode(true); c.onclick = () => b.click(); f.appendChild(c);
+    });
+    $("mb-sh").classList.add("on");
+  }
+  op.addEventListener("click", e => {
+    if (!root.classList.contains("mobile") || e.target.closest(".btn-action, strong")) return;
+    const tr = e.target.closest("tr.mb-card"); if (tr) abreGaveta(tr);
+  });
+
+  let ag = false;
+  function atualiza() {
+    ag = false;
+    const patio = $("tabelaPatioCorpo"), viagem = $("tabelaViagemCorpo"); if (!patio || !viagem) return;
+    const pRows = [...patio.querySelectorAll("tr")], vRows = [...viagem.querySelectorAll("tr")];
+    const agC = pRows.filter(r => r.querySelector(".status-aguardando")).length;
+    $("mb-ag").textContent = agC; $("mb-dc").textContent = pRows.length - agC; $("mb-vg").textContent = vRows.length;
+    if ($("dc-dia")) $("mb-fat").textContent = $("dc-dia").textContent;
+    if (!root.classList.contains("mobile")) return;
+    pRows.forEach(tr => {
+      if (tr.dataset.mb) return; tr.dataset.mb = 1; tr.classList.add("mb-card");
+      const c = tr.children; [0, 1, 2, 6].forEach(i => c[i] && c[i].classList.add("mb-show"));
+      const main = c[c.length - 1].querySelector(".btn-call,.btn-done"); if (!main) return;
+      const bar = document.createElement("div"); bar.className = "mb-main";
+      const clone = main.cloneNode(true); clone.onclick = ev => { ev.stopPropagation(); main.click(); };
+      bar.appendChild(clone); bar.insertAdjacentHTML("beforeend", '<span class="mb-more">Detalhes ›</span>');
+      c[6].appendChild(bar);
+    });
+    vRows.forEach(tr => {
+      if (tr.dataset.mb) return; tr.dataset.mb = 1; tr.classList.add("mb-card");
+      const c = tr.children; [0, 1, 5].forEach(i => c[i] && c[i].classList.add("mb-show"));
+      const main = c[c.length - 1].querySelector(".btn-done");
+      const bar = document.createElement("div"); bar.className = "mb-main";
+      if (main) { const clone = main.cloneNode(true); clone.onclick = ev => { ev.stopPropagation(); main.click(); }; bar.appendChild(clone); }
+      bar.insertAdjacentHTML("beforeend", '<span class="mb-more">Detalhes ›</span>');
+      c[5].appendChild(bar);
+    });
+    aplicarFiltro();
+  }
+  const obs = new MutationObserver(() => { if (!ag) { ag = true; requestAnimationFrame(atualiza); } });
+  ["tabelaPatioCorpo", "tabelaViagemCorpo", "dc-dia"].forEach(id => $(id) && obs.observe($(id), { childList: true, characterData: true, subtree: true }));
+  new MutationObserver(() => atualiza()).observe(root, { attributes: true, attributeFilter: ["class"] });
+  setTimeout(atualiza, 400);
 })();
 </script>
 <script>
-/* Mobile como app: barra do app, instalar, deslizar entre abas e PWA */
+/* Cabeçalho estilo app no mobile */
 (function () {
-  const root = document.documentElement, $ = id => document.getElementById(id), ct = document.querySelector(".container");
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  ct.insertAdjacentHTML("afterbegin", '<div id="mb-app"><img id="mb-av" alt="" style="display:none"><div class="nm"><span>Painel CD84</span><small id="mb-em">Visitante</small></div><button type="button" class="mb-b" id="mb-inst">⬇ Instalar</button><button type="button" class="mb-b sec" id="mb-ver" title="Versão desktop">💻</button><button type="button" class="mb-b" id="mb-auth">Entrar</button></div>');
-
-  firebase.auth().onAuthStateChanged(u => {
-    const av = $("mb-av"), em = $("mb-em"), bt = $("mb-auth");
-    if (u) { em.textContent = u.displayName || u.email; bt.textContent = "Sair"; bt.style.background = "linear-gradient(135deg,#e5324b,#ff6b7a)"; if (u.photoURL) { av.src = u.photoURL; av.style.display = ""; } }
-    else { em.textContent = "Visualização (Visitante)"; bt.textContent = "Entrar"; bt.style.background = ""; av.style.display = "none"; }
-  });
-  $("mb-auth").onclick = () => $("authBtn").click();
-  $("mb-ver").onclick = () => $("btn-versao").click();
-
-  let promptInst = null; const bi = $("mb-inst"); if (standalone) bi.style.display = "none";
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInst = e; bi.style.display = ""; });
-  addEventListener("appinstalled", () => { bi.style.display = "none"; promptInst = null; });
-  bi.onclick = async () => {
-    if (promptInst) { promptInst.prompt(); await promptInst.userChoice; promptInst = null; return; }
-    alert(ios ? 'No Safari, toque em Compartilhar (quadrado com seta) e depois em "Adicionar à Tela de Início".' : 'Abra o menu do navegador (⋮) e toque em "Instalar aplicativo" ou "Adicionar à tela inicial".');
+  const $ = id => document.getElementById(id), cont = document.querySelector(".container"); if (!cont) return;
+  cont.insertAdjacentHTML("afterbegin", `<div id="mb-app">
+    <img src="icon-192.png" alt="CD84">
+    <div class="nm"><span>Painel CD84</span><small id="mb-u">Visitante</small></div>
+    <button type="button" class="mb-b sec" id="mb-v">💻</button>
+    <button type="button" class="mb-b" id="mb-a">Entrar</button>
+  </div>`);
+  $("mb-v").onclick = () => $("btn-versao") && $("btn-versao").click();
+  $("mb-a").onclick = () => $("authBtn") && $("authBtn").click();
+  const sync = () => {
+    const u = ($("userEmail") || {}).textContent || "";
+    $("mb-u").textContent = u.replace("Admin: ", "");
+    const log = u.startsWith("Admin:");
+    $("mb-a").textContent = log ? "Sair" : "Entrar";
+    $("mb-a").style.background = log ? "#e30613" : "";
   };
-
-  let sx = 0, sy = 0;
-  ct.addEventListener("touchstart", e => {
-    if (!root.classList.contains("mobile") || e.touches.length !== 1) { sx = 0; return; }
-    if (e.target.closest("input,select,textarea,table,.bar-chart,.periodo-seletor,.tabs")) { sx = 0; return; }
-    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-  }, { passive: true });
-  ct.addEventListener("touchend", e => {
-    if (!sx) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = 0;
-    if (Math.abs(dx) < 85 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
-    const bs = [...document.querySelectorAll(".container>.tabs>.tab-btn")], i = bs.findIndex(b => b.classList.contains("active"));
-    const n = bs[i + (dx < 0 ? 1 : -1)]; if (n) n.click();
-  });
-
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if ($("userEmail")) new MutationObserver(sync).observe($("userEmail"), { childList: true, characterData: true, subtree: true });
+  sync();
 })();
 </script>
 <script>
-/* Formulários no lugar dos pop-ups prompt(): todos os campos numa tela só */
+/* Formulário em janela (substitui prompt) */
 (function () {
   const esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
   const back = document.createElement("div"); back.id = "fm-back"; document.body.appendChild(back);
-  let res = null;
-  const fechar = v => { back.classList.remove("on"); if (res) { const r = res; res = null; r(v); } };
-  back.addEventListener("click", e => { if (e.target === back || e.target.closest("[data-fm-x]")) fechar(null); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && back.classList.contains("on")) fechar(null); });
+  let resolveFn = null;
+  const fecha = v => { back.classList.remove("on"); if (resolveFn) { const r = resolveFn; resolveFn = null; r(v); } };
+  back.addEventListener("click", e => { if (e.target === back || e.target.closest("[data-fm-x]")) fecha(null); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && resolveFn) fecha(null); });
 
-  window.cd84Form = cfg => new Promise(resolve => {
-    res = resolve;
-    back.innerHTML = `<form class="ed-card" id="fm-form" novalidate><div class="ed-h"><b>${esc(cfg.title)}</b><button type="button" class="vi-x" data-fm-x title="Fechar">✕</button></div>
+  window.cd84Form = cfg => new Promise(res => {
+    if (resolveFn) resolveFn(null); resolveFn = res;
+    back.innerHTML = `<form class="ed-card" id="fm-f"><div class="ed-h"><b>${esc(cfg.title)}</b><button type="button" class="vi-x" data-fm-x title="Fechar">✕</button></div>
       ${cfg.sub ? `<div class="ed-sub">${esc(cfg.sub)}</div>` : ""}
-      ${cfg.fields.map(f => `<label class="ed-l">${esc(f.label)}<input id="fm-${f.id}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.list ? `list="${f.list}"` : ""} ${f.max ? `maxlength="${f.max}"` : ""} autocomplete="off" style="${f.placa ? "text-transform:uppercase;font-weight:800;letter-spacing:1px" : ""}"></label>`).join("")}
+      ${cfg.fields.map(f => `<label class="ed-l">${esc(f.label)}<input id="fm-${f.id}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.list ? `list="${f.list}"` : ""} ${f.max ? `maxlength="${f.max}"` : ""} ${f.placa ? 'autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:1px"' : ""}></label>`).join("")}
       <div class="ed-err" id="fm-err"></div>
-      <div class="ed-b"><button type="button" class="btn-action btn-cancel" data-fm-x>Cancelar</button><button type="submit" class="btn-action btn-done">${esc(cfg.ok || "Confirmar")}</button></div></form>`;
+      <div class="ed-b"><button type="button" class="btn-action btn-cancel" data-fm-x>Cancelar</button><button type="submit" class="btn-action btn-done">${esc(cfg.ok || "Salvar")}</button></div></form>`;
     back.classList.add("on");
-    cfg.fields.filter(f => f.placa).forEach(f => {
+    cfg.fields.forEach(f => {
+      if (!f.placa) return;
       const el = document.getElementById("fm-" + f.id);
       el.oninput = () => { let v = el.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.length > 3) v = v.substring(0, 3) + "-" + v.substring(3, 7); el.value = v; };
     });
-    setTimeout(() => { const el = document.getElementById("fm-" + cfg.fields[0].id); if (el) { el.focus(); el.select && el.select(); } }, 30);
-    document.getElementById("fm-form").onsubmit = e => {
+    const first = document.getElementById("fm-" + cfg.fields[0].id); if (first) setTimeout(() => first.focus(), 40);
+    document.getElementById("fm-f").onsubmit = e => {
       e.preventDefault(); const out = {}, err = document.getElementById("fm-err"); err.textContent = "";
       for (const f of cfg.fields) {
-        let v = document.getElementById("fm-" + f.id).value.trim(); if (f.placa) v = v.toUpperCase();
-        if (f.required && !v) { err.textContent = "Informe: " + f.label; document.getElementById("fm-" + f.id).focus(); return; }
-        if (f.placa && !/^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/.test(v)) { err.textContent = "Formato de placa inválido (ex.: AAA-0A00)."; document.getElementById("fm-" + f.id).focus(); return; }
-        out[f.id] = v;
+        const el = document.getElementById("fm-" + f.id), v = el.value.trim();
+        if (f.required && !v) { err.textContent = "Preencha: " + f.label; el.focus(); return; }
+        if (f.placa && v && !/^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/.test(v)) { err.textContent = "Placa inválida (ex: AAA-0A00)"; el.focus(); return; }
+        out[f.id] = f.placa ? v.toUpperCase() : v;
       }
       if (cfg.validate) { const m = cfg.validate(out); if (m) { err.textContent = m; return; } }
-      fechar(out);
+      fecha(out);
     };
   });
 })();
 </script>
 <script>
-/* Modo claro / escuro (segue o aparelho por padrão; botão alterna e salva a escolha) */
+/* Alternância de tema (Claro / Escuro / Auto) */
 (function () {
-  const K = "cd84_tema", root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
-  const ler = () => { try { return localStorage.getItem(K); } catch (e) { return null; } };
-  const atual = () => ler() || (mq.matches ? "dark" : "light");
+  const K = "cd84_tema", root = document.documentElement, $ = id => document.getElementById(id);
+  const ler = () => { try { return localStorage.getItem(K) || "auto"; } catch (e) { return "auto"; } };
+  const grava = m => { try { m === "auto" ? localStorage.removeItem(K) : localStorage.setItem(K, m); } catch (e) {} };
+  const ico = { auto: "🌓", light: "☀️", dark: "🌙" }, tit = { auto: "Tema: Automático", light: "Tema: Claro", dark: "Tema: Escuro" };
+  let modo = ler();
 
-  const ua = document.querySelector(".user-area"), bt = document.createElement("button");
-  bt.type = "button"; bt.className = "btn-login"; bt.id = "btn-tema"; if (ua) ua.insertBefore(bt, ua.firstChild);
-  const mbBar = document.getElementById("mb-app"); let mb = null;
-  if (mbBar) { mb = document.createElement("button"); mb.type = "button"; mb.className = "mb-b sec"; mb.id = "mb-tema"; mbBar.insertBefore(mb, document.getElementById("mb-ver")); }
+  const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn-login";
+  const ua = document.querySelector(".user-area"), bv = $("btn-versao");
+  if (ua) ua.insertBefore(b1, bv || ua.firstChild);
+  const b2 = document.createElement("button"); b2.type = "button"; b2.className = "mb-b sec";
+  const mv = $("mb-v"); if (mv && mv.parentElement) mv.parentElement.insertBefore(b2, mv);
 
-  function pintar(animar) {
-    const t = atual(), escuro = t === "dark";
-    if (animar) { root.classList.add("tema-trans"); setTimeout(() => root.classList.remove("tema-trans"), 400); }
-    bt.textContent = escuro ? "☀️ Claro" : "🌙 Escuro"; bt.title = "Alternar modo claro / escuro";
-    if (mb) { mb.textContent = escuro ? "☀️" : "🌙"; mb.title = bt.title; }
-    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = escuro ? "#0a1022" : "#063b91";
+  function aplicar(m, trans) {
+    modo = m;
+    if (trans) { root.classList.add("tema-trans"); setTimeout(() => root.classList.remove("tema-trans"), 380); }
+    m === "auto" ? root.removeAttribute("data-tema") : root.setAttribute("data-tema", m);
+    b1.textContent = ico[m]; b1.title = tit[m] + " (clique para trocar)";
+    b2.textContent = ico[m]; b2.title = tit[m];
   }
-  function trocar() {
-    const novo = atual() === "dark" ? "light" : "dark";
-    root.setAttribute("data-tema", novo);
-    try { localStorage.setItem(K, novo); } catch (e) {}
-    pintar(true);
-  }
-  bt.onclick = trocar; if (mb) mb.onclick = trocar;
-  mq.addEventListener("change", () => { if (!ler()) pintar(true); });
-  pintar(false);
+  const prox = () => { const n = { auto: "dark", dark: "light", light: "auto" }[modo]; grava(n); aplicar(n, true); };
+  b1.onclick = prox; b2.onclick = prox; aplicar(modo);
 })();
 </script>
-<script src="efeitos.js"></script>
+<script>
+/* Efeitos de blocos que se encaixam + número que conta + botão de animação */
+(function () {
+  const K = "cd84_anim", root = document.documentElement, $ = id => document.getElementById(id);
+  const ler = () => { try { return localStorage.getItem(K) || "full"; } catch (e) { return "full"; } };
+  const grava = m => { try { m === "full" ? localStorage.removeItem(K) : localStorage.setItem(K, m); } catch (e) {} };
+  const ico = { full: "✨", reduced: "⚡", off: "⏸" }, tit = { full: "Animação: Completa", reduced: "Animação: Leve", off: "Animação: Desligada" };
+  let modo = ler(), ativo = false;
+
+  const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn-login";
+  const ua = document.querySelector(".user-area"), bv = $("btn-versao");
+  if (ua) ua.insertBefore(b1, bv || ua.firstChild);
+  const b2 = document.createElement("button"); b2.type = "button"; b2.className = "mb-b sec";
+  const mv = $("mb-v"); if (mv && mv.parentElement) mv.parentElement.insertBefore(b2, mv);
+
+  function aplicar(m) {
+    modo = m; m === "full" ? root.removeAttribute("data-anim") : root.setAttribute("data-anim", m);
+    b1.textContent = ico[m]; b1.title = tit[m] + " (clique para trocar)";
+    b2.textContent = ico[m]; b2.title = tit[m];
+  }
+  const prox = () => { const n = { full: "reduced", reduced: "off", off: "full" }[modo]; grava(n); aplicar(n); if (n !== "off") { const a = document.querySelector(".tab-conteudo.ativo"); if (a) encaixar(a); } };
+  b1.onclick = prox; b2.onclick = prox; aplicar(modo);
+
+  const dirs = [[0, 30], [-28, 12], [28, 12], [0, -24]];
+  function encaixar(alvo) {
+    if (modo === "off" || !alvo) return;
+    const step = modo === "reduced" ? 30 : 55;
+    const blocos = [...alvo.querySelectorAll(".card, .stat-card, .cal-day")].filter(el => el.offsetParent !== null);
+    blocos.forEach((el, i) => {
+      const [x, y] = dirs[i % dirs.length];
+      el.classList.remove("fx-dock", "fx-snap");
+      el.style.setProperty("--d", Math.min(i, 10) * step + "ms");
+      el.style.setProperty("--fx-x", x + "px");
+      el.style.setProperty("--fx-y", y + "px");
+      void el.offsetWidth;
+      el.classList.add("fx-dock");
+      if (modo === "full" && i < 6) el.classList.add("fx-snap");
+    });
+    if (modo === "full") {
+      alvo.querySelectorAll("tbody tr:not(.mb-hide)").forEach((tr, i) => {
+        if (i >= 14) return;
+        tr.classList.remove("fx-row");
+        tr.style.setProperty("--d", (90 + i * 26) + "ms");
+        void tr.offsetWidth; tr.classList.add("fx-row");
+      });
+    }
+    contarStats(alvo);
+  }
+  function contarStats(alvo) {
+    if (modo === "off") return;
+    alvo.querySelectorAll(".stat-numero").forEach(el => {
+      const t = el.textContent.trim(); if (!/^\d+$/.test(t)) return;
+      const n = +t; if (!n || n > 99999) return;
+      const t0 = performance.now(), dur = modo === "reduced" ? 260 : 520;
+      const p = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(p); else el.textContent = t; };
+      requestAnimationFrame(p);
+    });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".tab-btn, [data-sub], [data-cv-sub]"); if (!b) return;
+    setTimeout(() => {
+      const a = document.querySelector(".tab-conteudo.ativo"); if (!a) return;
+      encaixar(b.closest("[data-sub], [data-cv-sub]") ? (a.querySelector(".dc-pane.on, .cv-pane.on") || a) : a);
+    }, 20);
+  });
+  new MutationObserver(muts => {
+    if (!ativo || modo !== "full") return;
+    const tb = new Set(muts.map(m => m.target.closest && m.target.closest("tbody")).filter(Boolean));
+    tb.forEach(b => [...b.querySelectorAll("tr:not(.mb-hide)")].slice(0, 14).forEach((tr, i) => {
+      if (tr.dataset.fx) return; tr.dataset.fx = 1;
+      tr.style.setProperty("--d", i * 25 + "ms"); tr.classList.add("fx-row");
+    }));
+  }).observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => { ativo = true; encaixar(document.querySelector(".tab-conteudo.ativo")); }, 120);
+})();
+</script>
 </body>
 </html>
