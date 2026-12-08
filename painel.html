@@ -261,6 +261,48 @@ html.mobile #vp-pop{left:8px!important;right:8px;top:auto!important;bottom:8px;w
 html.mobile #dc-corpo tr.rw-r{border-color:#e5324b!important;box-shadow:inset 5px 0 0 #e5324b!important}html.mobile #dc-corpo tr.rw-y{border-color:#f5b301!important;box-shadow:inset 5px 0 0 #f5b301!important}html.mobile #dc-corpo tr.rw-g{border-color:#12b886!important;box-shadow:inset 5px 0 0 #12b886!important}html.mobile .cal-day{background:var(--m-card);border-color:var(--m-bd)}html.mobile .cal-r{grid-template-columns:104px 1fr 84px}html.mobile .cal-add{border-color:var(--m-bd)}
 html[data-tema="dark"]{color-scheme:dark;--m-bg:rgba(14,22,40,.98);--m-card:#16213a;--m-card2:#1b2744;--m-text:#e6edf7;--m-mut:#8fa1c2;--m-bd:#27365a;--m-in:#101a30;--m-name:#9cc3ff;--ink:#e6edf7;--border:#27365a;--text-main:#e6edf7}
 html[data-tema="light"]{color-scheme:light;--m-bg:#fff;--m-card:#f8fbff;--m-card2:#edf2f9;--m-text:#172b4d;--m-mut:#64748b;--m-bd:#d5e1f2;--m-in:#fbfdff;--m-name:#073b95}
+@media(prefers-color-scheme:dark){
+  html:not([data-tema="light"]){color-scheme:dark;--m-bg:rgba(14,22,40,.98);--m-card:#16213a;--m-card2:#1b2744;--m-text:#e6edf7;--m-mut:#8fa1c2;--m-bd:#27365a;--m-in:#101a30;--m-name:#9cc3ff;--ink:#e6edf7;--border:#27365a;--text-main:#e6edf7}
+  html:not([data-tema="light"]) body{background:radial-gradient(900px 500px at 8% -5%,rgba(31,91,255,.22),transparent 60%),radial-gradient(700px 480px at 95% 0%,rgba(255,59,78,.10),transparent 60%),#0a1022!important;color:var(--m-text)}
+  html:not([data-tema="light"]):not(.mobile) .tabs{background:rgba(20,30,56,.85)}
+  html:not([data-tema="light"]):not(.mobile) .tab-btn{color:#a9b8d4}
+  html:not([data-tema="light"]):not(.mobile) .tab-btn:hover{color:#9cc3ff}
+  html:not([data-tema="light"]) .tab-btn.active{color:#fff!important}
+  html:not([data-tema="light"]) .card{background:rgba(20,30,56,.82)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:0 12px 34px rgba(0,0,0,.35)!important}
+  html:not([data-tema="light"]) .card h2,html:not([data-tema="light"]) h3{color:var(--m-text)!important}
+  html:not([data-tema="light"]) thead th{color:#8fa1c2!important}
+  html:not([data-tema="light"]) tbody td{background:var(--m-card);color:var(--m-text)}
+  html:not([data-tema="light"]) tbody tr:hover td{background:#1d2b4a}
+  html:not([data-tema="light"]) td small{color:var(--m-mut)!important}
+  html:not([data-tema="light"]) tbody tr.rw-r td{background:#2a1820}
+  html:not([data-tema="light"]) tbody tr.rw-y td{background:#2a2414}
+  html:not([data-tema="light"]) tbody tr.rw-g td{background:#14291f}
+  html:not([data-tema="light"]) .stats-grid .stat-card{background:linear-gradient(135deg,#16213a,#1b2744)!important;box-shadow:0 10px 26px rgba(0,0,0,.35)!important}
+  html:not([data-tema="light"]) .stat-numero{background:linear-gradient(90deg,#9cc3ff,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+  html:not([data-tema="light"]) .stat-label{color:var(--m-mut)!important}
+  html:not([data-tema="light"]) input:not([type=checkbox]):not([type=color]),html:not([data-tema="light"]) select:not([data-f=tipo]):not([data-ct]),html:not([data-tema="light"]) textarea{background:var(--m-in)!important;color:var(--m-text)!important;border-color:var(--m-bd)!important}
+  html:not([data-tema="light"]) .periodo-btn{background:var(--m-card2)!important;color:var(--m-text)!important;border-color:var(--m-bd)!important}
+  html:not([data-tema="light"]) .periodo-btn.active{background:linear-gradient(135deg,#1746d1,#2b86ff)!important;color:#fff!important}
+  html:not([data-tema="light"]) .chip,html:not([data-tema="light"]) .px-chip,html:not([data-tema="light"]) #tab-docas .chip{background:var(--m-card2)!important;color:var(--m-text)!important;border-color:var(--m-bd)!important}
+  html:not([data-tema="light"]) .vadd,html:not([data-tema="light"]) .cal-add{background:var(--m-card2);border-color:#3b5bb0;color:#9cc3ff}
+  html:not([data-tema="light"]) .vp-it,html:not([data-tema="light"]) .vi-item,html:not([data-tema="light"]) .vi-x{background:var(--m-card2);color:var(--m-text)}
+  html:not([data-tema="light"]) #vi-pop,html:not([data-tema="light"]) #vp-pop,html:not([data-tema="light"]) .ed-card,html:not([data-tema="light"]) .vs-card{background:var(--m-bg);color:var(--m-text);border-color:var(--m-bd)}
+  html:not([data-tema="light"]) .vi-placa,html:not([data-tema="light"]) .ed-h,html:not([data-tema="light"]) .vs-card h2,html:not([data-tema="light"]) .vs-opts b{color:var(--m-text)}
+  html:not([data-tema="light"]) .vs-opts button{background:var(--m-card2);border-color:var(--m-bd)}
+  html:not([data-tema="light"]) .cal-day{background:linear-gradient(180deg,#16213a,#131c33);border-color:var(--m-bd)}
+  html:not([data-tema="light"]) .empty-msg{background:transparent;border-color:var(--m-bd);color:var(--m-mut)}
+  html:not([data-tema="light"]) #tab-pedidos .cv-tbl{background:var(--m-card);border-color:var(--m-bd)}
+  html:not([data-tema="light"]) #tab-pedidos .cv-tbl td{background:var(--m-card)}
+  html:not([data-tema="light"]) #tab-pedidos .cv-tbl th{background:var(--m-card2)!important;color:var(--m-text)!important}
+  html:not([data-tema="light"]) #tab-pedidos .cv-drop{background:var(--m-in);border-color:var(--m-bd)}
+  html:not([data-tema="light"]) #tab-pedidos .cv-edit{background:transparent}
+  html:not([data-tema="light"]) .fr-sel,html:not([data-tema="light"]) .fr-dt{background:var(--m-in)!important;color:var(--m-text)}
+  html:not([data-tema="light"]) .fr-bar-bg{background:#22304f}
+  html:not([data-tema="light"]) .fr-chip{background:#23365f;color:#9cc3ff}
+  html:not([data-tema="light"]) .fr-lista label:hover,html:not([data-tema="light"]) .fr-rk:hover{background:#1d2b4a}
+  html:not([data-tema="light"]) .fr-det-row>td{background:#131c33}
+  html:not([data-tema="light"]) label,html:not([data-tema="light"]) .ed-l{color:#a9b8d4}
+}
 html.tema-trans *,html.tema-trans *:before,html.tema-trans *:after{transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s!important}
 html[data-tema="dark"] body{background:radial-gradient(900px 500px at 8% -5%,rgba(31,91,255,.22),transparent 60%),radial-gradient(700px 480px at 95% 0%,rgba(255,59,78,.10),transparent 60%),#0a1022!important;color:var(--m-text)}
 html[data-tema="dark"]:not(.mobile) .tabs{background:rgba(20,30,56,.85)}html[data-tema="dark"]:not(.mobile) .tab-btn{color:#a9b8d4}html[data-tema="dark"]:not(.mobile) .tab-btn:hover{color:#9cc3ff}html[data-tema="dark"] .tab-btn.active{color:#fff!important}
@@ -284,17 +326,18 @@ html[data-tema="dark"] #tab-pedidos .cv-drop{background:var(--m-in);border-color
 html[data-tema="dark"] .fr-sel,html[data-tema="dark"] .fr-dt{background:var(--m-in)!important;color:var(--m-text)}html[data-tema="dark"] .fr-bar-bg{background:#22304f}html[data-tema="dark"] .fr-chip{background:#23365f;color:#9cc3ff}
 html[data-tema="dark"] .fr-lista label:hover,html[data-tema="dark"] .fr-rk:hover{background:#1d2b4a}html[data-tema="dark"] .fr-det-row>td{background:#131c33}
 html[data-tema="dark"] label,html[data-tema="dark"] .ed-l{color:#a9b8d4}
-/* ===== Efeitos: blocos que se encaixam (coluna a coluna). Ajuste velocidade/curva nestas variáveis ===== */
+
+/* ===== Efeitos: blocos que se encaixam (coluna a coluna) ===== */
 :root{--fx-dock-dur:.62s;--fx-ease-dock:cubic-bezier(.22,.9,.3,1);--fx-snap-at:.43s}
 html[data-anim="reduced"]{--fx-dock-dur:.35s;--fx-snap-at:.25s}
-/* vidro: translúcido, brilho diagonal, borda de luz e sombras em camadas (desktop; no mobile os cartões seguem planos) */
 html:not(.mobile) .card{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),rgba(255,255,255,.64)!important;border:1px solid rgba(255,255,255,.75)!important;backdrop-filter:blur(22px) saturate(160%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 34px rgba(20,40,100,.08),0 2px 6px rgba(20,40,100,.05)!important}
 html[data-tema="dark"]:not(.mobile) .card{background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),rgba(20,30,56,.72)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.3)!important}
+@media(prefers-color-scheme:dark){
+  html:not([data-tema="light"]):not(.mobile) .card{background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),rgba(20,30,56,.72)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.3)!important}
+}
 html .stat-card,html .cal-day{backdrop-filter:blur(16px) saturate(150%)}
 html .tab-pill{backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px rgba(31,91,255,.38)}
-/* o painel não se mexe: quem se move são os blocos */
 html .tab-conteudo.ativo,html .dc-pane.on,html .cv-pane.on{animation:none!important}
-/* encaixe: usa as propriedades translate/scale (não conflitam com transform de hover) e só opacity/translate/scale = fluido */
 .fx-dock{animation:fxDock var(--fx-dock-dur) var(--fx-ease-dock) var(--d,0ms) backwards;will-change:translate,scale,opacity}
 .fx-dock.fx-snap{animation:fxDock var(--fx-dock-dur) var(--fx-ease-dock) var(--d,0ms) backwards,fxSnap .55s ease-out calc(var(--d,0ms) + var(--fx-snap-at)) backwards}
 @keyframes fxDock{0%{opacity:0;translate:var(--fx-x,0px) var(--fx-y,30px);scale:.94}65%{opacity:1;translate:calc(var(--fx-x,0px)*-.035) calc(var(--fx-y,30px)*-.035);scale:1.012}100%{opacity:1;translate:0 0;scale:1}}
@@ -302,7 +345,6 @@ html .tab-conteudo.ativo,html .dc-pane.on,html .cv-pane.on{animation:none!import
 .fx-row{animation:fxRow .4s var(--fx-ease-dock) var(--d,0ms) backwards}
 @keyframes fxRow{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
 html[data-anim="off"] .fx-dock,html[data-anim="off"] .fx-row{animation:none!important}
-/* micro-interações */
 .btn-action,.periodo-btn,.tab-btn,.chip,.px-chip,.vadd,.cal-add,.vp-it,.mb-b,.ax-btn,.mb-ch button{transition:transform .18s var(--fx-ease-dock),box-shadow .2s,filter .2s,background-color .25s,color .25s,border-color .25s}
 .chip:hover,.px-chip:hover,.vp-it:hover,.periodo-btn:hover{transform:translateY(-1px)}
 .btn-action:active,.periodo-btn:active,.tab-btn:active,.chip:active,.px-chip:active,.vadd:active,.cal-add:active,.vp-it:active,.mb-b:active,.mb-ch button:active{transform:scale(.95)}
@@ -321,8 +363,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   body{background:#fff!important;margin:0!important;padding:0!important;color:#000!important}
   body>*:not(#print-area){display:none!important}
   #print-area{display:block!important;width:100%!important;font-family:'Segoe UI',Arial,sans-serif;color:#000}
-  .pr-head{max-height:5cm;overflow:hidden;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;font-size:12px;line-height:1.45}
-  .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+  .pr-head{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;font-size:12px;line-height:1.5}
+  .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px;flex-wrap:wrap}
   .pr-row strong{font-size:12px;text-transform:uppercase}
   .pr-val{font-weight:700}
   .pr-ass{margin-top:6px;display:flex;align-items:flex-end;gap:6px}
@@ -341,6 +383,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
         </div>
         <div class="user-area">
             <span id="userEmail" style="font-size: 0.9rem;">Visualização (Visitante)</span>
+            <button id="btnInstalar" class="btn-login hidden" type="button">⬇ Instalar App</button>
             <button id="authBtn" class="btn-login" onclick="toggleAuth()">Login Admin</button>
             <div id="relogio" style="font-size: 1.2rem; font-weight: bold; margin-left: 15px;">00:00:00</div>
         </div>
@@ -555,6 +598,15 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
+
+    const escHTML = t => String(t == null ? "" : t)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    window.cd84Esc = escHTML;
 
     function mudarAbaPainel(nomeAba) {
         const abas = ['operacao', 'doca', 'estatisticas', 'financeiro'];
@@ -781,24 +833,27 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
                     ? (new Date(c.timestampSaida).toLocaleDateString('pt-BR') + ' ' + new Date(c.timestampSaida).toLocaleTimeString('pt-BR'))
                     : '-';
 
-                const argsEdicao = [c.id, c.placa || '', c.motorista || '', c.filial || '', c.doca || '', c.conferente || '']
-                    .map(v => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'")
-                    .join(', ');
-
                 tr.innerHTML = `
-                    <td><strong style="color:var(--primary);">${c.placa || '-'}</strong></td>
-                    <td>${c.motorista || '-'}</td>
-                    <td>${c.filial || '-'}</td>
-                    <td>${c.doca || '-'}</td>
-                    <td>${c.conferente || '-'}</td>
-                    <td>${dataChamada}</td>
-                    <td>${dataSaida}</td>
-                    <td><button class="btn-action btn-edit" onclick="editarCarregamento(${argsEdicao})">Editar</button></td>
+                    <td><strong style="color:var(--primary);">${escHTML(c.placa || '-')}</strong></td>
+                    <td>${escHTML(c.motorista || '-')}</td>
+                    <td>${escHTML(c.filial || '-')}</td>
+                    <td>${escHTML(c.doca || '-')}</td>
+                    <td>${escHTML(c.conferente || '-')}</td>
+                    <td>${escHTML(dataChamada)}</td>
+                    <td>${escHTML(dataSaida)}</td>
+                    <td><button class="btn-action btn-edit" data-edit-car="${escHTML(c.id)}">Editar</button></td>
                 `;
                 tabela.appendChild(tr);
             });
         }
     }
+
+    document.getElementById('tabelaDetalhamento').addEventListener('click', e => {
+        const b = e.target.closest('[data-edit-car]');
+        if (!b) return;
+        const c = ultimoCarregamentosParaExport.find(x => x.id === b.dataset.editCar);
+        if (c) window.editarCarregamento(c.id, c.placa || '', c.motorista || '', c.filial || '', c.doca || '', c.conferente || '');
+    });
 
     function renderizarRankingMotorista(carregamentos) {
         let grupos = {};
@@ -820,7 +875,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             ordenado.forEach(([motorista, dados], idx) => {
                 const tr = document.createElement('tr');
                 const placasTexto = Array.from(dados.placas).join(', ');
-                tr.innerHTML = `<td>${idx + 1}º</td><td>${motorista}</td><td>${placasTexto}</td><td>${dados.qtd}</td>`;
+                tr.innerHTML = `<td>${idx + 1}º</td><td>${escHTML(motorista)}</td><td>${escHTML(placasTexto)}</td><td>${dados.qtd}</td>`;
                 tabela.appendChild(tr);
             });
         }
@@ -862,7 +917,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             coluna.innerHTML = `
                 <div class="bar-valor">${valor}</div>
                 <div class="bar-visual" style="height:${alturaPercentual}%;"></div>
-                <div class="bar-label">${chave}</div>
+                <div class="bar-label">${escHTML(chave)}</div>
             `;
             container.appendChild(coluna);
         });
@@ -884,7 +939,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             msgVazio.classList.add('hidden');
             ordenado.forEach(([chave, qtd]) => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${chave}</td><td>${qtd}</td>`;
+                tr.innerHTML = `<td>${escHTML(chave)}</td><td>${qtd}</td>`;
                 tabela.appendChild(tr);
             });
         }
@@ -906,7 +961,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             msgVazio.classList.add('hidden');
             ordenado.forEach(([chave, qtd], idx) => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${idx + 1}º</td><td>${chave}</td><td>${qtd}</td>`;
+                tr.innerHTML = `<td>${idx + 1}º</td><td>${escHTML(chave)}</td><td>${qtd}</td>`;
                 tabela.appendChild(tr);
             });
         }
@@ -948,6 +1003,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 
     let usuarioLogado = null;
     let listaAguardandoGlobal = [];
+    window.cd84PatioMap = {};
 
     auth.onAuthStateChanged((user) => {
         const userEmailTxt = document.getElementById('userEmail');
@@ -1019,6 +1075,10 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
         noPatio.sort((a, b) => a.timestampChegada - b.timestampChegada);
         emViagem.sort((a, b) => b.timestampSaida - a.timestampSaida);
 
+        window.cd84PatioMap = {};
+        noPatio.forEach(v => { window.cd84PatioMap[v.id] = v; });
+        emViagem.forEach(v => { window.cd84PatioMap[v.id] = v; });
+
         listaAguardandoGlobal = noPatio.filter(v => v.status === 'Aguardando');
 
         tabelaPatio.innerHTML = '';
@@ -1030,11 +1090,11 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             noPatio.forEach((v) => {
                 const tr = document.createElement('tr');
                 let btnAcao = v.status === 'Aguardando' ? 
-                    `<button class="btn-action btn-call" onclick="chamar('${v.id}')">Chamar Doca</button>` :
-                    `<button class="btn-action btn-done" onclick="liberar('${v.id}')">Liberar para Viagem</button>`;
+                    `<button class="btn-action btn-call" data-op="chamar" data-id="${escHTML(v.id)}">Chamar Doca</button>` :
+                    `<button class="btn-action btn-done" data-op="liberar" data-id="${escHTML(v.id)}">Liberar para Viagem</button>`;
                 
-                let btnEditar = v.status !== 'Aguardando' ? `<button class="btn-action btn-edit" onclick="editarRota('${v.id}', '${v.filial || ''}', '${v.doca || ''}', '${v.conferente || ''}')">Edit Rota</button>` : '';
-                let btnCancelar = `<button class="btn-action btn-cancel" onclick="cancelarChegada('${v.id}', '${v.placa}')">Cancelar</button>`;
+                let btnEditar = v.status !== 'Aguardando' ? `<button class="btn-action btn-edit" data-op="editarRota" data-id="${escHTML(v.id)}">Edit Rota</button>` : '';
+                let btnCancelar = `<button class="btn-action btn-cancel" data-op="cancelar" data-id="${escHTML(v.id)}">Cancelar</button>`;
 
                 let posicaoTexto = '-';
                 let btnMover = '';
@@ -1045,19 +1105,19 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
                     const ehPrimeiro = idxAguardando === 0;
                     const ehUltimo = idxAguardando === listaAguardandoGlobal.length - 1;
                     btnMover =
-                        `<button class="btn-action btn-move" onclick="moverParaCima('${v.id}')" ${ehPrimeiro ? 'disabled' : ''} title="Mover para cima na fila">▲</button>` +
-                        `<button class="btn-action btn-move" onclick="moverParaBaixo('${v.id}')" ${ehUltimo ? 'disabled' : ''} title="Mover para baixo na fila">▼</button>`;
+                        `<button class="btn-action btn-move" data-op="cima" data-id="${escHTML(v.id)}" ${ehPrimeiro ? 'disabled' : ''} title="Mover para cima na fila">▲</button>` +
+                        `<button class="btn-action btn-move" data-op="baixo" data-id="${escHTML(v.id)}" ${ehUltimo ? 'disabled' : ''} title="Mover para baixo na fila">▼</button>`;
                 }
 
                 tr.innerHTML = `
                     <td><strong>${posicaoTexto}</strong></td>
-                    <td><strong style="color:var(--primary); font-size:1.1rem;">${v.placa}</strong></td>
-                    <td><strong>${v.filial || '-'}</strong></td>
-                    <td>${v.motorista}<br><small style="color:#7f8c8d">${v.email}</small></td>
+                    <td><strong style="color:var(--primary); font-size:1.1rem;">${escHTML(v.placa)}</strong></td>
+                    <td><strong>${escHTML(v.filial || '-')}</strong></td>
+                    <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
                     <td>${new Date(v.timestampChegada).toLocaleDateString('pt-BR')}</td>
                     <td>${new Date(v.timestampChegada).toLocaleTimeString('pt-BR')}</td>
-                    <td><span class="badge status-${v.status.toLowerCase().replace(/ /g, '-')}">${v.status}</span></td>
-                    <td>${v.status === 'Em Doca' ? `Doca: ${v.doca} (${v.conferente})` : '-'}</td>
+                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span></td>
+                    <td>${v.status === 'Em Doca' ? `Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})` : '-'}</td>
                     <td>${btnMover}${btnAcao}${btnEditar}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}${btnCancelar}</td>
                 `;
                 tabelaPatio.appendChild(tr);
@@ -1071,17 +1131,17 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             msgViagem.style.display = 'none';
             emViagem.forEach((v) => {
                 const tr = document.createElement('tr');
-                let btnConcluir = `<button class="btn-action btn-done" onclick="concluirViagem('${v.id}', '${v.placa}')">Concluir</button>`;
-                let btnRetornar = `<button class="btn-action btn-edit" onclick="retornarDoca('${v.id}', '${v.placa}')">↩ Voltar p/ Doca</button>`;
+                let btnConcluir = `<button class="btn-action btn-done" data-op="concluir" data-id="${escHTML(v.id)}">Concluir</button>`;
+                let btnRetornar = `<button class="btn-action btn-edit" data-op="retornar" data-id="${escHTML(v.id)}">↩ Voltar p/ Doca</button>`;
                 
                 tr.innerHTML = `
-                    <td><strong style="color:var(--travel); font-size:1.1rem;">${v.placa}</strong></td>
-                    <td><strong>${v.filial || '-'}</strong></td>
-                    <td>${v.motorista}<br><small style="color:#7f8c8d">${v.email}</small></td>
+                    <td><strong style="color:var(--travel); font-size:1.1rem;">${escHTML(v.placa)}</strong></td>
+                    <td><strong>${escHTML(v.filial || '-')}</strong></td>
+                    <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
                     <td>${v.timestampSaida ? new Date(v.timestampSaida).toLocaleDateString('pt-BR') : '-'}</td>
                     <td>${v.timestampSaida ? new Date(v.timestampSaida).toLocaleTimeString('pt-BR') : '-'}</td>
                     <td><span class="badge status-em-viagem">Em Viagem</span></td>
-                    <td>Doca: ${v.doca} (${v.conferente})</td>
+                    <td>Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})</td>
                     <td>${btnRetornar}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}${btnConcluir}</td>
                 `;
                 tabelaViagem.appendChild(tr);
@@ -1096,20 +1156,37 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             msgDoca.style.display = 'none';
             veiculosEmDoca.forEach((v) => {
                 const tr = document.createElement('tr');
-                let btnDevolver = `<button class="btn-action btn-move" onclick="devolverParaFila('${v.id}', '${v.placa}')">Devolver para Fila</button>`;
-                let btnLiberarDoca = `<button class="btn-action btn-done" onclick="liberar('${v.id}')">Liberar para Viagem</button>`;
+                let btnDevolver = `<button class="btn-action btn-move" data-op="devolver" data-id="${escHTML(v.id)}">Devolver para Fila</button>`;
+                let btnLiberarDoca = `<button class="btn-action btn-done" data-op="liberar" data-id="${escHTML(v.id)}">Liberar para Viagem</button>`;
 
                 tr.innerHTML = `
-                    <td><strong style="color:var(--primary); font-size:1.1rem;">${v.placa}</strong></td>
-                    <td><strong>${v.filial || '-'}</strong></td>
-                    <td>${v.motorista}<br><small style="color:#7f8c8d">${v.email}</small></td>
-                    <td>${v.doca || '-'}</td>
-                    <td>${v.conferente || '-'}</td>
+                    <td><strong style="color:var(--primary); font-size:1.1rem;">${escHTML(v.placa)}</strong></td>
+                    <td><strong>${escHTML(v.filial || '-')}</strong></td>
+                    <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
+                    <td>${escHTML(v.doca || '-')}</td>
+                    <td>${escHTML(v.conferente || '-')}</td>
                     <td>${btnLiberarDoca}${btnDevolver}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}</td>
                 `;
                 tabelaDoca.appendChild(tr);
             });
         }
+
+        if (window.cd84OnPatioUpdate) window.cd84OnPatioUpdate(noPatio);
+    });
+
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-op]');
+        if (!b) return;
+        const op = b.dataset.op, id = b.dataset.id, v = window.cd84PatioMap[id] || {};
+        if (op === 'chamar') chamar(id);
+        else if (op === 'liberar') liberar(id);
+        else if (op === 'editarRota') editarRota(id, v.filial || '', v.doca || '', v.conferente || '');
+        else if (op === 'cancelar') cancelarChegada(id, v.placa || '');
+        else if (op === 'cima') moverParaCima(id);
+        else if (op === 'baixo') moverParaBaixo(id);
+        else if (op === 'concluir') concluirViagem(id, v.placa || '');
+        else if (op === 'retornar') retornarDoca(id, v.placa || '');
+        else if (op === 'devolver') devolverParaFila(id, v.placa || '');
     });
 
     window.adicionarVeiculoManual = async () => {
@@ -1225,11 +1302,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 <script>document.getElementById("frameTV").src="https://ferreiramarcelo524-tech.github.io/painel-expedicao/?t="+Date.now();</script>
 <script src="frete.js"></script>
 <script>
-/* docas.js v2.1 — aba "Expedição" (Carregamentos | Histórico | Cadastros | Calendário)
-   Contabilidade revisada:
-1. Faturamento do dia = Total programado do dia (finalizados hoje + pátio). Não altera ao finalizar cargas.
-2. A finalizar (pátio) = Soma das cargas ativas no pátio. Diminui gradativamente ou zera em "Expedição finalizada".
-3. Faturamento do mês = Soma somente das cargas finalizadas no mês. */
+/* docas.js v2.2 — aba "Expedição" */
 (function () {
   const db = firebase.firestore(), auth = firebase.auth(), F = firebase.firestore.FieldValue;
   const CAL0 = {
@@ -1246,14 +1319,14 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   const BRL = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const norm = p => String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const esc = t => String(t == null ? "" : t).replace(/[<>&"']/g, "");
+  const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   const lum = c => { const n = parseInt(String(c).slice(1), 16) || 0; return ((n >> 16) * 299 + ((n >> 8 & 255) * 587) + (n & 255) * 114) / 1000 > 150 ? "#222" : "#fff"; };
   const admin = () => !!auth.currentUser;
   const bloq = () => { if (!admin()) { alert("Acesso negado! Faça o login de administrador primeiro."); return true; } };
   const parse = k => (CAL0[k] || "").split(",").filter(Boolean).map(s => { const [f, d] = s.split(":"); return { f, d: "DOCA " + d }; });
-  let ativos = [], tipos = [], filiais = [], docasL = [], fila = [], placas = [], cal = {}, hist = [], hPer = 7;
-  let filaMap = {}, filaOk = false, sel = new Set(), carregou = false, calOk = false, hView = "lista", calRows = 12, calExtra = {};
-  let dataSel = iso(new Date()), rDia = 0, rMes = 0, mesMostrado = 0, atraso = 0, emTransacao = false;
+  let ativos = [], tipos = [], filiais = [], docasL = [], placas = [], cal = {}, hist = [], hPer = 7;
+  let filaMap = {}, filaOk = false, sel = new Set(), carregou = false, calOk = false, calExtra = {};
+  let dataSel = iso(new Date()), rDia = 0, rMes = 0, mesMostrado = 0, atraso = 0;
 
   // ---------- UI ----------
   const st = document.createElement("style");
@@ -1359,14 +1432,13 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     else totT = setTimeout(totaisAgora, 80);
   }
   function totaisAgora() {
-    if (emTransacao) return; // Aguarda o fim da gravação em lote para não duplicar a soma durante a transição
     const aFinalizarPatio = ativos.reduce((s, x) => s + (+x.valor || 0), 0);
     const totalDia = rDia + aFinalizarPatio;
     $("dc-dia").textContent = BRL(totalDia);
     $("dc-pat").textContent = BRL(aFinalizarPatio);
     const de = mesMostrado, d = atraso; atraso = 0;
     if (d) setTimeout(() => contar(de, rMes, 900), d);
-    else contar(de, rMes, 1);
+    else contar(de, rMes, mesMostrado === 0 && rMes > 0 ? 550 : 1);
   }
 
   // ---------- Dados ----------
@@ -1379,23 +1451,25 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   db.collection("docas_tipos").onSnapshot(s => {
     tipos = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.nome.localeCompare(b.nome));
     if (!tipos.length && admin()) TIPOS0.forEach(([n, c]) => db.collection("docas_tipos").doc(norm(n)).set({ nome: n, cor: c }));
-    $("l-tipos").innerHTML = tipos.map(t => `<span class="chip" style="background:${t.cor};color:${lum(t.cor)}">${esc(t.nome)} <input type="color" data-tc="${t.id}" value="${t.cor}" style="padding:0;width:26px;height:20px"><b data-delc="docas_tipos|${t.id}">✕</b></span>`).join("");
+    $("l-tipos").innerHTML = tipos.map(t => `<span class="chip" style="background:${t.cor};color:${lum(t.cor)}">${esc(t.nome)} <input type="color" data-tc="${esc(t.id)}" value="${t.cor}" style="padding:0;width:26px;height:20px"><b data-delc="docas_tipos|${esc(t.id)}">✕</b></span>`).join("");
     $("o-tipo").innerHTML = '<option value="">— nenhum —</option>' + tipos.map(t => `<option>${esc(t.nome)}</option>`).join("");
     desenhar(); desenharHist(); desenharCal();
   });
   const lista = (col, arr, el, dl) => db.collection(col).onSnapshot(s => {
     arr.length = 0; s.docs.forEach(d => arr.push({ id: d.id, ...d.data() }));
     arr.sort((a, b) => a.nome.localeCompare(b.nome, "pt", { numeric: true }));
-    $(el).innerHTML = arr.map(x => `<span class="chip">${esc(x.nome)}<b data-delc="${col}|${x.id}">✕</b></span>`).join("");
+    $(el).innerHTML = arr.map(x => `<span class="chip">${esc(x.nome)}<b data-delc="${col}|${esc(x.id)}">✕</b></span>`).join("");
     $(dl).innerHTML = arr.map(x => `<option value="${esc(x.nome)}">`).join("");
   });
   lista("docas_filiais", filiais, "l-filiais", "dl-f"); lista("docas_docas", docasL, "l-docas", "dl-d");
   db.collection("docas_calendario").onSnapshot(s => { s.forEach(d => cal[d.id] = d.data().itens || []); calOk = true; desenharCal(); autoPreencher(); });
-  db.collection("fila_patio").where("status", "in", ["Aguardando", "Em Doca"]).onSnapshot(s => {
+
+  window.cd84OnPatioUpdate = (noPatio) => {
     const m = {};
-    s.docs.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x.placa) return; const k = norm(x.placa); if (!m[k] || (x.timestampChegada || 0) > (m[k].timestampChegada || 0)) m[k] = x; });
+    noPatio.forEach(x => { if (!x.placa) return; const k = norm(x.placa); if (!m[k] || (x.timestampChegada || 0) > (m[k].timestampChegada || 0)) m[k] = x; });
     filaMap = m; filaOk = true; desenhar(); sincFiliais();
-  });
+  };
+
   db.collection("cubagem_veiculos").onSnapshot(s => {
     placas = s.docs.map(d => d.data()).sort((a, b) => a.placa.localeCompare(b.placa)); setTimeout(desenhar, 0);
     $("cb-corpo").innerHTML = placas.map(p => `<tr><td><strong>${esc(p.placa)}</strong></td><td>${p.cubagem}</td><td>${p.pallets || "-"}</td><td><button class="btn-action btn-cancel" data-delc="cubagem_veiculos|${norm(p.placa)}">Excluir</button></td></tr>`).join("");
@@ -1411,14 +1485,14 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   function chipVeic(id, p, rem) {
     const v = filaMap[norm(p)], st = v ? v.status : "", saiu = filaOk && !v;
     const cor = st === "Em Doca" ? "#ffd9a8" : st === "Aguardando" ? "#cfe6ff" : "#dfe9df";
-    return `<span class="chip" style="background:${cor};white-space:nowrap;margin:0" title="${saiu ? "já saiu em viagem" : st}">${st === "Em Doca" ? "🚛 " : saiu ? "✓ " : ""}${esc(p)}${st === "Em Doca" ? `<b data-go="${esc(p)}" title="Colocar em viagem" style="color:#1d9d60">✔</b>` : ""}${rem ? `<b data-rv="${id}|${esc(p)}">✕</b>` : ""}</span>`;
+    return `<span class="chip" style="background:${cor};white-space:nowrap;margin:0" title="${saiu ? "já saiu em viagem" : esc(st)}">${st === "Em Doca" ? "🚛 " : saiu ? "✓ " : ""}${esc(p)}${st === "Em Doca" ? `<b data-go="${esc(p)}" title="Colocar em viagem" style="color:#1d9d60">✔</b>` : ""}${rem ? `<b data-rv="${esc(id)}|${esc(p)}">✕</b>` : ""}</span>`;
   }
   const cubTxt = p => { const c = placas.find(x => norm(x.placa) === norm(p)); return c ? " · " + String(c.cubagem).replace(".", ",") + "m³" : ""; };
   const saiuChip = p => `<span class="chip" style="background:#dfe9df;white-space:nowrap;margin:0" title="já saiu">✓ ${esc(p)}</span>`;
-  function celVeic(x, usados) {
+  function celVeic(x) {
     const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean), todos = Object.values(filaMap);
     const der = todos.filter(v => v.status === "Em Doca" && x.filial && partes(v).includes(chave(x.filial)) && !vs.includes(v.placa) && !(x.removidos || []).includes(v.placa)).map(v => v.placa);
-    return `<div class="vcel">` + vs.map(p => chipVeic(x.id, p, true)).join("") + der.map(p => chipVeic(x.id, p, true)).join("") + (x.saiu || []).filter(p => !vs.includes(p)).map(saiuChip).join("") + `<button type="button" class="vadd" data-vadd="${x.id}">＋ veículo</button></div>`;
+    return `<div class="vcel">` + vs.map(p => chipVeic(x.id, p, true)).join("") + der.map(p => chipVeic(x.id, p, true)).join("") + (x.saiu || []).filter(p => !vs.includes(p)).map(saiuChip).join("") + `<button type="button" class="vadd" data-vadd="${esc(x.id)}">＋ veículo</button></div>`;
   }
   const vpBack = document.createElement("div"); vpBack.id = "vp-back"; document.body.appendChild(vpBack);
   const fechaVp = () => vpBack.classList.remove("on");
@@ -1446,7 +1520,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   async function addVeic(id, placa) {
     const x = ativos.find(a => a.id === id), v = filaMap[norm(placa)]; if (!x) return;
     if (v && v.status === "Aguardando") {
-      const r = await window.cd84Form({ title: "Chamar " + placa + " para a doca", sub: "Mesmo processo do Chamar Doca da aba Operação", fields: [{ id: "f", label: "Filial destino", value: x.filial || "", list: "dl-f", required: 1 }, { id: "d", label: "Doca", value: x.doca || "", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
+      const r = await window.cd84Form({ title: "Chamar " + placa + " para a doca", sub: "Mesmo processo do Chamar Doca da aba Operação", fields: [{ id: "f", label: "Filial destino", value: x.filial || "", list: "dl-f", required: 1 }, { id: "d", label: "Doca do caminhão", value: "", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
       if (!r) return;
       try { await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() }); }
       catch (er) { alert("Erro ao chamar o veículo: " + er.message); return; }
@@ -1466,18 +1540,16 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   function desenhar(f) {
     if (!f && editando()) { pend = true; return; }
     $("dc-vazio").style.display = ativos.length ? "none" : "block";
-    const usados = new Set(ativos.flatMap(a => (a.veiculo || "").split(",").map(s => s.trim()).filter(Boolean)));
     $("dc-corpo").innerHTML = ordenados().map(x => {
       const cor = (tipos.find(t => t.nome === x.tipo) || {}).cor || "#fff";
-      const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean);
-      return `<tr data-id="${x.id}"${estadoCls(x)}><td><input type="checkbox" data-sel="${x.id}"${sel.has(x.id) ? " checked" : ""}></td>
+      return `<tr data-id="${esc(x.id)}"${estadoCls(x)}><td><input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id) ? " checked" : ""}></td>
       <td><select data-f="tipo" style="background:${cor};color:${lum(cor)};font-weight:700">${tipos.map(t => `<option${t.nome === x.tipo ? " selected" : ""}>${esc(t.nome)}</option>`).join("")}</select></td>
       <td><input data-f="filial" list="dl-f" value="${esc(x.filial)}" style="width:140px"></td>
       <td><input data-f="doca" list="dl-d" value="${esc(x.doca)}" style="width:130px"></td>
       <td><input data-f="valor" value="${x.valor ? BRL(x.valor) : ""}" style="width:130px" placeholder="R$ 0,00"></td>
-      <td>${celVeic(x, usados)}</td>
+      <td>${celVeic(x)}</td>
       <td style="${x.data !== iso(new Date()) ? "color:#e67e22;font-weight:700" : ""}" title="${x.data !== iso(new Date()) ? "Data diferente de hoje (ao finalizar vale a data de hoje)" : ""}">${esc((x.data || "").split("-").reverse().join("/"))}</td>
-      <td><button class="btn-action btn-done" data-fin="${x.id}">Finalizar</button><button class="btn-action btn-cancel" data-del="${x.id}">✕</button><button class="btn-action btn-move" data-imp="${x.id}" title="Imprimir folha de carregamento">🖨️</button></td></tr>`;
+      <td><button class="btn-action btn-done" data-fin="${esc(x.id)}">Finalizar</button><button class="btn-action btn-cancel" data-del="${esc(x.id)}">✕</button><button class="btn-action btn-move" data-imp="${esc(x.id)}" title="Imprimir folha de carregamento">🖨️</button></td></tr>`;
     }).join("");
     somaSel();
   }
@@ -1485,7 +1557,6 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   $("dc-corpo").addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.sel) { t.checked ? sel.add(t.dataset.sel) : sel.delete(t.dataset.sel); somaSel(); }
-    if (t.dataset.addv !== undefined && t.value && !bloq()) addVeic(t.closest("tr").dataset.id, t.value);
   });
   function preencher(k, data) {
     const ex = new Set(ativos.map(a => chave(a.filial)));
@@ -1565,30 +1636,51 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     impBack.addEventListener("click", e => { if (e.target === impBack || e.target.closest("[data-impx]")) fechaImp(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && impBack.classList.contains("on")) fechaImp(); });
   }
-  function imprimirFolha(x, placaEscolhida) {
+  async function imprimirFolha(x, placaEscolhida) {
     const pk = placaEscolhida ? norm(placaEscolhida) : "";
     const relacionados = pk
       ? ativos.filter(a => [...veicAtivos(a), ...(a.saiu || [])].some(p => norm(p) === pk))
       : [x];
-    const eletros = relacionados.filter(a => /ELETRO/i.test(a.tipo || ""));
-    const abasts = relacionados.filter(a => !/ELETRO/i.test(a.tipo || ""));
-    const fmtLinha = l => l.map(a => `${esc(a.filial || "-")} ${esc(a.doca || "-")}${a.valor ? " (" + BRL(a.valor) + ")" : ""}`).join(" | ");
-    const vFila = pk ? filaMap[pk] : null;
-    const docaFisica = (vFila && vFila.doca && vFila.doca !== "-") ? vFila.doca : "-";
+
+    const grupos = {};
+    relacionados.forEach(a => {
+      const tp = (a.tipo || "ABASTECIMENTO").toUpperCase();
+      (grupos[tp] = grupos[tp] || []).push(a);
+    });
+
+    const fmtLinha = (l, labelValor) => l.map(a =>
+      `${esc(a.filial || "-")} (${esc(a.doca || "-")})${a.valor ? ` - ${labelValor}: ${BRL(a.valor)}` : ""}`
+    ).join(" | ");
+
+    let vFila = pk ? filaMap[pk] : null;
+    if (!vFila && placaEscolhida) {
+      try {
+        const snap = await db.collection("fila_patio").where("placa", "==", placaEscolhida.toUpperCase()).get();
+        if (!snap.empty) {
+          vFila = snap.docs.map(d => d.data()).sort((a, b) => (b.timestampChegada || 0) - (a.timestampChegada || 0))[0];
+        }
+      } catch (e) {}
+    }
+
+    const motorista = (vFila && vFila.motorista) ? esc(vFila.motorista) : "_________________________";
+    const docaFisica = (vFila && vFila.doca && vFila.doca !== "-") ? esc(vFila.doca) : "__________";
     const dataFmt = ((x.data || iso(new Date())).split("-").reverse().join("/"));
+
+    const linhasTipos = Object.keys(grupos).map(tp => {
+      const rotuloValor = /ELETRO/i.test(tp) ? "VALOR DOS CLIENTES" : "VALOR DO PEDIDO";
+      return `<div class="pr-row"><div><strong>${esc(tp)}:</strong> <span class="pr-val">${fmtLinha(grupos[tp], rotuloValor)}</span></div></div>`;
+    }).join("");
 
     $("print-area").innerHTML = `
       <div class="pr-head">
         <div class="pr-row">
-          <div><strong>ABASTECIMENTO:</strong> <span class="pr-val">${abasts.length ? fmtLinha(abasts) : "—"}</span></div>
           <div><strong>DATA:</strong> <span class="pr-val">${esc(dataFmt)}</span></div>
+          <div><strong>DOCA DO CAMINHÃO:</strong> <span class="pr-val">${docaFisica}</span></div>
         </div>
-        <div class="pr-row">
-          <div><strong>ELETRO:</strong> <span class="pr-val">${eletros.length ? fmtLinha(eletros) : "—"}</span></div>
-        </div>
+        ${linhasTipos}
         <div class="pr-row">
           <div><strong>PLACA:</strong> <span class="pr-val">${esc(placaEscolhida || "_______________")}</span></div>
-          <div><strong>DOCA DO CAMINHÃO:</strong> <span class="pr-val">${esc(docaFisica)}</span></div>
+          <div><strong>MOTORISTA:</strong> <span class="pr-val">${motorista}</span></div>
         </div>
         <div class="pr-ass">
           <strong>RESPONSÁVEL DA CARGA:</strong><span class="pr-line"></span>
@@ -1639,9 +1731,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   $("dc-fim").onclick = () => {
     if (bloq() || !ativos.length) return;
     if (!confirm("Finalizar a expedição? Todos os valores vão para o mensal, a lista será limpa e os veículos em doca vão para viagem.")) return;
-    emTransacao = true;
     const b = db.batch(), soma = arquivar(ativos, b);
-    b.commit().then(() => { emTransacao = false; voar(soma); totais(true); }).catch(x => { emTransacao = false; totais(true); alert(x.message); });
+    b.commit().then(() => { voar(soma); totais(true); }).catch(x => { totais(true); alert(x.message); });
   };
   $("dc-add").onclick = () => {
     if (bloq()) return;
@@ -1669,11 +1760,11 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
       $("h-alt").innerHTML = "";
       $("h-corpo").innerHTML = l.map(x => {
         const cor = (tipos.find(t => t.nome === x.tipo) || {}).cor || "#fff";
-        return `<tr data-id="${x.id}"><td><select data-f="tipo" style="background:${cor};color:${lum(cor)};font-weight:700">${tipos.map(t => `<option${t.nome === x.tipo ? " selected" : ""}>${esc(t.nome)}</option>`).join("")}${tipos.some(t => t.nome === x.tipo) ? "" : `<option selected>${esc(x.tipo)}</option>`}</select></td>
+        return `<tr data-id="${esc(x.id)}"><td><select data-f="tipo" style="background:${cor};color:${lum(cor)};font-weight:700">${tipos.map(t => `<option${t.nome === x.tipo ? " selected" : ""}>${esc(t.nome)}</option>`).join("")}${tipos.some(t => t.nome === x.tipo) ? "" : `<option selected>${esc(x.tipo)}</option>`}</select></td>
         <td><input data-f="filial" list="dl-f" value="${esc(x.filial)}" style="width:130px"></td><td><input data-f="doca" list="dl-d" value="${esc(x.doca)}" style="width:130px"></td>
         <td><input data-f="valor" value="${x.valor ? BRL(x.valor) : ""}" style="width:130px"></td><td><input data-f="veiculo" value="${esc(x.veiculo)}" style="width:130px"></td>
         <td><input type="date" data-f="data" value="${esc(x.data)}"></td><td>${new Date(x.finalizadoEm).toLocaleString("pt-BR")}</td>
-        <td><button class="btn-action btn-edit" data-ret="${x.id}" title="Devolver para Carregamentos">↩ Retornar</button><button class="btn-action btn-cancel" data-delh="${x.id}">✕</button></td></tr>`;
+        <td><button class="btn-action btn-edit" data-ret="${esc(x.id)}" title="Devolver para Carregamentos">↩ Retornar</button><button class="btn-action btn-cancel" data-delh="${esc(x.id)}">✕</button></td></tr>`;
       }).join("");
     } else if (v === "dia") {
       const g = {}; l.forEach(x => (g[x.data || "-"] = g[x.data || "-"] || []).push(x));
@@ -1748,9 +1839,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
       const x = ativos.find(a => a.id === t.dataset.fin); if (!x) return;
       const em = emDoca(x);
       if (em.length && !confirm("Finalizar a carga e colocar em viagem: " + em.join(", ") + "?" + (window.cd84Proximas && window.cd84Proximas.size ? "\n(veículos de lojas de retorno rápido voltam para a fila)" : ""))) return;
-      emTransacao = true;
       const b = db.batch(), s = arquivar([x], b);
-      b.commit().then(() => { emTransacao = false; voar(s); totais(true); }).catch(er => { emTransacao = false; totais(true); alert(er.message); });
+      b.commit().then(() => { voar(s); totais(true); }).catch(er => { totais(true); alert(er.message); });
     }
     if (t.dataset.imp) { iniciarImpressao(t.dataset.imp); }
     if (t.dataset.del && !bloq() && confirm("Excluir esta linha sem arquivar?")) db.collection("docas_carregamentos").doc(t.dataset.del).delete();
@@ -1825,8 +1915,9 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 })();
 </script>
 <script>
+/* Observador único de DOM (ignora mudanças só de texto) + Tab Pill + Mobile Rotular */
 (function () {
-  function init(tabs) {
+  function initPill(tabs) {
     if (tabs.dataset.pill) return; tabs.dataset.pill = 1;
     const pill = document.createElement("span"); pill.className = "tab-pill"; tabs.prepend(pill);
     const mover = () => {
@@ -1839,10 +1930,31 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     window.addEventListener("resize", mover); setTimeout(mover, 60); setTimeout(mover, 600);
     if (document.fonts) document.fonts.ready.then(mover);
   }
-  let agendado = false;
-  const varre = () => { agendado = false; document.querySelectorAll(".tabs").forEach(init); };
+
+  window.cd84Rotular = function () {
+    if (!document.documentElement.classList.contains("mobile")) return;
+    document.querySelectorAll("table").forEach(t => {
+      const hs = [...t.querySelectorAll("thead th")].map(x => x.textContent.trim()); if (!hs.length) return;
+      t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => {
+        if (hs[i] !== undefined && td.getAttribute("data-l") !== hs[i]) td.setAttribute("data-l", hs[i]);
+      }));
+    });
+  };
+
+  let ag = false;
+  const varre = () => {
+    ag = false;
+    document.querySelectorAll(".tabs").forEach(initPill);
+    window.cd84Rotular();
+  };
   varre();
-  new MutationObserver(() => { if (!agendado) { agendado = true; requestAnimationFrame(varre); } }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver((muts) => {
+    if (ag) return;
+    if (muts.some(m => m.addedNodes.length > 0)) {
+      ag = true;
+      requestAnimationFrame(varre);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 <script>
@@ -1850,7 +1962,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 (function () {
   const db = firebase.firestore();
   const BRL = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  const esc = t => String(t == null ? "" : t).replace(/[<>&"']/g, "");
+  const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   const normP = p => String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const RX = /^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/;
   const fmt = ts => { const d = new Date(ts); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
@@ -1908,7 +2020,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 <script>
 /* Lojas de retorno rápido: viagem registrada, veículo volta à fila */
 (function () {
-  const db = firebase.firestore(), esc = t => String(t == null ? "" : t).replace(/[<>&"']/g, "");
+  const db = firebase.firestore(), esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   window.cd84Proximas = new Set();
   const codigos = f => {
     if (!f) return [];
@@ -1963,9 +2075,9 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 /* Editar dados do veículo (aba Operação / Doca) */
 (function () {
   const db = firebase.firestore();
-  const esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
+  const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   const RX = /^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/;
-  window.btnEditarVeiculo = id => `<button type="button" class="btn-action btn-edit" onclick="editarVeiculo('${id}')">✎ Editar</button>`;
+  window.btnEditarVeiculo = id => `<button type="button" class="btn-action btn-edit" onclick="editarVeiculo('${esc(id)}')">✎ Editar</button>`;
   const back = document.createElement("div"); back.id = "ed-back"; document.body.appendChild(back);
   const fecha = () => back.classList.remove("on");
   back.addEventListener("click", e => { if (e.target === back || e.target.closest("[data-ed-x]")) fecha(); });
@@ -2168,7 +2280,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 (function () {
   const main = document.querySelector(".tabs"), tpl = document.getElementById("cv-tpl"); if (!main || !tpl) return;
   const db = firebase.firestore();
-  const h = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const h = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   const logadoSilencioso = () => typeof usuarioLogado !== "undefined" && !!usuarioLogado;
   const logado = () => { if (!logadoSilencioso()) { alert("Acesso negado! Faça o login de administrador primeiro."); return false; } return true; };
   const xlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, er) => { const e = document.createElement("script"); e.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; e.onload = ok; e.onerror = () => er(new Error("Não foi possível carregar o leitor de planilhas.")); document.head.appendChild(e); });
@@ -2534,9 +2646,9 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     const pairAlertBox = document.getElementById('pairAlertBox');
     const pairAlertList = document.getElementById('pairAlertList');
 
-    itemCountBadge.textContent = currentItems.length + (currentItems.length === 1 ? ' item' : ' itens');
+    itemCountBadge.textContent = currentItems.length + (currentItems.length === 1 ? ' item carregado' : ' itens carregados');
 
-    if(currentItems.length === 0) {
+    if(!currentItems.length) {
       tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:30px;">Nenhum item na tabela</td></tr>';
       outputArea.textContent = 'Nenhum pedido processado ainda...';
       totalQtdBadge.textContent = 'Total Qtd: 0';
@@ -2545,105 +2657,124 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
       return;
     }
 
-    const counts = {};
-    currentItems.forEach(it => counts[it.code] = (counts[it.code] || 0) + 1);
-    let hasDupes = false;
-
-    const qtyPorCodigo = {};
+    let counts = {};
+    let totalQtd = 0;
+    let qtyPorCodigo = {};
     currentItems.forEach(it => {
-      qtyPorCodigo[it.code] = (qtyPorCodigo[it.code] || 0) + (parseInt(it.qty, 10) || 0);
+      counts[it.code] = (counts[it.code] || 0) + 1;
+      const qNum = parseInt(it.qty, 10) || 0;
+      totalQtd += qNum;
+      qtyPorCodigo[it.code] = (qtyPorCodigo[it.code] || 0) + qNum;
     });
 
-    const codigosDivergentes = new Set();
-    const mensagensPares = [];
-    paresCasados.forEach(p => {
-      const temA = Object.prototype.hasOwnProperty.call(qtyPorCodigo, p.codigoA);
-      const temB = Object.prototype.hasOwnProperty.call(qtyPorCodigo, p.codigoB);
-      const nomeConjunto = p.nome ? ` (${p.nome})` : '';
+    totalQtdBadge.textContent = 'Total Qtd: ' + totalQtd;
 
-      if(temA && temB) {
-        if(qtyPorCodigo[p.codigoA] !== qtyPorCodigo[p.codigoB]) {
-          codigosDivergentes.add(p.codigoA);
-          codigosDivergentes.add(p.codigoB);
-          mensagensPares.push(`Par${nomeConjunto}: ${p.codigoA} (qtd ${pad2(qtyPorCodigo[p.codigoA])}) e ${p.codigoB} (qtd ${pad2(qtyPorCodigo[p.codigoB])}) deveriam sair na mesma quantidade.`);
-        }
-      } else if(temA && !temB) {
-        codigosDivergentes.add(p.codigoA);
-        mensagensPares.push(`Par${nomeConjunto}: código ${p.codigoA} está no pedido, mas o par ${p.codigoB} não foi encontrado.`);
-      } else if(temB && !temA) {
-        codigosDivergentes.add(p.codigoB);
-        mensagensPares.push(`Par${nomeConjunto}: código ${p.codigoB} está no pedido, mas o par ${p.codigoA} não foi encontrado.`);
-      }
-    });
-
-    let html = '';
-    let totalQty = 0;
-    let outputLines = [];
-
-    currentItems.forEach((it, idx) => {
-      let isDup = counts[it.code] > 1;
-      let isPairMismatch = codigosDivergentes.has(it.code);
-      let isAuto = it.autoCorrected;
-      if(isDup) hasDupes = true;
-      totalQty += parseInt(it.qty, 10) || 0;
-      outputLines.push(it.code + '\t' + it.qty);
-
-      let rowClass = isDup ? 'cv-dup' : (isPairMismatch ? 'cv-pm' : (isAuto ? 'cv-ac' : ''));
-      let badgeHtml = isAuto ? `<span class="cv-auto" title="${h(it.correctionType)}">⚡ ${h(it.correctionType)}</span>` : '';
-
-      html += `<tr class="${rowClass}">
-        <td><span class="cv-edit" contenteditable="true" onblur="cv.updateItem(${idx}, 'code', this.textContent)">${h(it.code)}</span></td>
-        <td><span class="cv-edit" contenteditable="true" onblur="cv.updateItem(${idx}, 'desc', this.textContent)">${h(it.desc)}</span> ${badgeHtml}</td>
-        <td style="text-align:center;"><span class="cv-edit" contenteditable="true" onblur="cv.updateItem(${idx}, 'qty', this.textContent)">${h(it.qty)}</span></td>
-        <td style="text-align:center;">
-          <button onclick="cv.deleteItem(${idx})" title="Excluir" style="background:none; border:none; cursor:pointer; color:#dc2626; font-weight:bold; font-size:14px;">🗑️</button>
-        </td>
-      </tr>`;
-    });
-
-    tbody.innerHTML = html;
-    outputArea.textContent = outputLines.join('\n');
-    totalQtdBadge.textContent = 'Total Qtd: ' + totalQty;
-
-    if(hasDupes) {
+    let hasDup = Object.values(counts).some(c => c > 1);
+    if(hasDup) {
       alertBox.classList.add('show');
     } else {
       alertBox.classList.remove('show');
     }
 
+    let codigosDivergentes = new Set();
+    let mensagensPares = [];
+    paresCasados.forEach(p => {
+      const temA = Object.prototype.hasOwnProperty.call(qtyPorCodigo, p.codigoA);
+      const temB = Object.prototype.hasOwnProperty.call(qtyPorCodigo, p.codigoB);
+      if(!temA && !temB) return;
+
+      const qtdA = qtyPorCodigo[p.codigoA] || 0;
+      const qtdB = qtyPorCodigo[p.codigoB] || 0;
+      const nome = p.nome ? ` (${p.nome})` : '';
+
+      if(temA && !temB) {
+        codigosDivergentes.add(p.codigoA);
+        mensagensPares.push(`Código ${p.codigoA}${nome} está sem o par ${p.codigoB}.`);
+      } else if(temB && !temA) {
+        codigosDivergentes.add(p.codigoB);
+        mensagensPares.push(`Código ${p.codigoB}${nome} está sem o par ${p.codigoA}.`);
+      } else if(qtdA !== qtdB) {
+        codigosDivergentes.add(p.codigoA);
+        codigosDivergentes.add(p.codigoB);
+        mensagensPares.push(`Par ${p.codigoA} / ${p.codigoB}${nome}: quantidades diferentes (${pad2(qtdA)} vs ${pad2(qtdB)}).`);
+      }
+    });
+
+    const pairAlertTitle = document.getElementById('pairAlertTitle') || pairAlertBox.querySelector('strong');
     if(mensagensPares.length) {
       pairAlertList.innerHTML = mensagensPares.map(m => `<li>${h(m)}</li>`).join('');
+      pairAlertBox.style.background = '#fffbeb';
+      pairAlertBox.style.border = '1px solid #fbbf24';
+      pairAlertBox.style.color = '#92400e';
+      if(pairAlertTitle) pairAlertTitle.textContent = '⚠️ Atenção: itens casados com quantidade divergente ou incompleta';
       pairAlertBox.classList.add('show');
     } else {
       pairAlertBox.classList.remove('show');
     }
+
+    let html = '';
+    let outLines = [];
+
+    currentItems.forEach((it, idx) => {
+      let isDup = counts[it.code] > 1;
+      let isPairWarn = codigosDivergentes.has(it.code);
+      let isAutoCorrected = it.autoCorrected === true;
+      
+      let rowClass = '';
+      if (isAutoCorrected) rowClass = 'cv-ac';
+      else if (isDup) rowClass = 'cv-dup';
+      else if (isPairWarn) rowClass = 'cv-pm';
+
+      let descHtml = `<div class="cv-edit" contenteditable="true" onblur="cv.editItem(${idx}, 'desc', this.innerText)">${h(it.desc)}</div>`;
+      if (isAutoCorrected) {
+        descHtml += `<span class="cv-auto">⚡ ${h(it.correctionType || 'Auto-corrigido')}</span>`;
+      }
+
+      html += `<tr class="${rowClass}">
+        <td><div class="cv-edit" contenteditable="true" onblur="cv.editItem(${idx}, 'code', this.innerText)">${h(it.code)}</div></td>
+        <td>${descHtml}</td>
+        <td style="text-align:center;"><div class="cv-edit" contenteditable="true" onblur="cv.editItem(${idx}, 'qty', this.innerText)">${h(it.qty)}</div></td>
+        <td style="text-align:center;">
+          <button onclick="cv.removerItem(${idx})" title="Remover" style="background:none; border:none; cursor:pointer; color:#dc2626; font-weight:bold; font-size:14px;">🗑️</button>
+        </td>
+      </tr>`;
+      outLines.push(`${it.code}\t${it.qty}`);
+    });
+
+    tbody.innerHTML = html;
+    outputArea.textContent = outLines.join('\n');
   }
 
-  function updateItem(idx, field, val) {
-    if(!currentItems[idx]) return;
+  function editItem(idx, field, val) {
     val = val.trim();
-    if(field === 'code') currentItems[idx].code = val;
-    if(field === 'desc') currentItems[idx].desc = val;
-    if(field === 'qty') currentItems[idx].qty = pad2(val);
+    if(field === 'qty') {
+      val = pad2(val);
+    }
+    currentItems[idx][field] = val;
     renderTable();
   }
 
-  function deleteItem(idx) {
+  function removerItem(idx) {
     currentItems.splice(idx, 1);
     renderTable();
   }
 
   function unificarDuplicados() {
-    const map = {};
+    let map = {};
+    let order = [];
     currentItems.forEach(it => {
-      if(map[it.code]) {
-        let sum = (parseInt(map[it.code].qty, 10) || 0) + (parseInt(it.qty, 10) || 0);
-        map[it.code].qty = pad2(sum);
+      if(!map[it.code]) {
+        map[it.code] = { ...it, qtyNum: parseInt(it.qty, 10) || 0 };
+        order.push(it.code);
       } else {
-        map[it.code] = { code: it.code, desc: it.desc, qty: it.qty };
+        map[it.code].qtyNum += (parseInt(it.qty, 10) || 0);
+        if(it.autoCorrected) map[it.code].autoCorrected = true;
       }
     });
-    currentItems = Object.values(map);
+    currentItems = order.map(code => {
+      let item = map[code];
+      return { code: item.code, desc: item.desc, qty: pad2(item.qtyNum), autoCorrected: item.autoCorrected, correctionType: item.correctionType };
+    });
     renderTable();
   }
 
@@ -2657,219 +2788,215 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   }
 
   function copiarResultado() {
-    const text = document.getElementById('outputArea').textContent;
-    if(!text || text.includes('Nenhum pedido')) return;
-    navigator.clipboard.writeText(text).then(() => {
+    const outText = document.getElementById('outputArea').textContent;
+    if(!currentItems.length) return;
+    navigator.clipboard.writeText(outText).then(() => {
       const btn = document.getElementById('copyBtn');
-      btn.textContent = 'Copiado!';
-      btn.style.background = '#16a34a';
+      const oldText = btn.textContent;
+      btn.textContent = '✓ Copiado!';
+      btn.classList.remove('btn-call');
+      btn.classList.add('btn-done');
       setTimeout(() => {
-        btn.textContent = 'Copiar Código';
-        btn.style.background = '';
-      }, 1500);
+        btn.textContent = oldText;
+        btn.classList.remove('btn-done');
+        btn.classList.add('btn-call');
+      }, 2000);
     });
   }
 
-  window.cv = { processarPedidos, limparTudo, copiarResultado, unificarDuplicados, cadastrarPar, removerPar, updateItem, deleteItem };
-})();
-</script>
-<script>
-/* Versão Mobile: escolha ao abrir + adaptações (a versão Desktop não muda) */
-(function () {
-  const K = "cd84_versao", root = document.documentElement, $ = id => document.getElementById(id);
-  const lerV = () => { try { return localStorage.getItem(K) || sessionStorage.getItem(K); } catch (e) { return null; } };
-  const gravaV = (v, lembrar) => { try { (lembrar ? localStorage : sessionStorage).setItem(K, v); (lembrar ? sessionStorage : localStorage).removeItem(K); } catch (e) {} };
-  const sugerida = innerWidth < 820 ? "mobile" : "desktop";
-  document.body.insertAdjacentHTML("beforeend", `<div id="vs-back"><div class="vs-card"><h2>Como você quer usar o painel?</h2><p>Você pode trocar a qualquer momento no botão do topo.</p><div class="vs-opts">
-    <button type="button" data-v="desktop"><span>💻</span><b>Versão Desktop</b><small>Telas grandes, tabelas completas</small>${sugerida === "desktop" ? "<em>Recomendado</em>" : ""}</button>
-    <button type="button" data-v="mobile"><span>📱</span><b>Versão Mobile</b><small>Cartões, menu inferior, toques maiores</small>${sugerida === "mobile" ? "<em>Recomendado</em>" : ""}</button></div>
-    <label><input type="checkbox" id="vs-lembrar" checked> Lembrar minha escolha neste aparelho</label></div></div>`);
-  const ua = document.querySelector(".user-area"), bt = document.createElement("button");
-  bt.type = "button"; bt.className = "btn-login"; bt.id = "btn-versao"; if (ua) ua.insertBefore(bt, ua.firstChild);
-
-  function aplicar(v) {
-    root.classList.toggle("mobile", v === "mobile");
-    bt.textContent = v === "mobile" ? "💻 Desktop" : "📱 Mobile"; bt.title = "Trocar versão";
-    $("vs-back").classList.remove("on"); rotular(); ajustaTV(); centraAba();
-  }
-  $("vs-back").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; gravaV(b.dataset.v, $("vs-lembrar").checked); aplicar(b.dataset.v); });
-  bt.onclick = () => { const v = root.classList.contains("mobile") ? "desktop" : "mobile"; gravaV(v, (() => { try { return !!localStorage.getItem(K); } catch (e) { return false; } })()); aplicar(v); };
-
-  let ag = false;
-  function rotular() {
-    ag = false; if (!root.classList.contains("mobile")) return;
-    document.querySelectorAll("table").forEach(t => {
-      const hs = [...t.querySelectorAll("thead th")].map(x => x.textContent.trim()); if (!hs.length) return;
-      t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { if (hs[i] !== undefined) td.setAttribute("data-l", hs[i]); }));
-    });
-  }
-  function ajustaTV() {
-    const f = $("frameTV"); if (!f) return;
-    if (!root.classList.contains("mobile")) { f.style.transform = ""; f.parentElement.style.height = ""; return; }
-    const w = f.parentElement.clientWidth || innerWidth - 20, s = Math.min(1, w / 1000);
-    f.style.transform = `scale(${s})`; f.parentElement.style.height = (620 * s) + "px";
-  }
-  function centraAba() {
-    const a = document.querySelector(".container > .tabs > .tab-btn.active");
-    if (a && root.classList.contains("mobile")) a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  }
-  new MutationObserver(() => { if (!ag) { ag = true; requestAnimationFrame(rotular); } }).observe(document.body, { childList: true, subtree: true });
-  document.addEventListener("click", e => { if (e.target.closest(".container > .tabs > .tab-btn")) setTimeout(() => { centraAba(); ajustaTV(); }, 40); });
-  window.addEventListener("resize", ajustaTV);
-  const v = lerV(); v ? aplicar(v) : (bt.textContent = "📱 Mobile", $("vs-back").classList.add("on"));
-})();
-</script>
-<script>
-/* Experiência Mobile: barra de resumo, filtros rápidos, cartão compacto e gaveta de detalhes */
-(function () {
-  const $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"']/g, "");
-  const root = document.documentElement, op = $("tab-operacao"); if (!op) return;
-  op.insertAdjacentHTML("afterbegin", `
-    <div id="mb-strip"><div><b id="mb-ag">0</b><small>Aguardando</small></div><div><b id="mb-dc">0</b><small>Em doca</small></div><div><b id="mb-vg">0</b><small>Em viagem</small></div><div><b id="mb-fat">-</b><small>Fat. dia</small></div></div>
-    <div id="mb-fil"><div class="mb-ch"><button type="button" class="on" data-mf="todos">Todos</button><button type="button" data-mf="Aguardando">Aguardando</button><button type="button" data-mf="Em Doca">Em doca</button><button type="button" data-mf="Em Viagem">Em viagem</button></div>
-    <input type="search" id="mb-q" class="input-busca" placeholder="Buscar placa, motorista ou filial..."></div>`);
-  document.body.insertAdjacentHTML("beforeend", `<div id="mb-sh"><div id="mb-box"><div class="mb-hd"><i></i><div><b id="mb-sh-t"></b><button type="button" class="vi-x" id="mb-sh-x">✕</button></div></div><div id="mb-sh-b"></div><div id="mb-sh-f"></div></div></div>`);
-
-  let fil = "todos", q = "";
-  const cards = [];
-  op.querySelectorAll("section.card").forEach(c => cards.push(c));
-  const fecha = () => $("mb-sh").classList.remove("on");
-  $("mb-sh").addEventListener("click", e => { if (e.target === $("mb-sh") || e.target.id === "mb-sh-x") fecha(); });
-  $("mb-sh").addEventListener("click", e => { if (e.target.closest("#mb-sh-f .btn-action")) setTimeout(fecha, 60); });
-  let ty = 0, box = $("mb-box");
-  box.querySelector(".mb-hd").addEventListener("touchstart", e => { ty = e.touches[0].clientY; box.style.transition = "none"; }, { passive: true });
-  box.querySelector(".mb-hd").addEventListener("touchmove", e => { const d = Math.max(0, e.touches[0].clientY - ty); box.style.transform = `translateY(${d}px)`; }, { passive: true });
-  box.querySelector(".mb-hd").addEventListener("touchend", e => { box.style.transition = ""; const d = e.changedTouches[0].clientY - ty; box.style.transform = ""; if (d > 90) fecha(); });
-
-  function aplicarFiltro() {
-    const patio = $("tabelaPatioCorpo"), viagem = $("tabelaViagemCorpo"); if (!patio || !viagem) return;
-    if (!root.classList.contains("mobile")) {
-      op.querySelectorAll(".mb-hide").forEach(x => x.classList.remove("mb-hide"));
-      cards.forEach(c => c.classList.remove("mb-hide")); return;
-    }
-    cards[0].classList.toggle("mb-hide", fil === "Em Viagem");
-    cards[1].classList.toggle("mb-hide", fil === "Aguardando" || fil === "Em Doca");
-    const chk = tr => {
-      const st = (tr.querySelector(".badge") || {}).textContent || "";
-      const okF = fil === "todos" || st === fil;
-      const okQ = !q || tr.textContent.toLowerCase().includes(q);
-      tr.classList.toggle("mb-hide", !(okF && okQ));
-    };
-    patio.querySelectorAll("tr").forEach(chk); viagem.querySelectorAll("tr").forEach(chk);
-  }
-  op.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => {
-    fil = b.dataset.mf; op.querySelectorAll("[data-mf]").forEach(x => x.classList.toggle("on", x === b)); aplicarFiltro();
-  });
-  $("mb-q").oninput = e => { q = e.target.value.trim().toLowerCase(); aplicarFiltro(); };
-
-  function abreGaveta(tr) {
-    const tds = [...tr.children], pl = tds[1] && tds[1].textContent.trim();
-    const tit = tr.closest("#tabelaPatioCorpo") ? pl : (tds[0] && tds[0].textContent.trim());
-    $("mb-sh-t").textContent = tit || "Detalhes";
-    $("mb-sh-b").innerHTML = tds.slice(0, -1).map(td => {
-      const l = td.getAttribute("data-l"); if (!l) return "";
-      const v = td.textContent.trim(); return `<div class="mb-f"><small>${esc(l)}</small><span>${esc(v || "-")}</span></div>`;
-    }).join("");
-    const f = $("mb-sh-f"); f.innerHTML = "";
-    tds[tds.length - 1].querySelectorAll(".btn-action").forEach(b => {
-      const c = b.cloneNode(true); c.onclick = () => b.click(); f.appendChild(c);
-    });
-    $("mb-sh").classList.add("on");
-  }
-  op.addEventListener("click", e => {
-    if (!root.classList.contains("mobile") || e.target.closest(".btn-action, strong")) return;
-    const tr = e.target.closest("tr.mb-card"); if (tr) abreGaveta(tr);
-  });
-
-  let ag = false;
-  function atualiza() {
-    ag = false;
-    const patio = $("tabelaPatioCorpo"), viagem = $("tabelaViagemCorpo"); if (!patio || !viagem) return;
-    const pRows = [...patio.querySelectorAll("tr")], vRows = [...viagem.querySelectorAll("tr")];
-    const agC = pRows.filter(r => r.querySelector(".status-aguardando")).length;
-    $("mb-ag").textContent = agC; $("mb-dc").textContent = pRows.length - agC; $("mb-vg").textContent = vRows.length;
-    if ($("dc-dia")) $("mb-fat").textContent = $("dc-dia").textContent;
-    if (!root.classList.contains("mobile")) return;
-    pRows.forEach(tr => {
-      if (tr.dataset.mb) return; tr.dataset.mb = 1; tr.classList.add("mb-card");
-      const c = tr.children; [0, 1, 2, 6].forEach(i => c[i] && c[i].classList.add("mb-show"));
-      const main = c[c.length - 1].querySelector(".btn-call,.btn-done"); if (!main) return;
-      const bar = document.createElement("div"); bar.className = "mb-main";
-      const clone = main.cloneNode(true); clone.onclick = ev => { ev.stopPropagation(); main.click(); };
-      bar.appendChild(clone); bar.insertAdjacentHTML("beforeend", '<span class="mb-more">Detalhes ›</span>');
-      c[6].appendChild(bar);
-    });
-    vRows.forEach(tr => {
-      if (tr.dataset.mb) return; tr.dataset.mb = 1; tr.classList.add("mb-card");
-      const c = tr.children; [0, 1, 5].forEach(i => c[i] && c[i].classList.add("mb-show"));
-      const main = c[c.length - 1].querySelector(".btn-done");
-      const bar = document.createElement("div"); bar.className = "mb-main";
-      if (main) { const clone = main.cloneNode(true); clone.onclick = ev => { ev.stopPropagation(); main.click(); }; bar.appendChild(clone); }
-      bar.insertAdjacentHTML("beforeend", '<span class="mb-more">Detalhes ›</span>');
-      c[5].appendChild(bar);
-    });
-    aplicarFiltro();
-  }
-  const obs = new MutationObserver(() => { if (!ag) { ag = true; requestAnimationFrame(atualiza); } });
-  ["tabelaPatioCorpo", "tabelaViagemCorpo", "dc-dia"].forEach(id => $(id) && obs.observe($(id), { childList: true, characterData: true, subtree: true }));
-  new MutationObserver(() => atualiza()).observe(root, { attributes: true, attributeFilter: ["class"] });
-  setTimeout(atualiza, 400);
-})();
-</script>
-<script>
-/* Cabeçalho estilo app no mobile */
-(function () {
-  const $ = id => document.getElementById(id), cont = document.querySelector(".container"); if (!cont) return;
-  cont.insertAdjacentHTML("afterbegin", `<div id="mb-app">
-    <img src="icon-192.png" alt="CD84">
-    <div class="nm"><span>Painel CD84</span><small id="mb-u">Visitante</small></div>
-    <button type="button" class="mb-b sec" id="mb-v">💻</button>
-    <button type="button" class="mb-b" id="mb-a">Entrar</button>
-  </div>`);
-  $("mb-v").onclick = () => $("btn-versao") && $("btn-versao").click();
-  $("mb-a").onclick = () => $("authBtn") && $("authBtn").click();
-  const sync = () => {
-    const u = ($("userEmail") || {}).textContent || "";
-    $("mb-u").textContent = u.replace("Admin: ", "");
-    const log = u.startsWith("Admin:");
-    $("mb-a").textContent = log ? "Sair" : "Entrar";
-    $("mb-a").style.background = log ? "#e30613" : "";
+  window.cv = {
+    processarPedidos,
+    limparTudo,
+    unificarDuplicados,
+    copiarResultado,
+    cadastrarPar,
+    removerPar,
+    editItem,
+    removerItem
   };
-  if ($("userEmail")) new MutationObserver(sync).observe($("userEmail"), { childList: true, characterData: true, subtree: true });
-  sync();
 })();
 </script>
 <script>
-/* Formulário em janela (substitui prompt) */
+/* Versão inicial (Desktop / Mobile), tema, animações, PWA e gestos */
 (function () {
-  const esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
-  const back = document.createElement("div"); back.id = "fm-back"; document.body.appendChild(back);
-  let resolveFn = null;
-  const fecha = v => { back.classList.remove("on"); if (resolveFn) { const r = resolveFn; resolveFn = null; r(v); } };
-  back.addEventListener("click", e => { if (e.target === back || e.target.closest("[data-fm-x]")) fecha(null); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && resolveFn) fecha(null); });
+  const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+  const KEY = "cd84_versao", TKEY = "cd84_tema", AKEY = "cd84_anim";
+  const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+  const ss = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+  const isMob = () => document.documentElement.classList.contains("mobile");
+  const mobileLike = () => matchMedia("(pointer:coarse)").matches || innerWidth <= 900;
 
+  // Tema claro/escuro/automático
+  const setTema = t => {
+    const h = document.documentElement; h.classList.add("tema-trans");
+    if (t === "dark" || t === "light") h.setAttribute("data-tema", t); else h.removeAttribute("data-tema");
+    ls(TKEY, t === "auto" ? null : t); setTimeout(() => h.classList.remove("tema-trans"), 380);
+  };
+  const setAnim = a => {
+    const h = document.documentElement;
+    if (a === "reduced" || a === "off") h.setAttribute("data-anim", a); else h.removeAttribute("data-anim");
+    ls(AKEY, a === "full" ? null : a);
+  };
+  const nextTema = () => { const cur = ls(TKEY) || "auto"; setTema(cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto"); };
+  const temaIcon = () => ({ dark: "🌙", light: "☀️" }[ls(TKEY)] || "🌓");
+
+  // Escala do Financeiro no mobile
+  function escaleTV() {
+    const f = document.getElementById("frameTV"); if (!f) return;
+    if (!isMob()) { f.style.transform = ""; f.parentElement.style.height = ""; return; }
+    const w = f.parentElement.clientWidth || innerWidth - 24, s = Math.min(1, w / 1000);
+    f.style.transform = `scale(${s})`; f.parentElement.style.height = Math.round(620 * s) + "px";
+  }
+  window.addEventListener("resize", escaleTV);
+
+  // Botão Instalar App (PWA) + Service Worker
+  let deferredPrompt = null;
+  const btnInst = document.getElementById("btnInstalar");
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw-painel.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (btnInst) btnInst.classList.remove("hidden");
+  });
+  if (btnInst) {
+    btnInst.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") btnInst.classList.add("hidden");
+      deferredPrompt = null;
+    };
+  }
+  window.addEventListener("appinstalled", () => {
+    if (btnInst) btnInst.classList.add("hidden");
+    deferredPrompt = null;
+  });
+
+  // Cabeçalho mobile + strip de resumo
+  const con = document.querySelector(".container");
+  const mbApp = document.createElement("div"); mbApp.id = "mb-app";
+  mbApp.innerHTML = `<img src="icon-192.png" alt="CD84"><div class="nm"><span>Painel CD-84</span><small id="mb-usr">Visitante</small></div>
+    <button type="button" class="mb-b sec" id="mb-tema" title="Tema">${temaIcon()}</button>
+    <button type="button" class="mb-b sec" id="mb-pc" title="Alternar versão">💻</button>
+    <button type="button" class="mb-b" id="mb-auth">Entrar</button>`;
+  con.prepend(mbApp);
+
+  const strip = document.createElement("div"); strip.id = "mb-strip";
+  strip.innerHTML = `<div><b id="mb-ag">0</b><small>Aguard.</small></div><div><b id="mb-dc">0</b><small>Em doca</small></div>
+    <div><b id="mb-vg">0</b><small>Viagem</small></div><div><b id="mb-fat">-</b><small>Pátio</small></div>`;
+  mbApp.after(strip);
+
+  const mbAuth = document.getElementById("mb-auth"), mbUsr = document.getElementById("mb-usr"), mbTema = document.getElementById("mb-tema");
+  mbAuth.onclick = () => toggleAuth();
+  mbTema.onclick = () => { nextTema(); mbTema.textContent = temaIcon(); };
+  document.getElementById("mb-pc").onclick = () => { ls(KEY, "desktop"); ss(KEY, "desktop"); aplicar("desktop"); };
+
+  // Botão no cabeçalho desktop para alternar versão / tema
+  const ua = document.querySelector(".user-area");
+  if (ua) {
+    const bTema = document.createElement("button"); bTema.type = "button"; bTema.className = "btn-login"; bTema.textContent = temaIcon();
+    bTema.title = "Alternar tema (Auto / Escuro / Claro)";
+    bTema.onclick = () => { nextTema(); bTema.textContent = temaIcon(); };
+    const bMob = document.createElement("button"); bMob.type = "button"; bMob.className = "btn-login"; bMob.textContent = "📱 Mobile";
+    bMob.onclick = () => { ls(KEY, "mobile"); ss(KEY, "mobile"); aplicar("mobile"); };
+    ua.insertBefore(bTema, document.getElementById("authBtn"));
+    ua.insertBefore(bMob, document.getElementById("authBtn"));
+  }
+
+  firebase.auth().onAuthStateChanged(u => {
+    mbUsr.textContent = u ? u.email : "Visualização (Visitante)";
+    mbAuth.textContent = u ? "Sair" : "Entrar";
+    mbAuth.style.background = u ? "#e5324b" : "";
+  });
+
+  // Atualiza strip mobile
+  const syncStrip = () => {
+    if (!isMob()) return;
+    const p = Object.values(window.cd84PatioMap || {});
+    document.getElementById("mb-ag").textContent = p.filter(v => v.status === "Aguardando").length;
+    document.getElementById("mb-dc").textContent = p.filter(v => v.status === "Em Doca").length;
+    document.getElementById("mb-vg").textContent = p.filter(v => v.status === "Em Viagem").length;
+    const pat = document.getElementById("dc-pat");
+    if (pat) document.getElementById("mb-fat").textContent = pat.textContent;
+  };
+  setInterval(syncStrip, 1200);
+
+  // Gesto de deslizar (swipe) entre abas no mobile
+  let sx = 0, sy = 0, st = 0;
+  document.addEventListener("touchstart", e => {
+    if (!isMob() || e.touches.length !== 1) return;
+    if (e.target.closest("input, select, textarea, .cv-tbl, .bar-chart, #frameTV, #tab-docas #p-car section")) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!isMob() || !sx || Date.now() - st > 450) { sx = 0; return; }
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = 0;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    const btns = [...document.querySelectorAll(".container > .tabs > .tab-btn")];
+    const idx = btns.findIndex(b => b.classList.contains("active"));
+    if (idx < 0) return;
+    const next = dx < 0 ? btns[idx + 1] : btns[idx - 1];
+    if (next) next.click();
+  }, { passive: true });
+
+  // Seletor inicial de versão
+  function aplicar(v) {
+    document.documentElement.classList.toggle("mobile", v === "mobile");
+    setTimeout(escaleTV, 60);
+    if (window.cd84Rotular) window.cd84Rotular();
+    syncStrip();
+  }
+  const saved = ls(KEY) || ss(KEY);
+  if (saved) aplicar(saved);
+  else {
+    const vs = document.createElement("div"); vs.id = "vs-back"; vs.className = "on";
+    const recM = mobileLike();
+    vs.innerHTML = `<div class="vs-card"><h2>Como deseja visualizar o Painel?</h2><p>Você pode trocar depois no topo da tela.</p>
+      <div class="vs-opts">
+        <button type="button" data-v="desktop">${!recM ? "<em>Recomendado</em>" : ""}<span>💻</span><b>Computador</b><small>Tabelas completas e múltiplas colunas</small></button>
+        <button type="button" data-v="mobile">${recM ? "<em>Recomendado</em>" : ""}<span>📱</span><b>Celular</b><small>Cartões compactos e menu inferior</small></button>
+      </div>
+      <label><input type="checkbox" id="vs-lembrar" checked> Lembrar minha escolha neste aparelho</label></div>`;
+    document.body.appendChild(vs);
+    vs.addEventListener("click", e => {
+      const b = e.target.closest("[data-v]"); if (!b) return;
+      const v = b.dataset.v;
+      ss(KEY, v);
+      if (document.getElementById("vs-lembrar").checked) ls(KEY, v);
+      vs.remove(); aplicar(v);
+    });
+  }
+
+  // Modal de formulário genérico (cd84Form)
+  const fmBack = document.createElement("div"); fmBack.id = "fm-back"; document.body.appendChild(fmBack);
   window.cd84Form = cfg => new Promise(res => {
-    if (resolveFn) resolveFn(null); resolveFn = res;
-    back.innerHTML = `<form class="ed-card" id="fm-form"><div class="ed-h"><b>${esc(cfg.title)}</b><button type="button" class="vi-x" data-fm-x title="Fechar">✕</button></div>
+    const fs = cfg.fields || [];
+    fmBack.innerHTML = `<div class="ed-card"><div class="ed-h"><b>${esc(cfg.title || "")}</b><button type="button" class="vi-x" data-fmx>✕</button></div>
       ${cfg.sub ? `<div class="ed-sub">${esc(cfg.sub)}</div>` : ""}
-      ${cfg.fields.map(f => `<label class="ed-l">${esc(f.label)}<input id="fm-${f.id}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.list ? `list="${f.list}"` : ""} ${f.max ? `maxlength="${f.max}"` : ""} ${f.placa ? 'autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:1px"' : ""}></label>`).join("")}
+      ${fs.map(f => `<label class="ed-l">${esc(f.label)}<input id="fm_${esc(f.id)}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.list ? `list="${esc(f.list)}"` : ""} ${f.max ? `maxlength="${f.max}"` : ""} ${f.placa ? 'style="text-transform:uppercase;font-weight:800;letter-spacing:1px"' : ""}></label>`).join("")}
       <div class="ed-err" id="fm-err"></div>
-      <div class="ed-b"><button type="button" class="btn-action btn-cancel" data-fm-x>Cancelar</button><button type="submit" class="btn-action btn-done">${esc(cfg.ok || "Salvar")}</button></div></form>`;
-    back.classList.add("on");
-    cfg.fields.forEach(f => {
-      if (!f.placa) return;
-      const el = document.getElementById("fm-" + f.id);
+      <div class="ed-b"><button type="button" class="btn-action btn-cancel" data-fmx>Cancelar</button><button type="button" class="btn-action btn-done" id="fm-ok">${esc(cfg.ok || "Confirmar")}</button></div></div>`;
+    fmBack.classList.add("on");
+    const first = fmBack.querySelector("input"); if (first) setTimeout(() => first.focus(), 50);
+    fs.filter(f => f.placa).forEach(f => {
+      const el = document.getElementById("fm_" + f.id);
       el.oninput = () => { let v = el.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.length > 3) v = v.substring(0, 3) + "-" + v.substring(3, 7); el.value = v; };
     });
-    const first = document.getElementById("fm-" + cfg.fields[0].id); if (first) setTimeout(() => first.focus(), 40);
-    document.getElementById("fm-form").onsubmit = e => {
-      e.preventDefault(); const out = {}, err = document.getElementById("fm-err"); err.textContent = "";
-      for (const f of cfg.fields) {
-        const el = document.getElementById("fm-" + f.id), v = el.value.trim();
-        if (f.required && !v) { err.textContent = "Preencha: " + f.label; el.focus(); return; }
-        if (f.placa && v && !/^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/.test(v)) { err.textContent = "Placa inválida (ex: AAA-0A00)"; el.focus(); return; }
-        out[f.id] = f.placa ? v.toUpperCase() : v;
+    const fecha = v => { fmBack.classList.remove("on"); res(v); };
+    fmBack.onclick = e => { if (e.target === fmBack || e.target.closest("[data-fmx]")) fecha(null); };
+    document.getElementById("fm-ok").onclick = () => {
+      const out = {}, err = document.getElementById("fm-err");
+      for (const f of fs) {
+        let v = document.getElementById("fm_" + f.id).value.trim();
+        if (f.placa) {
+          v = v.toUpperCase();
+          if (f.required && !/^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/.test(v)) { err.textContent = "Placa inválida (ex: AAA-0A00)."; return; }
+        }
+        if (f.required && !v) { err.textContent = "Preencha: " + f.label; return; }
+        out[f.id] = v;
       }
       if (cfg.validate) { const m = cfg.validate(out); if (m) { err.textContent = m; return; } }
       fecha(out);
@@ -2878,105 +3005,82 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 })();
 </script>
 <script>
-/* Alternância de tema (Claro / Escuro / Auto) */
+/* Efeitos visuais: encaixe coluna a coluna e contagem de stats (sem piscar tabelas) */
 (function () {
-  const K = "cd84_tema", root = document.documentElement, $ = id => document.getElementById(id);
-  const ler = () => { try { return localStorage.getItem(K) || "auto"; } catch (e) { return "auto"; } };
-  const grava = m => { try { m === "auto" ? localStorage.removeItem(K) : localStorage.setItem(K, m); } catch (e) {} };
-  const ico = { auto: "🌓", light: "☀️", dark: "🌙" }, tit = { auto: "Tema: Automático", light: "Tema: Claro", dark: "Tema: Escuro" };
-  let modo = ler();
-
-  const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn-login";
-  const ua = document.querySelector(".user-area"), bv = $("btn-versao");
-  if (ua) ua.insertBefore(b1, bv || ua.firstChild);
-  const b2 = document.createElement("button"); b2.type = "button"; b2.className = "mb-b sec";
-  const mv = $("mb-v"); if (mv && mv.parentElement) mv.parentElement.insertBefore(b2, mv);
-
-  function aplicar(m, trans) {
-    modo = m;
-    if (trans) { root.classList.add("tema-trans"); setTimeout(() => root.classList.remove("tema-trans"), 380); }
-    m === "auto" ? root.removeAttribute("data-tema") : root.setAttribute("data-tema", m);
-    b1.textContent = ico[m]; b1.title = tit[m] + " (clique para trocar)";
-    b2.textContent = ico[m]; b2.title = tit[m];
-  }
-  const prox = () => { const n = { auto: "dark", dark: "light", light: "auto" }[modo]; grava(n); aplicar(n, true); };
-  b1.onclick = prox; b2.onclick = prox; aplicar(modo);
-})();
-</script>
-<script>
-/* Efeitos de blocos que se encaixam + número que conta + botão de animação */
-(function () {
-  const K = "cd84_anim", root = document.documentElement, $ = id => document.getElementById(id);
-  const ler = () => { try { return localStorage.getItem(K) || "full"; } catch (e) { return "full"; } };
-  const grava = m => { try { m === "full" ? localStorage.removeItem(K) : localStorage.setItem(K, m); } catch (e) {} };
-  const ico = { full: "✨", reduced: "⚡", off: "⏸" }, tit = { full: "Animação: Completa", reduced: "Animação: Leve", off: "Animação: Desligada" };
-  let modo = ler(), ativo = false;
-
-  const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn-login";
-  const ua = document.querySelector(".user-area"), bv = $("btn-versao");
-  if (ua) ua.insertBefore(b1, bv || ua.firstChild);
-  const b2 = document.createElement("button"); b2.type = "button"; b2.className = "mb-b sec";
-  const mv = $("mb-v"); if (mv && mv.parentElement) mv.parentElement.insertBefore(b2, mv);
-
-  function aplicar(m) {
-    modo = m; m === "full" ? root.removeAttribute("data-anim") : root.setAttribute("data-anim", m);
-    b1.textContent = ico[m]; b1.title = tit[m] + " (clique para trocar)";
-    b2.textContent = ico[m]; b2.title = tit[m];
-  }
-  const prox = () => { const n = { full: "reduced", reduced: "off", off: "full" }[modo]; grava(n); aplicar(n); if (n !== "off") { const a = document.querySelector(".tab-conteudo.ativo"); if (a) encaixar(a); } };
-  b1.onclick = prox; b2.onclick = prox; aplicar(modo);
-
-  const dirs = [[0, 30], [-28, 12], [28, 12], [0, -24]];
+  const red = () => matchMedia("(prefers-reduced-motion:reduce)").matches || document.documentElement.getAttribute("data-anim") === "off";
   function encaixar(alvo) {
-    if (modo === "off" || !alvo) return;
-    const step = modo === "reduced" ? 30 : 55;
-    const blocos = [...alvo.querySelectorAll(".card, .stat-card, .cal-day")].filter(el => el.offsetParent !== null);
-    blocos.forEach((el, i) => {
-      const [x, y] = dirs[i % dirs.length];
-      el.classList.remove("fx-dock", "fx-snap");
-      el.style.setProperty("--d", Math.min(i, 10) * step + "ms");
-      el.style.setProperty("--fx-x", x + "px");
-      el.style.setProperty("--fx-y", y + "px");
-      void el.offsetWidth;
-      el.classList.add("fx-dock");
-      if (modo === "full" && i < 6) el.classList.add("fx-snap");
+    if (red() || !alvo) return;
+    const itens = [...alvo.querySelectorAll(".card, .stat-card, .cal-day")].filter(el => el.offsetParent !== null);
+    if (!itens.length) return;
+    const rects = itens.map(el => el.getBoundingClientRect());
+    const cols = [];
+    rects.forEach((r, i) => {
+      let c = cols.find(x => Math.abs(x.cx - (r.left + r.width / 2)) < 80);
+      if (!c) { c = { cx: r.left + r.width / 2, items: [] }; cols.push(c); }
+      c.items.push({ el: itens[i], top: r.top, r });
     });
-    if (modo === "full") {
-      alvo.querySelectorAll("tbody tr:not(.mb-hide)").forEach((tr, i) => {
-        if (i >= 14) return;
-        tr.classList.remove("fx-row");
-        tr.style.setProperty("--d", (90 + i * 26) + "ms");
-        void tr.offsetWidth; tr.classList.add("fx-row");
+    cols.sort((a, b) => a.cx - b.cx);
+    const nCols = cols.length;
+    cols.forEach((c, ci) => {
+      c.items.sort((a, b) => a.top - b.top);
+      const dx = nCols > 1 ? (ci === 0 ? -24 : ci === nCols - 1 ? 24 : 0) : 0;
+      c.items.forEach((it, ri) => {
+        const ehFilho = it.el.parentElement && it.el.parentElement.closest(".card, .stat-card, .cal-day");
+        const el = it.el;
+        el.classList.remove("fx-dock", "fx-snap");
+        void el.offsetWidth;
+        el.style.setProperty("--fx-x", (ehFilho ? 0 : dx) + "px");
+        el.style.setProperty("--fx-y", (ehFilho ? 16 : 26) + "px");
+        el.style.setProperty("--d", (ci * 55 + ri * 45) + "ms");
+        el.classList.add("fx-dock");
+        if (!ehFilho && el.classList.contains("card")) el.classList.add("fx-snap");
       });
-    }
-    contarStats(alvo);
-  }
-  function contarStats(alvo) {
-    if (modo === "off") return;
-    alvo.querySelectorAll(".stat-numero").forEach(el => {
-      const t = el.textContent.trim(); if (!/^\d+$/.test(t)) return;
-      const n = +t; if (!n || n > 99999) return;
-      const t0 = performance.now(), dur = modo === "reduced" ? 260 : 520;
-      const p = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(p); else el.textContent = t; };
-      requestAnimationFrame(p);
     });
   }
+
+  function contarStats(alvo) {
+    if (red() || !alvo) return;
+    alvo.querySelectorAll(".stat-numero").forEach(el => {
+      const txt = el.textContent.trim();
+      const isBRL = /^R\$\s*/.test(txt);
+      if (isBRL) {
+        const val = parseFloat(txt.replace(/[R$\s.]/g, "").replace(",", "."));
+        if (!val || isNaN(val)) return;
+        const t0 = performance.now(), dur = 520;
+        const step = t => {
+          const p = Math.min(1, (t - t0) / dur);
+          const cur = val * (1 - Math.pow(1 - p, 3));
+          el.textContent = cur.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = txt;
+        };
+        requestAnimationFrame(step);
+      } else if (/^\d+$/.test(txt)) {
+        const val = parseInt(txt, 10); if (!val) return;
+        const t0 = performance.now(), dur = 450;
+        const step = t => {
+          const p = Math.min(1, (t - t0) / dur);
+          el.textContent = Math.round(val * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = txt;
+        };
+        requestAnimationFrame(step);
+      }
+    });
+  }
+
   document.addEventListener("click", e => {
-    const b = e.target.closest(".tab-btn, [data-sub], [data-cv-sub]"); if (!b) return;
-    setTimeout(() => {
-      const a = document.querySelector(".tab-conteudo.ativo"); if (!a) return;
-      encaixar(b.closest("[data-sub], [data-cv-sub]") ? (a.querySelector(".dc-pane.on, .cv-pane.on") || a) : a);
-    }, 20);
+    const b = e.target.closest(".tab-btn, [data-sub], [data-cv-sub]");
+    if (!b) return;
+    requestAnimationFrame(() => {
+      const ativo = document.querySelector(".tab-conteudo.ativo");
+      if (ativo) { encaixar(ativo); contarStats(ativo); }
+    });
   });
-  new MutationObserver(muts => {
-    if (!ativo || modo !== "full") return;
-    const tb = new Set(muts.map(m => m.target.closest && m.target.closest("tbody")).filter(Boolean));
-    tb.forEach(b => [...b.querySelectorAll("tr:not(.mb-hide)")].slice(0, 14).forEach((tr, i) => {
-      if (tr.dataset.fx) return; tr.dataset.fx = 1;
-      tr.style.setProperty("--d", i * 25 + "ms"); tr.classList.add("fx-row");
-    }));
-  }).observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => { ativo = true; encaixar(document.querySelector(".tab-conteudo.ativo")); }, 120);
+  setTimeout(() => {
+    const ativo = document.querySelector(".tab-conteudo.ativo");
+    if (ativo) encaixar(ativo);
+  }, 80);
 })();
 </script>
 </body>
