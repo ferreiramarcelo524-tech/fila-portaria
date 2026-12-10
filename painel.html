@@ -363,10 +363,11 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   body{background:#fff!important;margin:0!important;padding:0!important;color:#000!important}
   body>*:not(#print-area){display:none!important}
   #print-area{display:block!important;width:100%!important;font-family:'Segoe UI',Arial,sans-serif;color:#000}
-  /* CORREÇÃO IMPRESSÃO: layout conforme PDF de referência — fonte 14px, todo o texto em negrito, mais espaço entre as linhas e régua inferior do bloco mais grossa (3px) */
+  /* CORREÇÃO IMPRESSÃO: layout conforme PDF de referência — fonte 14px, todo o texto em negrito, mais espaço entre as linhas e régua inferior do bloco mais grossa (3px). Título "CRITICA DE CARREGAMENTO EXPEDIÇÃO" em destaque no topo (CORREÇÃO IMPRESSÃO v2, conforme PDF correto). */
   .pr-head{border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:10px;font-size:14px;line-height:1.7;font-weight:700}
   .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
   .pr-row strong{font-size:14px;text-transform:uppercase}
+  .pr-titulo{font-size:19px}
   .pr-val{font-weight:700}
   .pr-ass{margin-top:6px;display:flex;align-items:flex-end;gap:6px}
   .pr-line{flex:1;border-bottom:1px solid #000;height:16px}
@@ -1675,15 +1676,18 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     const dataFmt = ((x.data || iso(new Date())).split("-").reverse().join("/"));
 
     const linhasTipos = Object.keys(grupos).map(tp => {
-      const rotuloValor = /ELETRO/i.test(tp) ? "VALOR DOS CLIENTES" : "VALOR DO PEDIDO";
+      const rotuloValor = "VALOR"; // CORREÇÃO IMPRESSÃO v2: rótulo único "VALOR:" nas linhas de tipo (abastecimento e eletro), conforme PDF correto — não "VALOR DO PEDIDO:" nem "VALOR DOS CLIENTES:".
       return `<div class="pr-row"><div><strong>${esc(tp)}:</strong> <span class="pr-val">${fmtLinha(grupos[tp], rotuloValor)}</span></div></div>`;
     }).join("");
 
     $("print-area").innerHTML = `
       <div class="pr-head">
         <div class="pr-row">
-          <div><strong>DATA:</strong> <span class="pr-val">${esc(dataFmt)}</span></div>
+          <div><strong class="pr-titulo">CRITICA DE CARREGAMENTO EXPEDIÇÃO</strong></div>
           <div><strong>DOCA DO CAMINHÃO:</strong> <span class="pr-val">${docaFisica}</span></div>
+        </div>
+        <div class="pr-row">
+          <div><strong>DATA:</strong> <span class="pr-val">${esc(dataFmt)}</span></div>
         </div>
         ${linhasTipos}
         <div class="pr-row">
