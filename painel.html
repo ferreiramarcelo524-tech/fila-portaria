@@ -363,12 +363,13 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   body{background:#fff!important;margin:0!important;padding:0!important;color:#000!important}
   body>*:not(#print-area){display:none!important}
   #print-area{display:block!important;width:100%!important;font-family:'Segoe UI',Arial,sans-serif;color:#000}
-  .pr-head{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;font-size:12px;line-height:1.5}
-  .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px;flex-wrap:wrap}
-  .pr-row strong{font-size:12px;text-transform:uppercase}
+  /* CORREÇÃO IMPRESSÃO: layout conforme PDF de referência — fonte 14px, todo o texto em negrito, mais espaço entre as linhas e régua inferior do bloco mais grossa (3px) */
+  .pr-head{border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:10px;font-size:14px;line-height:1.7;font-weight:700}
+  .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .pr-row strong{font-size:14px;text-transform:uppercase}
   .pr-val{font-weight:700}
   .pr-ass{margin-top:6px;display:flex;align-items:flex-end;gap:6px}
-  .pr-line{flex:1;border-bottom:1px solid #000;height:14px}
+  .pr-line{flex:1;border-bottom:1px solid #000;height:16px}
 }
 </style>
     <link rel="stylesheet" href="vidro.css">
@@ -1648,8 +1649,15 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
       (grupos[tp] = grupos[tp] || []).push(a);
     });
 
+    // CORREÇÃO IMPRESSÃO: normaliza a doca SÓ na impressão — "07" vira "DOCA 7", "DOCA 07" vira "DOCA 7", "DOCA 20" continua "DOCA 20"; "-" ou vazio continua "-" (não muda como a doca é salva nem como aparece em outras telas).
+    const fmtDoca = d => {
+      const s = String(d == null ? "" : d).trim();
+      if (!s || s === "-") return "-";
+      const m = s.match(/(\d+)/);
+      return m ? "DOCA " + parseInt(m[1], 10) : s;
+    };
     const fmtLinha = (l, labelValor) => l.map(a =>
-      `${esc(a.filial || "-")} (${esc(a.doca || "-")})${a.valor ? ` - ${labelValor}: ${BRL(a.valor)}` : ""}`
+      `${esc(a.filial || "-")} (${esc(fmtDoca(a.doca))})${a.valor ? ` - ${labelValor}: ${BRL(a.valor)}` : ""}`
     ).join(" | ");
 
     let vFila = pk ? filaMap[pk] : null;
@@ -1663,7 +1671,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     }
 
     const motorista = (vFila && vFila.motorista) ? esc(vFila.motorista) : "_________________________";
-    const docaFisica = (vFila && vFila.doca && vFila.doca !== "-") ? esc(vFila.doca) : "__________";
+    const docaFisica = (vFila && vFila.doca && vFila.doca !== "-") ? esc(fmtDoca(vFila.doca)) : "__________"; // CORREÇÃO IMPRESSÃO: "DOCA DO CAMINHÃO" sem zero à esquerda, conforme PDF ("DOCA 7")
     const dataFmt = ((x.data || iso(new Date())).split("-").reverse().join("/"));
 
     const linhasTipos = Object.keys(grupos).map(tp => {
