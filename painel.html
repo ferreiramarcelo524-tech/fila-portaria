@@ -383,6 +383,10 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
 .ua-form input{flex:1;min-width:240px;padding:9px 12px;border:1px solid #cfd8e6;border-radius:6px;font:inherit}
 .ua-badge{background:#0f52ba;color:#fff;border-radius:12px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
 .ua-nota{font-size:.85rem;color:#7d8da4;line-height:1.5}
+/* USUÁRIOS AUTORIZADOS: aba discreta no fim da barra de abas */
+#btn-tab-usuarios{order:99;font-size:.78rem;font-weight:500;opacity:.7;padding:8px 14px}
+#btn-tab-usuarios:hover,#btn-tab-usuarios.active{opacity:1}
+html.mobile .container>.tabs #btn-tab-usuarios{font-size:.56rem!important}
 </style>
     <link rel="stylesheet" href="vidro.css">
 </head>
@@ -3344,6 +3348,10 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     if (ativo) encaixar(ativo);
   }, 80);
 })();
+</script>
+<script>
+/* USUÁRIOS AUTORIZADOS: botão da aba no fim da barra, depois das abas criadas por script (Frete, Expedição, Pedidos) */
+(function(){var b=document.getElementById("btn-tab-usuarios"),t=document.querySelector(".container > .tabs");if(b&&t)t.appendChild(b);})();
 </script>
 </body>
 </html>
