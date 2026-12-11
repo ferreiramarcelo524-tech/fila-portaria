@@ -377,6 +377,12 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   .pr-ass{margin-top:6px;display:flex;align-items:flex-end;gap:6px}
   .pr-line{flex:1;border-bottom:1px solid #000;height:16px}
 }
+/* USUÁRIOS AUTORIZADOS: aviso de sem permissão + aba de gerenciamento */
+.ua-aviso{background:#fff3cd;border:1px solid #e6c65c;color:#6b5410;border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:.92rem;line-height:1.45}
+.ua-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ua-form input{flex:1;min-width:240px;padding:9px 12px;border:1px solid #cfd8e6;border-radius:6px;font:inherit}
+.ua-badge{background:#0f52ba;color:#fff;border-radius:12px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.ua-nota{font-size:.85rem;color:#7d8da4;line-height:1.5}
 </style>
     <link rel="stylesheet" href="vidro.css">
 </head>
@@ -401,7 +407,10 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
         <button type="button" class="tab-btn" id="btn-tab-doca" onclick="mudarAbaPainel('doca')">Doca</button>
         <button type="button" class="tab-btn" id="btn-tab-estatisticas" onclick="mudarAbaPainel('estatisticas')">Estatísticas</button>
         <button type="button" class="tab-btn" id="btn-tab-financeiro" onclick="mudarAbaPainel('financeiro')">Financeiro</button>
+        <button type="button" class="tab-btn hidden" id="btn-tab-usuarios" onclick="mudarAbaPainel('usuarios')">Usuários autorizados</button>
     </div>
+
+    <div id="ua-aviso" class="ua-aviso hidden" role="alert"></div>
 
     <div id="tab-operacao" class="tab-conteudo ativo">
         <section class="card">
@@ -588,6 +597,30 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
             </iframe>
         </section>
     </div>
+
+    <div id="tab-usuarios" class="tab-conteudo">
+        <section class="card">
+            <h2>Usuários autorizados</h2>
+            <p class="ua-nota">Somente os e-mails desta lista podem <b>modificar</b> o painel (adicionar, editar, cancelar veículos, ações da Expedição etc.). Quem fizer login com um e-mail fora da lista só consegue visualizar. O administrador principal é fixo e não pode ser removido, para nunca ficar trancado para fora.</p>
+            <div class="ua-form">
+                <input type="email" id="ua-email" placeholder="E-mail Google da pessoa (ex.: pessoa@gmail.com)" autocomplete="off">
+                <button type="button" class="btn-action btn-add" id="ua-adicionar" style="margin:0">+ Autorizar e-mail</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>E-mail autorizado</th>
+                        <th>Adicionado por</th>
+                        <th>Adicionado em</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="ua-corpo"></tbody>
+            </table>
+            <div id="ua-vazio" class="empty-msg hidden">Nenhum e-mail extra autorizado ainda. Só o administrador principal pode modificar o painel.</div>
+            <p class="ua-nota" id="ua-status" style="margin-top:10px"></p>
+        </section>
+    </div>
 </div>
 <div id="print-area"></div>
 <div id="imp-back"></div>
@@ -616,7 +649,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     window.cd84Esc = escHTML;
 
     function mudarAbaPainel(nomeAba) {
-        const abas = ['operacao', 'doca', 'estatisticas', 'financeiro'];
+        const abas = ['operacao', 'doca', 'estatisticas', 'financeiro', 'usuarios'];
+        if (nomeAba === 'usuarios' && !window.cd84Autorizado) return; // USUÁRIOS AUTORIZADOS
         abas.forEach(a => {
             document.getElementById('tab-' + a).classList.toggle('ativo', a === nomeAba);
             document.getElementById('btn-tab-' + a).classList.toggle('active', a === nomeAba);
@@ -889,7 +923,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     }
 
     window.editarCarregamento = async (id, placaAtual, motoristaAtual, filialAtual, docaAtual, conferenteAtual) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const r = await window.cd84Form({ title: "Editar carregamento", fields: [{ id: "p", label: "Placa", value: placaAtual, placa: 1, required: 1, max: 8 }, { id: "m", label: "Motorista", value: motoristaAtual }, { id: "f", label: "Filial destino", value: filialAtual, list: "dl-f" }, { id: "d", label: "Doca", value: docaAtual, list: "dl-d" }, { id: "c", label: "Conferente", value: conferenteAtual }], ok: "Salvar" });
         if (!r) return;
         db.collection("fila_patio").doc(id).update({ placa: r.p, motorista: r.m, filial: r.f, doca: r.d, conferente: r.c })
@@ -1017,8 +1051,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
         const authBtn = document.getElementById('authBtn');
         
         if (user) {
-            usuarioLogado = user;
-            userEmailTxt.innerText = "Admin: " + user.email;
+            usuarioLogado = null; // USUÁRIOS AUTORIZADOS: liberado só após conferir a lista
+            userEmailTxt.innerText = "Verificando permissão: " + user.email;
             authBtn.innerText = "Sair";
             authBtn.style.backgroundColor = "#e74c3c";
             authBtn.style.color = "white";
@@ -1197,7 +1231,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     });
 
     window.adicionarVeiculoManual = async () => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const r = await window.cd84Form({ title: "Adicionar veículo à fila", sub: "Cadastro manual na fila de espera", fields: [{ id: "p", label: "Placa", placeholder: "AAA-0A00", placa: 1, required: 1, max: 8 }, { id: "m", label: "Motorista", required: 1 }, { id: "e", label: "E-mail do motorista (opcional)" }], ok: "Adicionar" });
         if (!r) return;
         try {
@@ -1209,7 +1243,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.devolverParaFila = (id, placa) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         if (confirm(`Devolver o veículo ${placa} para a fila de espera? Os dados de doca/filial/conferente serão apagados.`)) {
             db.collection("fila_patio").doc(id).update({
                 status: "Aguardando",
@@ -1222,7 +1256,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.chamar = async (id) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const r = await window.cd84Form({ title: "Chamar para a doca", fields: [{ id: "f", label: "Filial destino", list: "dl-f", required: 1 }, { id: "d", label: "Número da doca", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
         if (!r) return;
         db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() })
@@ -1230,7 +1264,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.moverParaCima = (id) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const idx = listaAguardandoGlobal.findIndex(v => v.id === id);
         if (idx <= 0) return;
 
@@ -1246,7 +1280,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.moverParaBaixo = (id) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const idx = listaAguardandoGlobal.findIndex(v => v.id === id);
         if (idx === -1 || idx >= listaAguardandoGlobal.length - 1) return;
 
@@ -1262,7 +1296,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.liberar = async (id) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         try {
             const s = await db.collection("fila_patio").doc(id).get(); if (!s.exists) return;
             const f = { id, ...s.data() }, rap = window.cd84RetornoRapido && window.cd84RetornoRapido(f.filial);
@@ -1272,7 +1306,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.editarRota = async (id, filialAtual, docaAtual, conferenteAtual) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const r = await window.cd84Form({ title: "Editar rota", fields: [{ id: "f", label: "Filial destino", value: filialAtual, list: "dl-f" }, { id: "d", label: "Doca", value: docaAtual, list: "dl-d" }, { id: "c", label: "Conferente", value: conferenteAtual }], ok: "Salvar" });
         if (!r) return;
         const F = firebase.firestore.FieldValue;
@@ -1281,7 +1315,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.cancelarChegada = (id, placa) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         if (confirm(`Deseja realmente CANCELAR e remover o veículo com placa ${placa} da fila?`)) {
             db.collection("fila_patio").doc(id).update({ status: "Cancelado" })
             .catch(err => alert("Erro ao cancelar: Permissão Negada."));
@@ -1289,7 +1323,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.retornarDoca = (id, placa) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         if (confirm(`Retornar o veículo ${placa} para a doca?`)) {
             db.collection("fila_patio").doc(id).update({ status: "Em Doca", timestampSaida: firebase.firestore.FieldValue.delete() })
             .catch(err => alert("Erro ao retornar: " + err.message));
@@ -1297,7 +1331,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     window.concluirViagem = (id, placa) => {
-        if(!usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+        if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         if (confirm(`Deseja finalizar e concluir o processo da placa ${placa}?`)) {
             db.collection("fila_patio").doc(id).update({ status: "Concluido" })
             .catch(err => alert("Erro ao concluir: Permissão Negada."));
@@ -1305,6 +1339,211 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     };
 
     setInterval(() => { document.getElementById('relogio').innerText = new Date().toLocaleTimeString('pt-BR'); }, 1000);
+</script>
+<script>
+/* =====================================================================
+   USUÁRIOS AUTORIZADOS — controle de quem pode modificar o painel.
+   - A lista fica no Firestore, coleção "usuarios_autorizados"
+     (um documento por e-mail, ID = e-mail em minúsculas).
+   - ADMINISTRADOR_PRINCIPAL é fixo no código: sempre autorizado e
+     não pode ser removido pela tela (bootstrap, nunca fica trancado).
+   - Logado fora da lista: só visualiza; toda ação de modificação é
+     barrada por window.cd84ExigirAutorizado() com aviso claro.
+   - Sem login: visualização, como hoje.
+   - usuarioLogado (usado pelas guardas antigas e pelo frete.js) só é
+     preenchido quando o e-mail está autorizado.
+   - ATENÇÃO: isto protege a TELA. A proteção de verdade no banco
+     exige publicar o firestore.rules que acompanha esta cópia.
+   ===================================================================== */
+(function () {
+  const ADMINISTRADOR_PRINCIPAL = "ferreiramarcelo524@gmail.com";
+  const COLECAO = "usuarios_autorizados";
+  const db = firebase.firestore(), auth = firebase.auth();
+  const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
+  const normEmail = e => String(e || "").trim().toLowerCase();
+  const $ = id => document.getElementById(id);
+
+  window.cd84Autorizado = false;
+  window.cd84EmailLogado = null;
+  window.cd84EstadoAutorizacao = "visitante"; // visitante | verificando | autorizado | sem-permissao | erro
+
+  let seq = 0;              // evita resposta atrasada de um login anterior
+  let pararDoc = null;      // assinatura do próprio documento na lista
+  let pararLista = null;    // assinatura da lista completa (só autorizados)
+  let lista = [];           // documentos de usuarios_autorizados
+  let ultimoErro = "";
+
+  // Porta única das ações de modificação. Retorna true só para autorizado.
+  window.cd84ExigirAutorizado = function () {
+    if (window.cd84Autorizado) return true;
+    if (!auth.currentUser) {
+      alert("Acesso negado! Faça o login de administrador primeiro.");
+    } else if (window.cd84EstadoAutorizacao === "verificando") {
+      alert("Aguarde um instante: ainda estou confirmando se o seu e-mail está autorizado a modificar o painel.");
+    } else if (window.cd84EstadoAutorizacao === "erro") {
+      alert("Não foi possível confirmar sua permissão agora, então as modificações estão bloqueadas por segurança. Você continua podendo visualizar o painel.");
+    } else {
+      alert("Você está logado como " + (window.cd84EmailLogado || "") + ", mas este e-mail não está na lista de usuários autorizados.\n\nVocê pode visualizar o painel, mas não fazer modificações. Peça ao administrador principal para incluir seu e-mail na aba \"Usuários autorizados\".");
+    }
+    return false;
+  };
+
+  function aplicarUI() {
+    const email = window.cd84EmailLogado;
+    const estado = window.cd84EstadoAutorizacao;
+    const rotulo = $("userEmail"), aviso = $("ua-aviso"), btnAba = $("btn-tab-usuarios");
+    if (rotulo) {
+      rotulo.innerText =
+        estado === "autorizado" ? "Admin: " + email :
+        estado === "verificando" ? "Verificando permissão: " + email :
+        estado === "visitante" ? "Visualização (Visitante)" :
+        "Visualização (sem permissão): " + email;
+    }
+    const mbUsr = $("mb-usr");
+    if (mbUsr) mbUsr.textContent = estado === "visitante" ? "Visualização (Visitante)" : email;
+    if (btnAba) btnAba.classList.toggle("hidden", !window.cd84Autorizado);
+    if (!window.cd84Autorizado) {
+      const sec = $("tab-usuarios");
+      if (sec && sec.classList.contains("ativo") && typeof mudarAbaPainel === "function") mudarAbaPainel("operacao");
+    }
+    if (aviso) {
+      if (estado === "sem-permissao") {
+        aviso.textContent = "Você está logado como " + email + ", mas este e-mail não está na lista de usuários autorizados. Você pode visualizar o painel, mas não fazer modificações. Peça ao administrador principal para incluir seu e-mail na aba \"Usuários autorizados\".";
+        aviso.classList.remove("hidden");
+      } else if (estado === "erro") {
+        aviso.textContent = "Não foi possível confirmar se o seu e-mail (" + email + ") está autorizado" + (ultimoErro ? " (" + ultimoErro + ")" : "") + ". Por segurança, as modificações estão bloqueadas; a visualização continua liberada.";
+        aviso.classList.remove("hidden");
+      } else {
+        aviso.classList.add("hidden");
+      }
+    }
+  }
+
+  function definir(user, autorizado, estado) {
+    const mudou = window.cd84Autorizado !== autorizado;
+    window.cd84Autorizado = autorizado;
+    window.cd84EstadoAutorizacao = estado;
+    window.cd84EmailLogado = user ? normEmail(user.email) : null;
+    usuarioLogado = autorizado ? user : null; // guardas antigas + frete.js
+    aplicarUI();
+    if (mudou) window.dispatchEvent(new CustomEvent("cd84-autorizacao", { detail: { autorizado: autorizado, email: window.cd84EmailLogado } }));
+  }
+
+  function fmtData(v) {
+    try {
+      const d = v && v.toDate ? v.toDate() : (v ? new Date(v) : null);
+      return d && !isNaN(d) ? d.toLocaleString("pt-BR") : "-";
+    } catch (e) { return "-"; }
+  }
+
+  function desenharLista() {
+    const corpo = $("ua-corpo"), vazio = $("ua-vazio");
+    if (!corpo) return;
+    const extras = lista.filter(u => normEmail(u.email || u.id) !== ADMINISTRADOR_PRINCIPAL)
+      .sort((a, b) => String(a.email || a.id).localeCompare(String(b.email || b.id)));
+    let html = "<tr><td><b>" + esc(ADMINISTRADOR_PRINCIPAL) + "</b> <span class=\"ua-badge\">Administrador principal</span></td><td>-</td><td>-</td><td><span class=\"ua-nota\">Fixo, não removível</span></td></tr>";
+    html += extras.map(u => {
+      const email = normEmail(u.email || u.id);
+      return "<tr><td>" + esc(email) + "</td><td>" + esc(u.adicionadoPor || "-") + "</td><td>" + esc(fmtData(u.adicionadoEm)) + "</td>" +
+        "<td><button type=\"button\" class=\"btn-action btn-cancel\" data-ua-remover=\"" + esc(email) + "\">Remover</button></td></tr>";
+    }).join("");
+    corpo.innerHTML = html;
+    if (vazio) vazio.classList.toggle("hidden", extras.length > 0);
+  }
+
+  function assinarLista() {
+    if (pararLista || !window.cd84Autorizado) return;
+    pararLista = db.collection(COLECAO).onSnapshot(s => {
+      lista = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const st = $("ua-status"); if (st) st.textContent = "";
+      desenharLista();
+    }, err => {
+      const st = $("ua-status");
+      if (st) st.textContent = "Não foi possível carregar a lista de autorizados: " + err.message;
+    });
+  }
+
+  function pararAssinaturas() {
+    if (pararDoc) { pararDoc(); pararDoc = null; }
+    if (pararLista) { pararLista(); pararLista = null; }
+  }
+
+  // Adicionar e-mail à lista
+  const btnAdd = $("ua-adicionar"), inpEmail = $("ua-email");
+  async function adicionar() {
+    if (!window.cd84ExigirAutorizado()) return;
+    const email = normEmail(inpEmail && inpEmail.value);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("Informe um e-mail válido."); return; }
+    if (email === ADMINISTRADOR_PRINCIPAL) { alert("Este já é o administrador principal fixo, não precisa adicionar."); return; }
+    if (lista.some(u => normEmail(u.email || u.id) === email)) { alert("Este e-mail já está na lista de autorizados."); return; }
+    btnAdd.disabled = true;
+    try {
+      await db.collection(COLECAO).doc(email).set({
+        email: email,
+        adicionadoPor: window.cd84EmailLogado,
+        adicionadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      inpEmail.value = "";
+      alert("E-mail autorizado: " + email + "\n\nA pessoa precisa fazer login no painel com essa conta Google para poder modificar.");
+    } catch (err) {
+      alert("Erro ao autorizar o e-mail: " + err.message + "\n\nSe as regras do Firestore já foram publicadas, confira se o seu e-mail continua autorizado.");
+    } finally { btnAdd.disabled = false; }
+  }
+  if (btnAdd) btnAdd.addEventListener("click", adicionar);
+  if (inpEmail) inpEmail.addEventListener("keydown", e => { if (e.key === "Enter") adicionar(); });
+
+  // Remover e-mail da lista (o principal nunca aparece com botão)
+  const corpo = $("ua-corpo");
+  if (corpo) corpo.addEventListener("click", async e => {
+    const b = e.target.closest("[data-ua-remover]");
+    if (!b) return;
+    if (!window.cd84ExigirAutorizado()) return;
+    const email = normEmail(b.dataset.uaRemover);
+    if (email === ADMINISTRADOR_PRINCIPAL) { alert("O administrador principal não pode ser removido."); return; }
+    const proprio = email === window.cd84EmailLogado;
+    if (!confirm("Remover " + email + " da lista de usuários autorizados?" +
+      (proprio ? "\n\nATENÇÃO: este é o SEU e-mail. Você perderá a permissão de modificar o painel imediatamente." : "\n\nA pessoa continuará podendo visualizar, mas não modificar o painel."))) return;
+    try {
+      await db.collection(COLECAO).doc(email).delete();
+    } catch (err) {
+      alert("Erro ao remover o e-mail: " + err.message);
+    }
+  });
+
+  auth.onAuthStateChanged(user => {
+    const meu = ++seq;
+    pararAssinaturas();
+    lista = [];
+    ultimoErro = "";
+    if (!user) { definir(null, false, "visitante"); desenharLista(); return; }
+    const email = normEmail(user.email);
+    if (email === ADMINISTRADOR_PRINCIPAL) {
+      definir(user, true, "autorizado");
+      assinarLista();
+      desenharLista();
+      return;
+    }
+    definir(user, false, "verificando");
+    desenharLista();
+    // Acompanha o próprio documento: se for incluído/removido da lista
+    // com o painel aberto, a permissão muda na hora, sem recarregar.
+    pararDoc = db.collection(COLECAO).doc(email).onSnapshot(doc => {
+      if (meu !== seq) return;
+      ultimoErro = "";
+      if (doc.exists) {
+        definir(user, true, "autorizado");
+        assinarLista();
+      } else {
+        definir(user, false, "sem-permissao");
+        if (pararLista) { pararLista(); pararLista = null; lista = []; desenharLista(); }
+      }
+    }, err => {
+      if (meu !== seq) return;
+      ultimoErro = err.message || String(err);
+      definir(user, false, "erro");
+    });
+  });
+})();
 </script>
 <script>document.getElementById("frameTV").src="https://ferreiramarcelo524-tech.github.io/painel-expedicao/?t="+Date.now();</script>
 <script src="frete.js"></script>
@@ -1328,8 +1567,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   const norm = p => String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   const lum = c => { const n = parseInt(String(c).slice(1), 16) || 0; return ((n >> 16) * 299 + ((n >> 8 & 255) * 587) + (n & 255) * 114) / 1000 > 150 ? "#222" : "#fff"; };
-  const admin = () => !!auth.currentUser;
-  const bloq = () => { if (!admin()) { alert("Acesso negado! Faça o login de administrador primeiro."); return true; } };
+  const admin = () => !!auth.currentUser && window.cd84Autorizado === true; // USUÁRIOS AUTORIZADOS
+  const bloq = () => !window.cd84ExigirAutorizado(); // USUÁRIOS AUTORIZADOS
   const parse = k => (CAL0[k] || "").split(",").filter(Boolean).map(s => { const [f, d] = s.split(":"); return { f, d: "DOCA " + d }; });
   let ativos = [], tipos = [], filiais = [], docasL = [], placas = [], cal = {}, hist = [], hPer = 7;
   let filaMap = {}, filaOk = false, sel = new Set(), carregou = false, calOk = false, calExtra = {};
@@ -1525,6 +1764,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") fechaVp(); });
   async function addVeic(id, placa) {
+    if (bloq()) return; // USUÁRIOS AUTORIZADOS
     const x = ativos.find(a => a.id === id), v = filaMap[norm(placa)]; if (!x) return;
     if (v && v.status === "Aguardando") {
       const r = await window.cd84Form({ title: "Chamar " + placa + " para a doca", sub: "Mesmo processo do Chamar Doca da aba Operação", fields: [{ id: "f", label: "Filial destino", value: x.filial || "", list: "dl-f", required: 1 }, { id: "d", label: "Doca do caminhão", value: "", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
@@ -1587,9 +1827,11 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     if (ok) preencher(k, iso(new Date()));
   }
   auth.onAuthStateChanged(() => { autoPreencher(); sincFiliais(); });
+  // USUÁRIOS AUTORIZADOS: a conferência da lista é assíncrona; ao liberar, repete o que depende de admin
+  window.addEventListener("cd84-autorizacao", e => { if (e.detail && e.detail.autorizado) { if (!tipos.length) TIPOS0.forEach(([n, c]) => db.collection("docas_tipos").doc(norm(n)).set({ nome: n, cor: c })); autoPreencher(); sincFiliais(); } });
   document.addEventListener("focusout", () => setTimeout(() => { if (pend && !editando()) { pend = false; desenhar(); desenharCal(); } }, 150));
   $("dc-corpo").addEventListener("change", e => {
-    const f = e.target.dataset.f; if (!f || bloq()) return;
+    const f = e.target.dataset.f; if (!f) return; if (bloq()) { desenhar(true); return; } // USUÁRIOS AUTORIZADOS
     let v = e.target.value.trim();
     if (f === "valor") v = parseFloat(v.replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
     if (f === "valor") e.target.value = v ? BRL(v) : "";
@@ -1810,7 +2052,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   };
   $("h-q").oninput = desenharHist;
   $("h-corpo").addEventListener("change", e => {
-    const f = e.target.dataset.f; if (!f || bloq()) return;
+    const f = e.target.dataset.f; if (!f) return; if (bloq()) { desenharHist(); return; } // USUÁRIOS AUTORIZADOS
     const x = hist.find(h => h.id === e.target.closest("tr").dataset.id); if (!x) return;
     let v = e.target.value.trim();
     if (f === "valor") v = parseFloat(v.replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
@@ -1835,7 +2077,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     }).join("");
   }
   $("cal-g").addEventListener("change", e => {
-    const k = e.target.dataset.ct || e.target.dataset.cf || e.target.dataset.cd; if (!k || bloq()) return;
+    const k = e.target.dataset.ct || e.target.dataset.cf || e.target.dataset.cd; if (!k) return; if (bloq()) { desenharCal(); return; } // USUÁRIOS AUTORIZADOS
     const itens = [...$("cal-g").querySelectorAll(`.cal-r[data-k="${k}"]`)].map(r => ({ t: r.querySelector("select").value, f: r.querySelector("[data-cf]").value.trim().toUpperCase(), d: r.querySelector("[data-cd]").value.trim().toUpperCase() })).filter(i => i.f);
     db.collection("docas_calendario").doc(k).set({ itens }).catch(er => alert(er.message));
   });
@@ -2081,7 +2323,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     document.getElementById("px-vazio").style.display = cods.length ? "none" : "block";
     document.getElementById("px-lista").innerHTML = cods.map(k => `<span class="px-chip"><b>${esc(k)}</b>${n[k] ? " · " + esc(n[k]) : ""}<i data-px-del="${esc(k)}" title="Remover">✕</i></span>`).join("");
   }, () => {});
-  const logado = () => { if (typeof usuarioLogado === "undefined" || !usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return false; } return true; };
+  const logado = () => window.cd84ExigirAutorizado(); // USUÁRIOS AUTORIZADOS
   document.getElementById("px-add").onclick = () => {
     if (!logado()) return;
     const l = codigos(document.getElementById("px-in").value); if (!l.length) return alert("Informe ao menos um código de loja.");
@@ -2104,7 +2346,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   const val = id => document.getElementById(id).value.trim();
   const campo = (id, rot, v, extra) => `<label class="ed-l">${rot}<input id="${id}" value="${esc(v)}" ${extra || ""}></label>`;
   window.editarVeiculo = async id => {
-    if (typeof usuarioLogado === "undefined" || !usuarioLogado) { alert("Acesso negado! Faça o login de administrador primeiro."); return; }
+    if (!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
     const ref = db.collection("fila_patio").doc(id), s = await ref.get();
     if (!s.exists) return alert("Registro não encontrado.");
     const d = s.data(), rota = d.status !== "Aguardando", lim = v => (v === "-" ? "" : v);
@@ -2117,6 +2359,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
     const pl = document.getElementById("ed-placa");
     pl.oninput = () => { let v = pl.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.length > 3) v = v.substring(0, 3) + "-" + v.substring(3, 7); pl.value = v; };
     document.getElementById("ed-ok").onclick = async () => {
+      if (!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS: reconfere ao salvar
       const btnOk = document.getElementById("ed-ok");
       const placa = val("ed-placa").toUpperCase();
       if (!RX.test(placa)) return alert("🚫 FORMATO DE PLACA INVÁLIDO!\n\nExemplo correto: AAA-0A00");
@@ -2300,8 +2543,8 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   const main = document.querySelector(".tabs"), tpl = document.getElementById("cv-tpl"); if (!main || !tpl) return;
   const db = firebase.firestore();
   const h = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
-  const logadoSilencioso = () => typeof usuarioLogado !== "undefined" && !!usuarioLogado;
-  const logado = () => { if (!logadoSilencioso()) { alert("Acesso negado! Faça o login de administrador primeiro."); return false; } return true; };
+  const logadoSilencioso = () => window.cd84Autorizado === true; // USUÁRIOS AUTORIZADOS
+  const logado = () => window.cd84ExigirAutorizado(); // USUÁRIOS AUTORIZADOS
   const xlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, er) => { const e = document.createElement("script"); e.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; e.onload = ok; e.onerror = () => er(new Error("Não foi possível carregar o leitor de planilhas.")); document.head.appendChild(e); });
 
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "tab-btn"; btn.id = "btn-tab-pedidos"; btn.textContent = "Pedidos"; main.appendChild(btn);
