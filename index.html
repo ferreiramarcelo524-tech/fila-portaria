@@ -750,5 +750,232 @@ function iniciarListenerHistorico(){
   sp.addEventListener('click', fechar);
 })();
 </script>
+<!-- ============================================================
+     CÓPIA PARA ANÁLISE (2026-12-11) — NÃO É A VERSÃO PUBLICADA
+     Adição: motorista cancelar a própria vez e corrigir a placa.
+     Decisões do Marcelo (2026-12-11): corrigir mantém a posição;
+     cancelamento tem campo de observação OPCIONAL; o painel
+     notifica a movimentação (ver painel-notificacao-motorista.html).
+     Camada separada, no mesmo estilo da "camada de melhorias":
+     o fluxo atual de check-in não é alterado.
+     Requer as regras propostas em firestore-regras-proposta.rules
+     (sem elas, o Firestore nega o cancelar/corrigir).
+     ============================================================ -->
+<style>
+#mc-box{display:none;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--border);text-align:left}
+#mc-box.on{display:block}
+#mc-box .mc-t{font-weight:800;color:var(--primary);font-size:.95rem;margin-bottom:4px}
+#mc-box .mc-s{font-size:.85rem;color:var(--muted);line-height:1.45}
+.mc-btns{display:flex;gap:8px;margin-top:12px}
+.mc-btns button{flex:1;margin:0;padding:13px 8px;font-size:.9rem}
+#mc-corrigir{background:#edf2f9;color:var(--primary);box-shadow:none;border:2px solid var(--primary-light)}
+#mc-cancelar{background:#fff;color:var(--red);box-shadow:none;border:2px solid var(--red)}
+#mc-modal{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;background:rgba(2,29,77,.55);padding:20px}
+#mc-modal.on{display:flex}
+#mc-modal .ax-bx{white-space:normal}
+#mc-modal h3{margin:0 0 8px;color:var(--primary);font-size:1.15rem}
+#mc-modal p{margin:0 0 6px;line-height:1.5;font-size:.95rem}
+#mc-placa{margin:10px 0 4px}
+#mc-obs-rotulo{display:block;margin:12px 0 6px;font-size:.88rem;font-weight:700;color:var(--primary)}
+#mc-obs{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font:inherit;font-size:.95rem;padding:10px 12px;border:2px solid var(--border);border-radius:12px;background:#fff;color:var(--text)}
+#mc-obs-contador{font-size:.75rem;color:var(--muted);text-align:right;margin-top:2px}
+.mc-erro{color:var(--red);font-weight:700;font-size:.88rem;min-height:1.2em}
+.mc-acoes{display:flex;gap:8px;margin-top:12px}
+.mc-acoes button{flex:1;margin:0;padding:13px 8px;font-size:.92rem}
+#mc-voltar{background:#edf2f9;color:var(--text);box-shadow:none}
+#mc-confirmar-perigo{background:linear-gradient(135deg,var(--red),#f22935)}
+@media(prefers-color-scheme:dark){#mc-box{background:#16213a;border-color:#27365a}#mc-corrigir,#mc-voltar{background:#1b2744;color:#cfe0ff}#mc-cancelar{background:#16213a}#mc-obs{background:#1b2744;border-color:#27365a;color:#e8eefc}}
+</style>
+<div id="mc-modal" role="dialog" aria-modal="true"><div class="ax-bx" id="mc-bx"></div></div>
+<script>
+/* Cancelar minha vez / corrigir placa — somente o próprio motorista,
+   identificado pelo login Google (o e-mail gravado no check-in).
+   A permissão de verdade é garantida pelas regras do Firestore;
+   aqui é só a tela. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
+  const RX = /^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/;
+  let meuDoc = null;      // {id, placa, status, ...} do veículo do motorista logado
+  let unsub = null;
+  let ocupado = false;
+
+  // caixa de ações logo abaixo do cartão "Meu veículo" (#ax-card)
+  const box = document.createElement("div");
+  box.id = "mc-box";
+  const card = $("ax-card");
+  if (card && card.parentNode) card.parentNode.insertBefore(box, card.nextSibling);
+  else $("area-logada").insertBefore(box, document.querySelector("#area-logada .tabs"));
+
+  function desenha() {
+    if (!meuDoc) { box.className = ""; box.innerHTML = ""; return; }
+    if (meuDoc.status === "Em Doca") {
+      box.innerHTML =
+        '<div class="mc-t">Seu veículo já foi chamado para a doca</div>' +
+        '<div class="mc-s">Placa <b>' + esc(meuDoc.placa) + '</b>. Para sair da fila ou corrigir a placa agora, fale com a expedição.</div>';
+      box.className = "on";
+      return;
+    }
+    box.innerHTML =
+      '<div class="mc-t">Precisa ajustar seu check-in?</div>' +
+      '<div class="mc-s">Placa registrada: <b>' + esc(meuDoc.placa) + '</b> (aguardando). ' +
+      'Se digitou a placa errada, corrija sem perder sua posição. Se não vai mais carregar, cancele sua vez.</div>' +
+      '<div class="mc-btns">' +
+      '<button type="button" id="mc-corrigir">✏️ Corrigir placa</button>' +
+      '<button type="button" id="mc-cancelar">✖ Cancelar minha vez</button>' +
+      '</div>';
+    box.className = "on";
+    $("mc-corrigir").onclick = abrirCorrigir;
+    $("mc-cancelar").onclick = abrirCancelar;
+  }
+
+  function fecharModal() { $("mc-modal").classList.remove("on"); }
+  function abrirModal(html) { $("mc-bx").innerHTML = html; $("mc-modal").classList.add("on"); }
+  $("mc-modal").addEventListener("click", e => { if (e.target === $("mc-modal") && !ocupado) fecharModal(); });
+
+  function erroModal(msg) { const e = $("mc-erro"); if (e) e.textContent = msg; }
+
+  // ---------- corrigir placa ----------
+  function abrirCorrigir() {
+    if (!meuDoc || ocupado) return;
+    abrirModal(
+      '<h3>Corrigir a placa</h3>' +
+      '<p>Placa registrada: <b>' + esc(meuDoc.placa) + '</b></p>' +
+      '<p>Digite a placa certa do caminhão. Você <b>não perde sua posição</b> na fila.</p>' +
+      '<input type="text" id="mc-placa" maxlength="8" autocomplete="off" value="' + esc(meuDoc.placa) + '">' +
+      '<div class="mc-erro" id="mc-erro"></div>' +
+      '<div class="mc-acoes">' +
+      '<button type="button" id="mc-voltar">Voltar</button>' +
+      '<button type="button" id="mc-salvar">Salvar placa certa</button>' +
+      '</div>'
+    );
+    const inp = $("mc-placa");
+    inp.addEventListener("input", () => {
+      let v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (v.length > 3) v = v.substring(0, 3) + "-" + v.substring(3, 7);
+      inp.value = v; erroModal("");
+    });
+    inp.focus(); inp.select();
+    $("mc-voltar").onclick = fecharModal;
+    $("mc-salvar").onclick = salvarCorrecao;
+  }
+
+  async function salvarCorrecao() {
+    if (!meuDoc || ocupado) return;
+    const nova = $("mc-placa").value.trim().toUpperCase();
+    if (!RX.test(nova)) { erroModal("Placa inválida. Exemplo certo: AAA-0A00"); return; }
+    if (nova === String(meuDoc.placa || "").toUpperCase()) { erroModal("Essa já é a placa registrada."); return; }
+    ocupado = true; $("mc-salvar").disabled = true; $("mc-salvar").textContent = "Salvando...";
+    try {
+      // mesma trava anti-duplicidade do check-in: a placa certa não pode
+      // já estar aguardando ou em doca em outro registro
+      const snap = await db.collection("fila_patio").where("status", "in", ["Aguardando", "Em Doca"]).get();
+      let duplicada = false;
+      snap.forEach(d => {
+        const x = d.data();
+        if (d.id !== meuDoc.id && x.placa && x.placa.toUpperCase() === nova) duplicada = true;
+      });
+      if (duplicada) { erroModal("A placa " + nova + " já está na fila. Confira e tente de novo."); return; }
+      await db.collection("fila_patio").doc(meuDoc.id).update({
+        placa: nova,
+        placaAnterior: meuDoc.placa,
+        placaCorrigidaEm: Date.now()
+      });
+      fecharModal();
+      alert("✅ Placa corrigida para " + nova + ".\n\nSua posição na fila continua a mesma.");
+    } catch (e) {
+      console.error("Erro ao corrigir placa:", e);
+      erroModal("Não foi possível salvar agora. Verifique a conexão e tente de novo. Se continuar, fale com a expedição.");
+    } finally {
+      ocupado = false;
+      const b = $("mc-salvar"); if (b) { b.disabled = false; b.textContent = "Salvar placa certa"; }
+    }
+  }
+
+  // ---------- cancelar minha vez ----------
+  function abrirCancelar() {
+    if (!meuDoc || ocupado) return;
+    abrirModal(
+      '<h3>Cancelar sua vez?</h3>' +
+      '<p>O veículo <b>' + esc(meuDoc.placa) + '</b> vai <b>sair da fila</b> e você perde sua posição.</p>' +
+      '<p>Se mudar de ideia, terá que fazer o check-in de novo na portaria (QR Code) e entrar no fim da fila.</p>' +
+      // observação OPCIONAL (decisão do Marcelo, 2026-12-11): o motorista
+      // pode cancelar sem escrever nada; se escrever, vai para a expedição
+      '<label id="mc-obs-rotulo" for="mc-obs">Observação para a expedição (opcional)</label>' +
+      '<textarea id="mc-obs" maxlength="200" rows="3" placeholder="Ex.: não vou carregar hoje, volto amanhã"></textarea>' +
+      '<div id="mc-obs-contador">0/200</div>' +
+      '<div class="mc-erro" id="mc-erro"></div>' +
+      '<div class="mc-acoes">' +
+      '<button type="button" id="mc-voltar">Voltar</button>' +
+      '<button type="button" id="mc-confirmar-perigo">Sim, cancelar minha vez</button>' +
+      '</div>'
+    );
+    const obs = $("mc-obs");
+    obs.addEventListener("input", () => {
+      $("mc-obs-contador").textContent = obs.value.length + "/200";
+    });
+    $("mc-voltar").onclick = fecharModal;
+    $("mc-confirmar-perigo").onclick = confirmarCancelamento;
+  }
+
+  async function confirmarCancelamento() {
+    if (!meuDoc || ocupado) return;
+    ocupado = true;
+    const btn = $("mc-confirmar-perigo");
+    btn.disabled = true; btn.textContent = "Cancelando...";
+    try {
+      // mesmo efeito do botão Cancelar do painel: status vira "Cancelado"
+      // (o registro fica guardado e entra na taxa de cancelamento).
+      // A observação é opcional: vazia, o campo nem é gravado.
+      const dados = {
+        status: "Cancelado",
+        canceladoEm: Date.now(),
+        canceladoPor: "motorista"
+      };
+      const obsEl = $("mc-obs");
+      const observacao = obsEl ? obsEl.value.replace(/\s+/g, " ").trim().substring(0, 200) : "";
+      if (observacao) dados.observacaoCancelamento = observacao;
+      await db.collection("fila_patio").doc(meuDoc.id).update(dados);
+      fecharModal();
+      // libera a tela para um novo check-in, se ele quiser voltar
+      const form = $("bloco-formulario"), sucesso = $("secao-sucesso");
+      if (sucesso) { sucesso.classList.add("hidden"); delete sucesso.dataset.ok; }
+      if (form) form.classList.remove("hidden");
+      alert("✅ Sua vez foi cancelada.\n\nO veículo saiu da fila. Se precisar voltar, faça o check-in novamente na portaria.");
+    } catch (e) {
+      console.error("Erro ao cancelar:", e);
+      erroModal("Não foi possível cancelar agora. Verifique a conexão e tente de novo. Se continuar, fale com a expedição.");
+    } finally {
+      ocupado = false;
+      const b = $("mc-confirmar-perigo"); if (b) { b.disabled = false; b.textContent = "Sim, cancelar minha vez"; }
+    }
+  }
+
+  // ---------- acompanha o veículo do motorista logado ----------
+  function iniciar(email) {
+    if (unsub) unsub();
+    unsub = db.collection("fila_patio")
+      .where("email", "==", email)
+      .where("status", "in", ["Aguardando", "Em Doca"])
+      .onSnapshot(snap => {
+        const docs = [];
+        snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+        // se houver mais de um registro no mesmo e-mail, vale o mesmo
+        // critério do cartão "Meu veículo": Em Doca primeiro, depois o
+        // check-in mais recente
+        docs.sort((a, b) =>
+          (a.status === "Em Doca" ? 0 : 1) - (b.status === "Em Doca" ? 0 : 1) ||
+          (b.timestampChegada || 0) - (a.timestampChegada || 0));
+        meuDoc = docs[0] || null;
+        desenha();
+      }, err => console.error("Erro ao acompanhar meu veículo:", err));
+  }
+
+  auth.onAuthStateChanged(u => {
+    if (u && u.email) iniciar(u.email.toLowerCase());
+    else { if (unsub) { unsub(); unsub = null; } meuDoc = null; desenha(); }
+  });
+})();
+</script>
 </body>
 </html>

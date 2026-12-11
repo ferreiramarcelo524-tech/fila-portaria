@@ -3353,5 +3353,178 @@ html.mobile .container>.tabs #btn-tab-usuarios{font-size:.56rem!important}
 /* USUÁRIOS AUTORIZADOS: botão da aba no fim da barra, depois das abas criadas por script (Frete, Expedição, Pedidos) */
 (function(){var b=document.getElementById("btn-tab-usuarios"),t=document.querySelector(".container > .tabs");if(b&&t)t.appendChild(b);})();
 </script>
+<!-- ============================================================
+     CÓPIA PARA ANÁLISE (2026-12-11) — NÃO É A VERSÃO PUBLICADA
+     Adição: avisos na Operação quando o MOTORISTA cancela a
+     própria vez ou corrige a placa pelo app (decisão do Marcelo).
+     Camada separada, somente leitura: nenhuma função existente
+     muda e nada é gravado no banco por esta camada.
+     Depende dos campos gravados pelo app do motorista
+     (canceladoPor/canceladoEm/observacaoCancelamento e
+     placaAnterior/placaCorrigidaEm) e das regras propostas em
+     firestore-regras-proposta.rules.
+     ============================================================ -->
+<style>
+#mn-avisos{display:none;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#fff8e6;border:1px solid #f0d48a;text-align:left}
+#mn-avisos.on{display:block}
+#mn-avisos .mn-t{display:flex;align-items:center;gap:8px;font-weight:800;color:#7a5b00;font-size:.92rem;margin-bottom:6px}
+#mn-avisos .mn-t .mn-cont{background:#e8a400;color:#fff;border-radius:999px;padding:0 8px;font-size:.78rem;line-height:1.5}
+#mn-avisos .mn-limpar{margin-left:auto;background:none;border:none;box-shadow:none;color:#7a5b00;font-size:.8rem;font-weight:700;cursor:pointer;padding:2px 4px;text-decoration:underline}
+#mn-avisos ul{list-style:none;margin:0;padding:0}
+#mn-avisos li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed #ecd9a0;font-size:.9rem;line-height:1.45;color:#4a3d12}
+#mn-avisos li:first-child{border-top:none}
+#mn-avisos .mn-hora{font-weight:800;white-space:nowrap;color:#7a5b00}
+#mn-avisos .mn-obs{font-style:italic}
+#mn-avisos .mn-x{margin-left:auto;background:none;border:none;box-shadow:none;color:#a98a3a;font-weight:800;cursor:pointer;padding:0 2px;font-size:.95rem;line-height:1}
+#mn-avisos .mn-mais{font-size:.8rem;color:#a98a3a;padding-top:4px}
+@keyframes mn-pulso{0%{box-shadow:0 0 0 0 rgba(232,164,0,.55)}100%{box-shadow:0 0 0 14px rgba(232,164,0,0)}}
+#mn-avisos.mn-novo{animation:mn-pulso 1.2s ease-out 3}
+@media(prefers-color-scheme:dark){#mn-avisos{background:#2a2410;border-color:#5c4d1c}#mn-avisos .mn-t,#mn-avisos .mn-hora{color:#f0d48a}#mn-avisos li{color:#e8dcb8;border-top-color:#4a3f1c}#mn-avisos .mn-limpar{color:#f0d48a}}
+</style>
+<script>
+/* Avisos de movimentação do motorista (cancelou a vez / corrigiu a
+   placa pelo app). Somente leitura, visível também para quem só
+   visualiza. O registro cancelado some da fila, por isso os avisos
+   ficam na faixa pelas últimas 12 horas (turno), até serem fechados
+   nesta tela (o fechamento é local, neste navegador: não altera
+   dado nenhum e não esconde o aviso nas outras telas). */
+(function () {
+  var JANELA_MS = 12 * 60 * 60 * 1000;   // últimas 12 horas
+  var MAX_VISIVEIS = 10;
+  var CHAVE_FECHADOS = "cd84-avisos-motorista-fechados";
+  var esc = function (t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  };
+
+  var aba = document.getElementById("tab-operacao");
+  if (!aba) return;
+  var faixa = document.createElement("div");
+  faixa.id = "mn-avisos";
+  faixa.setAttribute("role", "status");
+  aba.insertBefore(faixa, aba.firstChild);
+
+  var cancelamentos = {};  // id -> dados
+  var correcoes = {};      // id -> dados
+  var primeiraCarga = true;
+  var conhecidos = {};     // ids já vistos nesta sessão (p/ destacar novidade)
+
+  function fechados() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_FECHADOS) || "{}"); }
+    catch (e) { return {}; }
+  }
+  function salvarFechados(f) {
+    // mantém só fechamentos dentro da janela, para não acumular
+    var corte = Date.now() - JANELA_MS, limpo = {};
+    Object.keys(f).forEach(function (k) { if (f[k] > corte) limpo[k] = f[k]; });
+    try { localStorage.setItem(CHAVE_FECHADOS, JSON.stringify(limpo)); } catch (e) {}
+  }
+
+  function hora(ts) {
+    var d = new Date(ts), hoje = new Date();
+    var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    var mesmoDia = d.getFullYear() === hoje.getFullYear() &&
+                   d.getMonth() === hoje.getMonth() && d.getDate() === hoje.getDate();
+    return mesmoDia ? hh
+      : ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + hh;
+  }
+
+  function listaAvisos() {
+    var corte = Date.now() - JANELA_MS, f = fechados(), avisos = [];
+    Object.keys(cancelamentos).forEach(function (id) {
+      var v = cancelamentos[id];
+      if (v.canceladoPor !== "motorista" || !(v.canceladoEm > corte)) return;
+      if (f["c:" + id]) return;
+      avisos.push({ chave: "c:" + id, ts: v.canceladoEm, tipo: "cancelou", v: v });
+    });
+    Object.keys(correcoes).forEach(function (id) {
+      var v = correcoes[id];
+      if (!(v.placaCorrigidaEm > corte) || !v.placaAnterior) return;
+      if (f["p:" + id + ":" + v.placaCorrigidaEm]) return;
+      avisos.push({ chave: "p:" + id + ":" + v.placaCorrigidaEm, ts: v.placaCorrigidaEm, tipo: "corrigiu", v: v });
+    });
+    avisos.sort(function (a, b) { return b.ts - a.ts; });
+    return avisos;
+  }
+
+  function desenha(novidade) {
+    var avisos = listaAvisos();
+    if (!avisos.length) { faixa.className = ""; faixa.innerHTML = ""; return; }
+    var visiveis = avisos.slice(0, MAX_VISIVEIS);
+    var html = '<div class="mn-t">🔔 Movimentações do motorista ' +
+      '<span class="mn-cont">' + avisos.length + '</span>' +
+      '<button type="button" class="mn-limpar" id="mn-limpar">Limpar avisos</button></div><ul>';
+    visiveis.forEach(function (a) {
+      var v = a.v, texto;
+      if (a.tipo === "cancelou") {
+        texto = "✖ <b>Motorista cancelou a vez</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
+          (v.motorista ? " (" + esc(v.motorista) + ")" : "");
+        if (v.observacaoCancelamento)
+          texto += ' · <span class="mn-obs">Obs.: “' + esc(v.observacaoCancelamento) + '”</span>';
+      } else {
+        texto = "✏️ <b>Motorista corrigiu a placa</b> de <b>" + esc(v.placaAnterior) +
+          "</b> para <b>" + esc(v.placa || "-") + "</b>" +
+          (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
+          " — posição na fila mantida";
+      }
+      html += '<li><span class="mn-hora">' + hora(a.ts) + '</span><span>' + texto + '</span>' +
+        '<button type="button" class="mn-x" data-fechar="' + esc(a.chave) +
+        '" title="Fechar este aviso nesta tela">✕</button></li>';
+    });
+    html += "</ul>";
+    if (avisos.length > visiveis.length)
+      html += '<div class="mn-mais">+ ' + (avisos.length - visiveis.length) +
+        ' movimentação(ões) anterior(es) nas últimas 12 horas.</div>';
+    faixa.innerHTML = html;
+    faixa.className = "on" + (novidade ? " mn-novo" : "");
+    if (novidade) setTimeout(function () { faixa.classList.remove("mn-novo"); }, 4000);
+
+    document.getElementById("mn-limpar").onclick = function () {
+      var f = fechados(), agora = Date.now();
+      listaAvisos().forEach(function (a) { f[a.chave] = agora; });
+      salvarFechados(f); desenha(false);
+    };
+    faixa.querySelectorAll("[data-fechar]").forEach(function (b) {
+      b.onclick = function () {
+        var f = fechados();
+        f[b.getAttribute("data-fechar")] = Date.now();
+        salvarFechados(f); desenha(false);
+      };
+    });
+  }
+
+  function aoReceber(mapa, snap) {
+    var novidade = false;
+    snap.docChanges().forEach(function (ch) {
+      if (ch.type === "removed") { delete mapa[ch.doc.id]; return; }
+      mapa[ch.doc.id] = ch.doc.data();
+      // destaca só o que chega depois da primeira carga desta tela
+      if (!primeiraCarga && ch.type === "added" && !conhecidos[ch.doc.id]) novidade = true;
+      conhecidos[ch.doc.id] = true;
+    });
+    desenha(novidade);
+  }
+
+  try {
+    var db = firebase.firestore();
+    var corte = Date.now() - JANELA_MS;
+    // consultas pequenas e indexadas (um campo só): só registros com
+    // cancelamento/correção recentes chegam aqui
+    db.collection("fila_patio").where("canceladoEm", ">", corte)
+      .onSnapshot(function (s) { aoReceber(cancelamentos, s); },
+                  function (e) { console.error("Avisos do motorista (cancelamentos):", e); });
+    db.collection("fila_patio").where("placaCorrigidaEm", ">", corte)
+      .onSnapshot(function (s) { aoReceber(correcoes, s); },
+                  function (e) { console.error("Avisos do motorista (correções):", e); });
+    // depois das primeiras respostas, o que chegar é novidade
+    setTimeout(function () { primeiraCarga = false; }, 4000);
+    // reavalia a janela de 12h de tempos em tempos (aviso velho sai sozinho)
+    setInterval(function () { desenha(false); }, 5 * 60 * 1000);
+  } catch (e) {
+    console.error("Avisos do motorista indisponíveis:", e);
+  }
+})();
+</script>
 </body>
 </html>
