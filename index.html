@@ -470,7 +470,10 @@ btnCamera.addEventListener('click',()=>{
    if(placaDuplicada){
     alert(`🚫 CADASTRO BLOQUEADO!\n\nEste veículo (${placa}) já está registrado pátio.`);return;
    }
-   executarAberturaCamera();
+   // Admin (Marcelo) registra a placa sem precisar ler o QR Code da guarita.
+   // GPS, formato da placa e bloqueio de duplicidade continuam valendo.
+   if(emailMotorista===ADMIN_EMAIL)gravarEntradaBanco();
+   else executarAberturaCamera();
   }).catch(error=>{
    console.error("Erro na validação:",error);
    alert("Erro ao processar dados de antiduplicidade.");
