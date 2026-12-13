@@ -460,7 +460,7 @@ btnCamera.addEventListener('click',()=>{
   alert("🚫 FORMATO DE PLACA INVÁLIDO!\n\nA placa precisa conter o hífen.\n\nExemplo correto: AAA-0A00");
   placaInput.focus();return;
  }
- verificarLocalizacaoEContinuar(()=>{
+ const continuarRegistro=()=>{
   db.collection("fila_patio").where("status","in",["Aguardando","Em Doca"]).get().then(snapshot=>{
    let placaDuplicada=false;
    snapshot.forEach(doc=>{
@@ -471,14 +471,17 @@ btnCamera.addEventListener('click',()=>{
     alert(`🚫 CADASTRO BLOQUEADO!\n\nEste veículo (${placa}) já está registrado pátio.`);return;
    }
    // Admin (Marcelo) registra a placa sem precisar ler o QR Code da guarita.
-   // GPS, formato da placa e bloqueio de duplicidade continuam valendo.
    if(emailMotorista===ADMIN_EMAIL)gravarEntradaBanco();
    else executarAberturaCamera();
   }).catch(error=>{
    console.error("Erro na validação:",error);
    alert("Erro ao processar dados de antiduplicidade.");
   });
- });
+ };
+ // Admin (Marcelo) também registra sem a trava de GPS.
+ // Formato da placa e bloqueio de duplicidade continuam valendo para todos.
+ if(emailMotorista===ADMIN_EMAIL)continuarRegistro();
+ else verificarLocalizacaoEContinuar(continuarRegistro);
 });
 
 function iniciarListenerFila(){
