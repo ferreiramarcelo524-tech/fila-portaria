@@ -734,8 +734,18 @@ function iniciarListenerHistorico(){
 
   // cartão "Meu veículo", aviso de chamada e de vez
   const steps = i => `<div class="ax-st">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div><div class="ax-stl"><span>Aguardando</span><span>Em doca</span><span>Em viagem</span></div>`;
-  let beepTimer = null;
-  function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .3, .6].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); }); } catch (e) {} }
+  let beepTimer = null, audioCtx = null;
+  // um único AudioContext reaproveitado: criar um novo a cada bip faz o
+  // navegador bloquear o som depois de poucos bips
+  function beep() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      [0, .3, .6].forEach(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .2); });
+    } catch (e) {}
+  }
+  // destrava o áudio no primeiro toque na tela
+  document.addEventListener("pointerdown", () => { if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); });
   // bip constante enquanto o aviso de chamada estiver na tela (até aceitar ou recusar)
   function beepConstante() { beepParar(); beep(); vib([300, 150, 300, 150, 600]); beepTimer = setInterval(() => { beep(); vib([300, 150, 300]); }, 1600); }
   function beepParar() { if (beepTimer) { clearInterval(beepTimer); beepTimer = null; } }
