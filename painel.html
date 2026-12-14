@@ -1236,7 +1236,7 @@ img.onload=()=>requestAnimationFrame(frame);
                     <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
                     <td>${new Date(v.timestampChegada).toLocaleDateString('pt-BR')}</td>
                     <td>${new Date(v.timestampChegada).toLocaleTimeString('pt-BR')}</td>
-                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span>${vrAtiva ? `<br><small style="color:${v.vrConfirmadaEm ? '#1d9d60' : v.vrRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.vrConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : v.vrRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.vrRecusadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}</td>
+                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span>${v.status === 'Em Doca' ? `<br><small style="color:${v.chamadaConfirmadaEm ? '#1d9d60' : v.chamadaRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.chamadaConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.chamadaConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : v.chamadaRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.chamadaRecusadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}${vrAtiva ? `<br><small style="color:${v.vrConfirmadaEm ? '#1d9d60' : v.vrRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.vrConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : v.vrRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.vrRecusadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}</td>
                     <td>${vrAtiva ? `Doca: ${escHTML(v.vrDoca || '-')} (${escHTML(v.vrConferente || '-')})` : v.status === 'Em Doca' ? `Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})` : '-'}</td>
                     <td>${btnMover}${btnAcao}${btnEditar}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}${btnCancelar}</td>
                 `;
@@ -1345,7 +1345,7 @@ img.onload=()=>requestAnimationFrame(frame);
             .catch(err => alert("Erro ao salvar: Permissão Negada."));
             return;
         }
-        db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() })
+        db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete() })
         .catch(err => alert("Erro ao salvar: Permissão Negada."));
     };
 
@@ -1880,7 +1880,7 @@ img.onload=()=>requestAnimationFrame(frame);
       if (!r) return;
       try {
         if (window.cd84RetornoRapido && window.cd84RetornoRapido(r.f)) await db.collection("fila_patio").doc(v.id).update({ viagemRapidaAtiva: true, vrFilial: r.f, vrDoca: r.d, vrConferente: r.c, vrChamadaEm: Date.now(), vrConfirmadaEm: F.delete(), vrRecusadaEm: F.delete() });
-        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() });
+        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete() });
       }
       catch (er) { alert("Erro ao chamar o veículo: " + er.message); return; }
     }
@@ -3525,6 +3525,8 @@ img.onload=()=>requestAnimationFrame(frame);
   var correcoes = {};      // id -> dados
   var vrConfirmacoes = {}; // id -> dados
   var vrRecusas = {};      // id -> dados
+  var chamadaConfirmacoes = {};
+  var chamadaRecusas = {};
   var primeiraCarga = true;
   var conhecidos = {};     // ids já vistos nesta sessão (p/ destacar novidade)
 
@@ -3574,6 +3576,18 @@ img.onload=()=>requestAnimationFrame(frame);
       if (f["vr-no:" + id + ":" + v.vrRecusadaEm]) return;
       avisos.push({ chave: "vr-no:" + id + ":" + v.vrRecusadaEm, ts: v.vrRecusadaEm, tipo: "vr-no", v: v });
     });
+    Object.keys(chamadaConfirmacoes).forEach(function (id) {
+      var v = chamadaConfirmacoes[id];
+      if (!(v.chamadaConfirmadaEm > corte)) return;
+      if (f["ch-ok:" + id + ":" + v.chamadaConfirmadaEm]) return;
+      avisos.push({ chave: "ch-ok:" + id + ":" + v.chamadaConfirmadaEm, ts: v.chamadaConfirmadaEm, tipo: "ch-ok", v: v });
+    });
+    Object.keys(chamadaRecusas).forEach(function (id) {
+      var v = chamadaRecusas[id];
+      if (!(v.chamadaRecusadaEm > corte)) return;
+      if (f["ch-no:" + id + ":" + v.chamadaRecusadaEm]) return;
+      avisos.push({ chave: "ch-no:" + id + ":" + v.chamadaRecusadaEm, ts: v.chamadaRecusadaEm, tipo: "ch-no", v: v });
+    });
     avisos.sort(function (a, b) { return b.ts - a.ts; });
     return avisos;
   }
@@ -3592,6 +3606,14 @@ img.onload=()=>requestAnimationFrame(frame);
           (v.motorista ? " (" + esc(v.motorista) + ")" : "");
         if (v.observacaoCancelamento)
           texto += ' · <span class="mn-obs">Obs.: “' + esc(v.observacaoCancelamento) + '”</span>';
+      } else if (a.tipo === "ch-ok") {
+        texto = "🚛 <b>Motorista aceitou a chamada</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
+          (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
+          " · doca " + esc(v.doca || "-") + " · " + esc(v.filial || "-") + " — indo para a doca";
+      } else if (a.tipo === "ch-no") {
+        texto = "🚛 <b>Motorista recusou a chamada</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
+          (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
+          " · doca " + esc(v.doca || "-") + " · " + esc(v.filial || "-");
       } else if (a.tipo === "vr-ok") {
         texto = "⚡ <b>Motorista aceitou a viagem rápida</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
           (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
@@ -3662,6 +3684,12 @@ img.onload=()=>requestAnimationFrame(frame);
     db.collection("fila_patio").where("vrRecusadaEm", ">", corte)
       .onSnapshot(function (s) { aoReceber(vrRecusas, s); },
                   function (e) { console.error("Avisos do motorista (viagem rápida recusada):", e); });
+    db.collection("fila_patio").where("chamadaConfirmadaEm", ">", corte)
+      .onSnapshot(function (s) { aoReceber(chamadaConfirmacoes, s); },
+                  function (e) { console.error("Avisos do motorista (chamada ok):", e); });
+    db.collection("fila_patio").where("chamadaRecusadaEm", ">", corte)
+      .onSnapshot(function (s) { aoReceber(chamadaRecusas, s); },
+                  function (e) { console.error("Avisos do motorista (chamada recusada):", e); });
     // depois das primeiras respostas, o que chegar é novidade
     setTimeout(function () { primeiraCarga = false; }, 4000);
     // reavalia a janela de 12h de tempos em tempos (aviso velho sai sozinho)
