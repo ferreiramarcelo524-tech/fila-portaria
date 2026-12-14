@@ -522,6 +522,26 @@ function iniciarListenerFila(){
      <div class="fila-sub">Aguardando chamada</div></div>
     </div>
     <span class="badge status-aguardando">Aguardando</span>`;
+   const vrAtiva=ehMinhaViagem&&v.viagemRapidaAtiva&&v.vrChamadaEm&&(Date.now()-v.vrChamadaEm<12*60*60*1000);
+   if(vrAtiva){
+    const notif=document.createElement('div');
+    notif.style.cssText='background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 22px rgba(124,58,237,.35)';
+    const tit=document.createElement('div'); tit.style.cssText='font-weight:800;font-size:1.05rem'; tit.textContent='⚡ Viagem rápida — você não perde a vez na fila';
+    const det=document.createElement('div'); det.style.cssText='margin-top:6px;line-height:1.6';
+    det.textContent='Encoste na doca '+(v.vrDoca||'-')+' · Loja: '+(v.vrFilial||'-')+' · Conferente: '+(v.vrConferente||'-')+'. Sua posição na fila continua a mesma.';
+    notif.appendChild(tit); notif.appendChild(det);
+    if(v.vrConfirmadaEm){
+     const ok=document.createElement('div'); ok.style.cssText='margin-top:10px;font-weight:700';
+     ok.textContent='✓ Confirmado às '+new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+     notif.appendChild(ok);
+    }else{
+     const btn=document.createElement('button'); btn.type='button'; btn.textContent='Vi, estou indo para a doca';
+     btn.style.cssText='margin-top:12px;background:#fff;color:#6d28d9;border:none;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1rem;cursor:pointer;width:100%';
+     btn.onclick=()=>{btn.disabled=true;btn.textContent='Confirmando...';db.collection('fila_patio').doc(v.id).update({vrConfirmadaEm:Date.now()}).catch(err=>{btn.disabled=false;btn.textContent='Vi, estou indo para a doca';alert('Erro ao confirmar: '+err.message);});};
+     notif.appendChild(btn);
+    }
+    listaFila.appendChild(notif);
+   }
    listaFila.appendChild(item);
   });
   if(minhaPosicao){
@@ -712,25 +732,34 @@ function iniciarListenerHistorico(){
     c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#fff;color:#073b95;padding:14px 32px;font-size:1rem;margin-top:12px">Entendi</button>`;
     c.classList.add("on"); $("ax-cok").onclick = () => c.classList.remove("on"); vib([300, 150, 300, 150, 600]); beep();
   }
+  function chamadoVR(v) {
+    const c = $("ax-call");
+    c.innerHTML = `<div style="font-size:4rem">⚡</div><h1 style="margin:0;font-size:2rem">Viagem rápida!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Encoste na doca <b style="font-size:2.6rem">${esc(v.vrDoca || "-")}</b><br>Loja: <b>${esc(v.vrFilial || "-")}</b><br>Conferente: <b>${esc(v.vrConferente || "-")}</b><br><b>Você não perde sua vez na fila.</b></div><button type="button" class="ax-btn" id="ax-vrok" style="background:#fff;color:#6d28d9;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">Vi, estou indo para a doca</button>`;
+    c.classList.add("on");
+    $("ax-vrok").onclick = () => { c.classList.remove("on"); if (v.id && !v.vrConfirmadaEm) db.collection("fila_patio").doc(v.id).update({ vrConfirmadaEm: Date.now() }).catch(() => {}); };
+    vib([300, 150, 300, 150, 600]); beep();
+  }
   function desenha(v, pos, n, doca) {
     if (!v && !saiu) { card.className = ""; return; }
     let h;
     if (!v) h = `<b style="font-size:1.1rem">🚚 Boa viagem!</b><div class="ax-s">Saída de ${esc(saiu)} registrada.</div><button type="button" class="ax-btn sec" id="ax-x" style="margin-top:8px">Fechar</button>`;
     else if (v.status === "Aguardando") {
       const t = doca.map(d => d.timestampChamada).filter(Boolean).sort((a, b) => a - b), iv = t.length >= 3 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 0, min = Math.round(pos * iv / 6e4);
-      h = `<div style="display:flex;align-items:center;gap:14px"><div class="ax-pos">${pos}º</div><div><b>${esc(v.placa)}</b><div class="ax-s">na fila · ${n} aguardando${min > 0 && min < 300 ? " · ≈ " + min + " min (estimativa)" : ""}</div></div></div>` + steps(0);
+      const vr = v.viagemRapidaAtiva && v.vrChamadaEm && (Date.now() - v.vrChamadaEm < 12*60*60*1000);
+      h = `<div style="display:flex;align-items:center;gap:14px"><div class="ax-pos">${pos}º</div><div><b>${esc(v.placa)}</b><div class="ax-s">na fila · ${n} aguardando${min > 0 && min < 300 ? " · ≈ " + min + " min (estimativa)" : ""}</div></div></div>` + (vr ? `<div class="ax-s" style="color:#a855f7;font-weight:800;margin-top:6px">⚡ Viagem rápida: doca ${esc(v.vrDoca || "-")} · ${esc(v.vrFilial || "-")} — não perde a vez. Confirme na aba Fila.</div>` : "") + steps(0);
     } else h = `<b>🚛 ${esc(v.placa)} — chamado!</b><div class="ax-s">Doca <b>${esc(v.doca || "-")}</b> · Loja <b>${esc(v.filial || "-")}</b> · Conferente <b>${esc(v.conferente || "-")}</b></div>` + steps(1);
     card.innerHTML = h; card.className = "on"; const x = $("ax-x"); if (x) x.onclick = () => { saiu = null; desenha(null, 0, 0, []); };
   }
   function iniciar(email) {
     if (unsub) unsub();
     unsub = db.collection("fila_patio").where("status", "in", ["Aguardando", "Em Doca"]).onSnapshot(s => {
-      const m = {}; s.forEach(d => { const x = d.data(); if (!x.placa) return; const k = x.placa.toUpperCase(); if (!m[k] || (x.timestampChegada || 0) > (m[k].timestampChegada || 0)) m[k] = x; });
+      const m = {}; s.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x.placa) return; const k = x.placa.toUpperCase(); if (!m[k] || (x.timestampChegada || 0) > (m[k].timestampChegada || 0)) m[k] = x; });
       const l = Object.values(m), fila = l.filter(v => v.status === "Aguardando").sort((a, b) => a.timestampChegada - b.timestampChegada), doca = l.filter(v => v.status === "Em Doca");
       const meus = l.filter(v => v.email && v.email.toLowerCase() === email).sort((a, b) => (a.status === "Em Doca" ? -1 : 1) - (b.status === "Em Doca" ? -1 : 1) || (b.timestampChegada || 0) - (a.timestampChegada || 0));
-      const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos } : null;
+      const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos, vr: (v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000) ? v.vrChamadaEm : 0 } : null;
       if (prev && cur && prev.placa === cur.placa) {
-        if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
+        if (cur.vr && cur.vr !== prev.vr) chamadoVR(v);
+        else if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (cur.status === "Aguardando" && cur.pos !== prev.pos && cur.pos <= 2) { toast(cur.pos === 1 ? "🚚 Você é o próximo!" : "⏳ Só 1 veículo na sua frente", 5000); vib([200, 100, 200]); }
       }
       if (!cur && prev && prev.status === "Em Doca") saiu = prev.placa; if (cur) saiu = null;
