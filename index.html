@@ -652,7 +652,7 @@ function iniciarListenerHistorico(){
 (function () {
   const $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
   const ORDEM = ["checkin", "fila", "doca", "loja", "historico"], ct = document.querySelector(".container");
-  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0; const loaded = {}, cache = {};
+  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0, chamadaMostrada = 0; const loaded = {}, cache = {};
   const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   const souAdmin = () => auth.currentUser && (auth.currentUser.email || "").toLowerCase() === ADMIN_EMAIL;
   ct.insertAdjacentHTML("afterbegin", '<div id="appbar"><img id="ax-av" alt=""><div class="nm"><span id="ax-nm"></span><small id="ax-em"></small></div><button type="button" class="ax-btn" id="ax-inst" style="display:none">Instalar</button><button type="button" class="ax-btn sec" id="ax-out">Sair</button></div>');
@@ -737,8 +737,17 @@ function iniciarListenerHistorico(){
   function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .3, .6].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); }); } catch (e) {} }
   function chamado(v) {
     const c = $("ax-call");
-    c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#fff;color:#073b95;padding:14px 32px;font-size:1rem;margin-top:12px">Entendi</button>`;
-    c.classList.add("on"); $("ax-cok").onclick = () => c.classList.remove("on"); vib([300, 150, 300, 150, 600]); beep();
+    c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#fff;color:#073b95;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">Vi, estou indo para a doca</button><button type="button" class="ax-btn" id="ax-cno" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
+    c.classList.add("on");
+    const responder = campo => {
+      const bOk = $("ax-cok"), bNo = $("ax-cno"); bOk.disabled = true; bNo.disabled = true;
+      db.collection("fila_patio").doc(v.id).update({ [campo]: Date.now() })
+        .then(() => c.classList.remove("on"))
+        .catch(err => { bOk.disabled = false; bNo.disabled = false; alert("Erro ao responder: " + err.message); });
+    };
+    $("ax-cok").onclick = () => responder("chamadaConfirmadaEm");
+    $("ax-cno").onclick = () => responder("chamadaRecusadaEm");
+    vib([300, 150, 300, 150, 600]); beep();
   }
   function chamadoVR(v) {
     const c = $("ax-call");
@@ -762,7 +771,7 @@ function iniciarListenerHistorico(){
       const t = doca.map(d => d.timestampChamada).filter(Boolean).sort((a, b) => a - b), iv = t.length >= 3 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 0, min = Math.round(pos * iv / 6e4);
       const vr = v.viagemRapidaAtiva && v.vrChamadaEm && (Date.now() - v.vrChamadaEm < 12*60*60*1000);
       h = `<div style="display:flex;align-items:center;gap:14px"><div class="ax-pos">${pos}º</div><div><b>${esc(v.placa)}</b><div class="ax-s">na fila · ${n} aguardando${min > 0 && min < 300 ? " · ≈ " + min + " min (estimativa)" : ""}</div></div></div>` + (vr ? `<div class="ax-s" style="color:#a855f7;font-weight:800;margin-top:6px">⚡ Viagem rápida: doca ${esc(v.vrDoca || "-")} · ${esc(v.vrFilial || "-")} — não perde a vez. Confirme na aba Fila.</div>` : "") + steps(0);
-    } else h = `<b>🚛 ${esc(v.placa)} — chamado!</b><div class="ax-s">Doca <b>${esc(v.doca || "-")}</b> · Loja <b>${esc(v.filial || "-")}</b> · Conferente <b>${esc(v.conferente || "-")}</b></div>` + steps(1);
+    } else h = `<b>🚛 ${esc(v.placa)} — chamado!</b><div class="ax-s">Doca <b>${esc(v.doca || "-")}</b> · Loja <b>${esc(v.filial || "-")}</b> · Conferente <b>${esc(v.conferente || "-")}</b>${v.chamadaConfirmadaEm ? "<br>✓ Você confirmou que está indo para a doca." : v.chamadaRecusadaEm ? "<br>✖ Você recusou esta chamada. Fale com a expedição." : ""}</div>` + steps(1);
     card.innerHTML = h; card.className = "on"; const x = $("ax-x"); if (x) x.onclick = () => { saiu = null; desenha(null, 0, 0, []); };
   }
   function iniciar(email) {
@@ -773,6 +782,7 @@ function iniciarListenerHistorico(){
       const meus = l.filter(v => v.email && v.email.toLowerCase() === email).sort((a, b) => (a.status === "Em Doca" ? -1 : 1) - (b.status === "Em Doca" ? -1 : 1) || (b.timestampChegada || 0) - (a.timestampChegada || 0));
       const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos, vr: (v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000) ? v.vrChamadaEm : 0 } : null;
       if (cur && cur.vr && v && !v.vrConfirmadaEm && !v.vrRecusadaEm && vrMostrado !== cur.vr) { vrMostrado = cur.vr; chamadoVR(v); }
+      else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && chamadaMostrada !== (v.timestampChamada || 1)) { chamadaMostrada = v.timestampChamada || 1; chamado(v); }
       if (prev && cur && prev.placa === cur.placa) {
         if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
@@ -785,7 +795,7 @@ function iniciarListenerHistorico(){
   auth.onAuthStateChanged(u => {
     document.body.classList.toggle("logado", !!u);
     if (u) { $("ax-av").src = u.photoURL || ""; $("ax-av").style.display = u.photoURL ? "" : "none"; $("ax-nm").textContent = u.displayName || "Motorista"; $("ax-em").textContent = u.email; chips(); segInit(); iniciar((u.email || "").toLowerCase()); }
-    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; card.className = ""; }
+    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; chamadaMostrada = 0; card.className = ""; }
   });
 })();
 </script>
