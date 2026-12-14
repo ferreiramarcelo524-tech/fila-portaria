@@ -734,7 +734,11 @@ function iniciarListenerHistorico(){
 
   // cartão "Meu veículo", aviso de chamada e de vez
   const steps = i => `<div class="ax-st">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div><div class="ax-stl"><span>Aguardando</span><span>Em doca</span><span>Em viagem</span></div>`;
+  let beepTimer = null;
   function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .3, .6].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); }); } catch (e) {} }
+  // bip constante enquanto o aviso de chamada estiver na tela (até aceitar ou recusar)
+  function beepConstante() { beepParar(); beep(); vib([300, 150, 300, 150, 600]); beepTimer = setInterval(() => { beep(); vib([300, 150, 300]); }, 1600); }
+  function beepParar() { if (beepTimer) { clearInterval(beepTimer); beepTimer = null; } }
   function chamado(v) {
     const c = $("ax-call");
     c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#fff;color:#073b95;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">Vi, estou indo para a doca</button><button type="button" class="ax-btn" id="ax-cno" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
@@ -742,12 +746,12 @@ function iniciarListenerHistorico(){
     const responder = campo => {
       const bOk = $("ax-cok"), bNo = $("ax-cno"); bOk.disabled = true; bNo.disabled = true;
       db.collection("fila_patio").doc(v.id).update({ [campo]: Date.now() })
-        .then(() => c.classList.remove("on"))
+        .then(() => { beepParar(); c.classList.remove("on"); })
         .catch(err => { bOk.disabled = false; bNo.disabled = false; alert("Erro ao responder: " + err.message); });
     };
     $("ax-cok").onclick = () => responder("chamadaConfirmadaEm");
     $("ax-cno").onclick = () => responder("chamadaRecusadaEm");
-    vib([300, 150, 300, 150, 600]); beep();
+    beepConstante();
   }
   function chamadoVR(v) {
     const c = $("ax-call");
@@ -756,12 +760,12 @@ function iniciarListenerHistorico(){
     const responder = campo => {
       const bOk = $("ax-vrok"), bNo = $("ax-vrno"); bOk.disabled = true; bNo.disabled = true;
       db.collection("fila_patio").doc(v.id).update({ [campo]: Date.now() })
-        .then(() => c.classList.remove("on"))
+        .then(() => { beepParar(); c.classList.remove("on"); })
         .catch(err => { bOk.disabled = false; bNo.disabled = false; alert("Erro ao responder: " + err.message); });
     };
     $("ax-vrok").onclick = () => responder("vrConfirmadaEm");
     $("ax-vrno").onclick = () => responder("vrRecusadaEm");
-    vib([300, 150, 300, 150, 600]); beep();
+    beepConstante();
   }
   function desenha(v, pos, n, doca) {
     if (!v && !saiu) { card.className = ""; return; }
