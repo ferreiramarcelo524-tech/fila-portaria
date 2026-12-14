@@ -31,7 +31,7 @@ header h1{margin:0;font-size:1.6rem}.user-area{display:flex;align-items:center;g
 .btn-call{background:linear-gradient(135deg,#0f52ba,#168cff)}.btn-done{background:linear-gradient(135deg,#1d9d60,#2ecc71)}.btn-edit{background:var(--warning);color:#2c3e50}.btn-cancel{background:var(--danger)}.btn-move{background:#65748a;padding:6px 10px}.btn-move:disabled{background:#dcdde1;cursor:not-allowed}.btn-add{background:linear-gradient(135deg,#1d9d60,#2ecc71);margin-bottom:15px}
 .card-header-flex{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e7f0fc;padding-bottom:12px;margin-bottom:15px}.card-header-flex h2{margin:0;border-bottom:none;padding-bottom:0}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #e7edf6}th{background:linear-gradient(180deg,#f2f7ff,#eaf1fb);color:#40546f}
-.badge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:.75rem;font-weight:bold}.status-aguardando{background:#fff0b8;color:#9b5d00}.status-em-doca{background:#cfe6ff;color:#0868b5}.status-em-viagem{background:#ffe8d6;color:var(--travel)}
+.badge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:.75rem;font-weight:bold}.status-aguardando{background:#fff0b8;color:#9b5d00}.status-em-doca{background:#cfe6ff;color:#0868b5}.status-em-viagem{background:#ffe8d6;color:var(--travel)}.status-viagem-rapida{background:#7c3aed;color:#fff}.btn-vr{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 .empty-msg{text-align:center;color:#7d8da4;padding:20px;font-style:italic}.hidden{display:none!important}
 .tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}.tab-btn{padding:10px 22px;font-size:.9rem;background:#fff;color:var(--text-main);border:1px solid var(--border);border-radius:7px;cursor:pointer;font-weight:600}.tab-btn.active{background:linear-gradient(135deg,#0f52ba,#168cff);color:#fff;border-color:var(--primary);border-bottom:3px solid var(--accent-red)}.tab-conteudo{display:none}.tab-conteudo.ativo{display:block}
 .periodo-seletor{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.periodo-btn{padding:7px 16px;font-size:.8rem;background:#eef3fa;color:var(--text-main);border:none;border-radius:20px;cursor:pointer;font-weight:600}.periodo-btn.active{background:linear-gradient(135deg,#0f52ba,#168cff);color:#fff;box-shadow:0 2px 0 var(--accent-red)}
@@ -1206,7 +1206,10 @@ img.onload=()=>requestAnimationFrame(frame);
             let contadorAguardando = 0;
             noPatio.forEach((v) => {
                 const tr = document.createElement('tr');
-                let btnAcao = v.status === 'Aguardando' ? 
+                const vrAtiva = v.status === 'Aguardando' && v.viagemRapidaAtiva && v.vrChamadaEm && (Date.now() - v.vrChamadaEm < 12*60*60*1000);
+                let btnAcao = vrAtiva ?
+                    `<button class="btn-action btn-vr" data-op="concluirVR" data-id="${escHTML(v.id)}">Concluir viagem rápida</button><button class="btn-action btn-move" data-op="cancelarVR" data-id="${escHTML(v.id)}">Cancelar VR</button>` :
+                    v.status === 'Aguardando' ?
                     `<button class="btn-action btn-call" data-op="chamar" data-id="${escHTML(v.id)}">Chamar Doca</button>` :
                     `<button class="btn-action btn-done" data-op="liberar" data-id="${escHTML(v.id)}">Liberar para Viagem</button>`;
                 
@@ -1228,13 +1231,13 @@ img.onload=()=>requestAnimationFrame(frame);
 
                 tr.innerHTML = `
                     <td><strong>${posicaoTexto}</strong></td>
-                    <td><strong style="color:var(--primary); font-size:1.1rem;">${escHTML(v.placa)}</strong></td>
-                    <td><strong>${escHTML(v.filial || '-')}</strong></td>
+                    <td><strong style="color:${vrAtiva ? '#7c3aed' : 'var(--primary)'}; font-size:1.1rem;">${escHTML(v.placa)}</strong>${vrAtiva ? '<br><span class="badge status-viagem-rapida">⚡ VIAGEM RÁPIDA — não perde a vez</span>' : ''}</td>
+                    <td><strong>${escHTML(vrAtiva ? (v.vrFilial || '-') : (v.filial || '-'))}</strong></td>
                     <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
                     <td>${new Date(v.timestampChegada).toLocaleDateString('pt-BR')}</td>
                     <td>${new Date(v.timestampChegada).toLocaleTimeString('pt-BR')}</td>
-                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span></td>
-                    <td>${v.status === 'Em Doca' ? `Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})` : '-'}</td>
+                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span>${vrAtiva ? `<br><small style="color:${v.vrConfirmadaEm ? '#1d9d60' : '#e67e22'};font-weight:700">${v.vrConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}</td>
+                    <td>${vrAtiva ? `Doca: ${escHTML(v.vrDoca || '-')} (${escHTML(v.vrConferente || '-')})` : v.status === 'Em Doca' ? `Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})` : '-'}</td>
                     <td>${btnMover}${btnAcao}${btnEditar}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}${btnCancelar}</td>
                 `;
                 tabelaPatio.appendChild(tr);
@@ -1304,6 +1307,8 @@ img.onload=()=>requestAnimationFrame(frame);
         else if (op === 'concluir') concluirViagem(id, v.placa || '');
         else if (op === 'retornar') retornarDoca(id, v.placa || '');
         else if (op === 'devolver') devolverParaFila(id, v.placa || '');
+        else if (op === 'concluirVR') concluirViagemRapida(id);
+        else if (op === 'cancelarVR') cancelarViagemRapida(id, v.placa || '');
     });
 
     window.adicionarVeiculoManual = async () => {
@@ -1335,6 +1340,11 @@ img.onload=()=>requestAnimationFrame(frame);
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         const r = await window.cd84Form({ title: "Chamar para a doca", fields: [{ id: "f", label: "Filial destino", list: "dl-f", required: 1 }, { id: "d", label: "Número da doca", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
         if (!r) return;
+        if (window.cd84RetornoRapido && window.cd84RetornoRapido(r.f)) {
+            db.collection("fila_patio").doc(id).update({ viagemRapidaAtiva: true, vrFilial: r.f, vrDoca: r.d, vrConferente: r.c, vrChamadaEm: Date.now(), vrConfirmadaEm: firebase.firestore.FieldValue.delete() })
+            .catch(err => alert("Erro ao salvar: Permissão Negada."));
+            return;
+        }
         db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() })
         .catch(err => alert("Erro ao salvar: Permissão Negada."));
     };
@@ -1379,6 +1389,29 @@ img.onload=()=>requestAnimationFrame(frame);
             if (!confirm(rap ? "Loja de retorno rápido: a viagem será registrada (histórico e frete) e o veículo VOLTA para a sua posição na fila. Confirmar?" : "Confirmar liberação do veículo para viagem?")) return;
             const b = db.batch(); window.cd84Liberar(b, f); await b.commit();
         } catch (err) { alert("Erro ao salvar: " + err.message); }
+    };
+
+    window.concluirViagemRapida = async (id) => {
+        if(!window.cd84ExigirAutorizado()) return;
+        try {
+            const s = await db.collection("fila_patio").doc(id).get(); if (!s.exists) return;
+            const f = { id, ...s.data() };
+            if (!confirm(`Concluir a viagem rápida de ${f.placa} (${f.vrFilial || '-'})? A viagem é registrada e o veículo segue na fila na mesma posição.`)) return;
+            const F = firebase.firestore.FieldValue, agora = Date.now();
+            const { id: _id, viagemRapidaAtiva, vrFilial, vrDoca, vrConferente, vrChamadaEm, vrConfirmadaEm, ...base } = f;
+            const b = db.batch();
+            b.set(db.collection("fila_patio").doc(), { ...base, status: "Concluido", filial: vrFilial || "-", doca: vrDoca || "-", conferente: vrConferente || "-", timestampChamada: vrChamadaEm || agora, timestampSaida: agora, viagemRapida: true });
+            b.update(db.collection("fila_patio").doc(id), { viagemRapidaAtiva: F.delete(), vrFilial: F.delete(), vrDoca: F.delete(), vrConferente: F.delete(), vrChamadaEm: F.delete(), vrConfirmadaEm: F.delete() });
+            await b.commit();
+        } catch (err) { alert("Erro ao concluir viagem rápida: " + err.message); }
+    };
+
+    window.cancelarViagemRapida = (id, placa) => {
+        if(!window.cd84ExigirAutorizado()) return;
+        if (!confirm(`Cancelar a viagem rápida de ${placa}? O veículo continua na fila normalmente.`)) return;
+        const F = firebase.firestore.FieldValue;
+        db.collection("fila_patio").doc(id).update({ viagemRapidaAtiva: F.delete(), vrFilial: F.delete(), vrDoca: F.delete(), vrConferente: F.delete(), vrChamadaEm: F.delete(), vrConfirmadaEm: F.delete() })
+        .catch(err => alert("Erro ao cancelar viagem rápida: " + err.message));
     };
 
     window.editarRota = async (id, filialAtual, docaAtual, conferenteAtual) => {
@@ -1845,7 +1878,10 @@ img.onload=()=>requestAnimationFrame(frame);
     if (v && v.status === "Aguardando") {
       const r = await window.cd84Form({ title: "Chamar " + placa + " para a doca", sub: "Mesmo processo do Chamar Doca da aba Operação", fields: [{ id: "f", label: "Filial destino", value: x.filial || "", list: "dl-f", required: 1 }, { id: "d", label: "Doca do caminhão", value: "", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
       if (!r) return;
-      try { await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() }); }
+      try {
+        if (window.cd84RetornoRapido && window.cd84RetornoRapido(r.f)) await db.collection("fila_patio").doc(v.id).update({ viagemRapidaAtiva: true, vrFilial: r.f, vrDoca: r.d, vrConferente: r.c, vrChamadaEm: Date.now(), vrConfirmadaEm: F.delete() });
+        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now() });
+      }
       catch (er) { alert("Erro ao chamar o veículo: " + er.message); return; }
     }
     const l = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean); l.push(placa);
