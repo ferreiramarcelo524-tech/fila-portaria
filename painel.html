@@ -3609,11 +3609,11 @@ img.onload=()=>requestAnimationFrame(frame);
       } else if (a.tipo === "ch-ok") {
         texto = "🚛 <b>Motorista aceitou a chamada</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
           (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
-          " · doca " + esc(v.doca || "-") + " · " + esc(v.filial || "-") + " — indo para a doca";
+          " · doca " + esc(v.doca && v.doca !== "-" ? v.doca : (v.vrDoca || "-")) + " · " + esc(v.filial && v.filial !== "-" ? v.filial : (v.vrFilial || "-")) + " — indo para a doca";
       } else if (a.tipo === "ch-no") {
         texto = "🚛 <b>Motorista recusou a chamada</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
           (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
-          " · doca " + esc(v.doca || "-") + " · " + esc(v.filial || "-");
+          " · doca " + esc(v.doca && v.doca !== "-" ? v.doca : (v.vrDoca || "-")) + " · " + esc(v.filial && v.filial !== "-" ? v.filial : (v.vrFilial || "-"));
       } else if (a.tipo === "vr-ok") {
         texto = "⚡ <b>Motorista aceitou a viagem rápida</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
           (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
