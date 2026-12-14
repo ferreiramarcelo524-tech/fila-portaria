@@ -534,11 +534,19 @@ function iniciarListenerFila(){
      const ok=document.createElement('div'); ok.style.cssText='margin-top:10px;font-weight:700';
      ok.textContent='✓ Confirmado às '+new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
      notif.appendChild(ok);
+    }else if(v.vrRecusadaEm){
+     const no=document.createElement('div'); no.style.cssText='margin-top:10px;font-weight:700';
+     no.textContent='✖ Você recusou esta viagem rápida às '+new Date(v.vrRecusadaEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Aguarde na fila.';
+     notif.appendChild(no);
     }else{
      const btn=document.createElement('button'); btn.type='button'; btn.textContent='Vi, estou indo para a doca';
      btn.style.cssText='margin-top:12px;background:#fff;color:#6d28d9;border:none;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1rem;cursor:pointer;width:100%';
      btn.onclick=()=>{btn.disabled=true;btn.textContent='Confirmando...';db.collection('fila_patio').doc(v.id).update({vrConfirmadaEm:Date.now()}).catch(err=>{btn.disabled=false;btn.textContent='Vi, estou indo para a doca';alert('Erro ao confirmar: '+err.message);});};
      notif.appendChild(btn);
+     const btnNo=document.createElement('button'); btnNo.type='button'; btnNo.textContent='Recusar';
+     btnNo.style.cssText='margin-top:8px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:10px;padding:10px 18px;font-weight:700;font-size:.95rem;cursor:pointer;width:100%';
+     btnNo.onclick=()=>{btnNo.disabled=true;btnNo.textContent='Recusando...';db.collection('fila_patio').doc(v.id).update({vrRecusadaEm:Date.now()}).catch(err=>{btnNo.disabled=false;btnNo.textContent='Recusar';alert('Erro ao recusar: '+err.message);});};
+     notif.appendChild(btnNo);
     }
     listaFila.appendChild(notif);
    }
@@ -644,7 +652,7 @@ function iniciarListenerHistorico(){
 (function () {
   const $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
   const ORDEM = ["checkin", "fila", "doca", "loja", "historico"], ct = document.querySelector(".container");
-  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null; const loaded = {}, cache = {};
+  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0; const loaded = {}, cache = {};
   const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   const souAdmin = () => auth.currentUser && (auth.currentUser.email || "").toLowerCase() === ADMIN_EMAIL;
   ct.insertAdjacentHTML("afterbegin", '<div id="appbar"><img id="ax-av" alt=""><div class="nm"><span id="ax-nm"></span><small id="ax-em"></small></div><button type="button" class="ax-btn" id="ax-inst" style="display:none">Instalar</button><button type="button" class="ax-btn sec" id="ax-out">Sair</button></div>');
@@ -734,9 +742,16 @@ function iniciarListenerHistorico(){
   }
   function chamadoVR(v) {
     const c = $("ax-call");
-    c.innerHTML = `<div style="font-size:4rem">⚡</div><h1 style="margin:0;font-size:2rem">Viagem rápida!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Encoste na doca <b style="font-size:2.6rem">${esc(v.vrDoca || "-")}</b><br>Loja: <b>${esc(v.vrFilial || "-")}</b><br>Conferente: <b>${esc(v.vrConferente || "-")}</b><br><b>Você não perde sua vez na fila.</b></div><button type="button" class="ax-btn" id="ax-vrok" style="background:#fff;color:#6d28d9;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">Vi, estou indo para a doca</button>`;
+    c.innerHTML = `<div style="font-size:4rem">⚡</div><h1 style="margin:0;font-size:2rem">Viagem rápida!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Encoste na doca <b style="font-size:2.6rem">${esc(v.vrDoca || "-")}</b><br>Loja: <b>${esc(v.vrFilial || "-")}</b><br>Conferente: <b>${esc(v.vrConferente || "-")}</b><br><b>Você não perde sua vez na fila.</b></div><button type="button" class="ax-btn" id="ax-vrok" style="background:#fff;color:#6d28d9;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">Vi, estou indo para a doca</button><button type="button" class="ax-btn" id="ax-vrno" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
     c.classList.add("on");
-    $("ax-vrok").onclick = () => { c.classList.remove("on"); if (v.id && !v.vrConfirmadaEm) db.collection("fila_patio").doc(v.id).update({ vrConfirmadaEm: Date.now() }).catch(() => {}); };
+    const responder = campo => {
+      const bOk = $("ax-vrok"), bNo = $("ax-vrno"); bOk.disabled = true; bNo.disabled = true;
+      db.collection("fila_patio").doc(v.id).update({ [campo]: Date.now() })
+        .then(() => c.classList.remove("on"))
+        .catch(err => { bOk.disabled = false; bNo.disabled = false; alert("Erro ao responder: " + err.message); });
+    };
+    $("ax-vrok").onclick = () => responder("vrConfirmadaEm");
+    $("ax-vrno").onclick = () => responder("vrRecusadaEm");
     vib([300, 150, 300, 150, 600]); beep();
   }
   function desenha(v, pos, n, doca) {
@@ -757,8 +772,9 @@ function iniciarListenerHistorico(){
       const l = Object.values(m), fila = l.filter(v => v.status === "Aguardando").sort((a, b) => a.timestampChegada - b.timestampChegada), doca = l.filter(v => v.status === "Em Doca");
       const meus = l.filter(v => v.email && v.email.toLowerCase() === email).sort((a, b) => (a.status === "Em Doca" ? -1 : 1) - (b.status === "Em Doca" ? -1 : 1) || (b.timestampChegada || 0) - (a.timestampChegada || 0));
       const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos, vr: (v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000) ? v.vrChamadaEm : 0 } : null;
+      if (cur && cur.vr && v && !v.vrConfirmadaEm && !v.vrRecusadaEm && vrMostrado !== cur.vr) { vrMostrado = cur.vr; chamadoVR(v); }
       if (prev && cur && prev.placa === cur.placa) {
-        if (cur.vr && cur.vr !== prev.vr) chamadoVR(v);
+        if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (cur.status === "Aguardando" && cur.pos !== prev.pos && cur.pos <= 2) { toast(cur.pos === 1 ? "🚚 Você é o próximo!" : "⏳ Só 1 veículo na sua frente", 5000); vib([200, 100, 200]); }
       }
@@ -769,7 +785,7 @@ function iniciarListenerHistorico(){
   auth.onAuthStateChanged(u => {
     document.body.classList.toggle("logado", !!u);
     if (u) { $("ax-av").src = u.photoURL || ""; $("ax-av").style.display = u.photoURL ? "" : "none"; $("ax-nm").textContent = u.displayName || "Motorista"; $("ax-em").textContent = u.email; chips(); segInit(); iniciar((u.email || "").toLowerCase()); }
-    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; card.className = ""; }
+    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; card.className = ""; }
   });
 })();
 </script>
