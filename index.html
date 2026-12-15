@@ -759,7 +759,18 @@ function iniciarListenerHistorico(){
     c.classList.add("on");
     const responder = campo => {
       const bOk = $("ax-cok"), bNo = $("ax-cno"); bOk.disabled = true; bNo.disabled = true;
-      db.collection("fila_patio").doc(v.id).update({ [campo]: Date.now() })
+      const F = firebase.firestore.FieldValue;
+      const dados = campo === "chamadaRecusadaEm" ? {
+        chamadaRecusadaEm: Date.now(),
+        chamadaRecusadaDoca: v.doca || "-",
+        chamadaRecusadaFilial: v.filial || "-",
+        status: "Aguardando", filial: "-", doca: "-", conferente: "-",
+        timestampChamada: F.delete(), chamadaConfirmadaEm: F.delete(),
+        alteracaoPendente: F.delete(), alteracaoConfirmadaEm: F.delete(),
+        alteracaoConfirmadaId: F.delete(), filialAuto: F.delete(),
+        filialBase: F.delete(), filialManual: F.delete()
+      } : { [campo]: Date.now() };
+      db.collection("fila_patio").doc(v.id).update(dados)
         .then(() => { beepParar(); c.classList.remove("on"); })
         .catch(err => { bOk.disabled = false; bNo.disabled = false; alert("Erro ao responder: " + err.message); });
     };
