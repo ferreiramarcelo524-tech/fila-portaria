@@ -3846,7 +3846,7 @@ img.onload=()=>requestAnimationFrame(frame);
     if (window.cd84Autorizado !== true) return;
     Object.keys(chamadaRecusas).forEach(function (id) {
       var v = chamadaRecusas[id];
-      if (!v || v.status !== "Em Doca" || !v.chamadaRecusadaEm) return;
+      if (!v || (v.status !== "Em Doca" && v.status !== "Aguardando") || !v.chamadaRecusadaEm) return;
       if (!(v.chamadaRecusadaEm > Date.now() - JANELA_MS)) return;
       if (v.timestampChamada && v.chamadaRecusadaEm < v.timestampChamada) return;
       if (v.chamadaConfirmadaEm && v.chamadaConfirmadaEm > v.chamadaRecusadaEm) return;
@@ -3880,7 +3880,7 @@ img.onload=()=>requestAnimationFrame(frame);
           var atual = doc.data();
           // reconfere na transação: se já voltou para a fila, foi
           // liberado ou o motorista confirmou depois, não mexe
-          if (atual.status !== "Em Doca" || atual.chamadaRecusadaEm !== v.chamadaRecusadaEm) return null;
+          if ((atual.status !== "Em Doca" && atual.status !== "Aguardando") || atual.chamadaRecusadaEm !== v.chamadaRecusadaEm) return null;
           if (atual.chamadaConfirmadaEm && atual.chamadaConfirmadaEm > atual.chamadaRecusadaEm) return null;
           return Promise.all(refs.map(function (r) { return t.get(r); })).then(function (docs) {
             t.update(refFila, {
