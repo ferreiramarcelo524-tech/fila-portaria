@@ -2456,7 +2456,15 @@ img.onload=()=>requestAnimationFrame(frame);
     return out;
   };
   window.cd84RetornoRapido = f => { const c = codigos(f); return c.length > 0 && c.every(k => window.cd84Proximas.has(k)); };
+  // E-mail de liberação imediato: chama a sincronização do Apps Script em
+  // segundo plano logo após liberar; se falhar, o gatilho por tempo pega depois.
+  window.cd84AvisarLiberacao = () => {
+    try {
+      fetch("https://script.google.com/macros/s/AKfycbwIt9s62dgNu_frbo47EYMzBDvSgIxDHYxEaBCUJk89u7l13-mHtdyWeoQyIUrfRfwy/exec", { method: "POST", mode: "no-cors" }).catch(() => {});
+    } catch (e) {}
+  };
   window.cd84Liberar = (b, f, skip) => {
+    setTimeout(() => window.cd84AvisarLiberacao(), 2500);
     if (window.cd84MarcaSaiu) window.cd84MarcaSaiu(b, f, skip);
     const agora = Date.now(), ref = db.collection("fila_patio").doc(f.id);
     if (window.cd84RetornoRapido(f.filial)) {
