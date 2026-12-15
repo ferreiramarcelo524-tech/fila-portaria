@@ -540,11 +540,11 @@ function iniciarListenerFila(){
      notif.appendChild(no);
     }else{
      const btn=document.createElement('button'); btn.type='button'; btn.textContent='👆 Clique para confirmar — estou indo';
-     btn.style.cssText='margin-top:12px;background:#fff;color:#6d28d9;border:none;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1rem;cursor:pointer;width:100%';
+     btn.style.cssText='margin-top:12px;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1rem;cursor:pointer;width:100%';
      btn.onclick=()=>{btn.disabled=true;btn.textContent='Confirmando...';db.collection('fila_patio').doc(v.id).update({vrConfirmadaEm:Date.now()}).catch(err=>{btn.disabled=false;btn.textContent='👆 Clique para confirmar — estou indo';alert('Erro ao confirmar: '+err.message);});};
      notif.appendChild(btn);
      const btnNo=document.createElement('button'); btnNo.type='button'; btnNo.textContent='Recusar';
-     btnNo.style.cssText='margin-top:8px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:10px;padding:10px 18px;font-weight:700;font-size:.95rem;cursor:pointer;width:100%';
+     btnNo.style.cssText='margin-top:8px;background:#dc2626;color:#fff;border:2px solid #dc2626;border-radius:10px;padding:10px 18px;font-weight:700;font-size:.95rem;cursor:pointer;width:100%';
      btnNo.onclick=()=>{btnNo.disabled=true;btnNo.textContent='Recusando...';db.collection('fila_patio').doc(v.id).update({vrRecusadaEm:Date.now()}).catch(err=>{btnNo.disabled=false;btnNo.textContent='Recusar';alert('Erro ao recusar: '+err.message);});};
      notif.appendChild(btnNo);
     }
@@ -751,7 +751,7 @@ function iniciarListenerHistorico(){
   function beepParar() { if (beepTimer) { clearInterval(beepTimer); beepTimer = null; } }
   function chamado(v) {
     const c = $("ax-call");
-    c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#fff;color:#073b95;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou indo</button><button type="button" class="ax-btn" id="ax-cno" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
+    c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#16a34a;color:#fff;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou indo</button><button type="button" class="ax-btn" id="ax-cno" style="background:#dc2626;color:#fff;border:2px solid #dc2626;padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
     c.classList.add("on");
     const responder = campo => {
       const bOk = $("ax-cok"), bNo = $("ax-cno"); bOk.disabled = true; bNo.disabled = true;
@@ -765,7 +765,7 @@ function iniciarListenerHistorico(){
   }
   function chamadoVR(v) {
     const c = $("ax-call");
-    c.innerHTML = `<div style="font-size:4rem">⚡</div><h1 style="margin:0;font-size:2rem">Viagem rápida!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Encoste na doca <b style="font-size:2.6rem">${esc(v.vrDoca || "-")}</b><br>Loja: <b>${esc(v.vrFilial || "-")}</b><br>Conferente: <b>${esc(v.vrConferente || "-")}</b><br><b>Você não perde sua vez na fila.</b></div><button type="button" class="ax-btn" id="ax-vrok" style="background:#fff;color:#6d28d9;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou indo</button><button type="button" class="ax-btn" id="ax-vrno" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
+    c.innerHTML = `<div style="font-size:4rem">⚡</div><h1 style="margin:0;font-size:2rem">Viagem rápida!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Encoste na doca <b style="font-size:2.6rem">${esc(v.vrDoca || "-")}</b><br>Loja: <b>${esc(v.vrFilial || "-")}</b><br>Conferente: <b>${esc(v.vrConferente || "-")}</b><br><b>Você não perde sua vez na fila.</b></div><button type="button" class="ax-btn" id="ax-vrok" style="background:#16a34a;color:#fff;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou indo</button><button type="button" class="ax-btn" id="ax-vrno" style="background:#dc2626;color:#fff;border:2px solid #dc2626;padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
     c.classList.add("on");
     const responder = campo => {
       const bOk = $("ax-vrok"), bNo = $("ax-vrno"); bOk.disabled = true; bNo.disabled = true;
@@ -780,7 +780,7 @@ function iniciarListenerHistorico(){
   function chamadoAlteracao(v) {
     const c = $("ax-call"), pend = v.alteracaoPendente || {};
     const itens = (pend.itens || []).map(t => `<div style="background:rgba(255,255,255,.15);border-radius:10px;padding:8px 14px;margin:6px 0;font-weight:700">${esc(t)}</div>`).join("");
-    c.innerHTML = `<div style="font-size:4rem">⚠️</div><h1 style="margin:0;font-size:1.8rem">Seu carregamento foi alterado</h1><div style="font-size:1.05rem;line-height:1.6">Placa <b>${esc(v.placa)}</b><br>Doca atual <b style="font-size:2rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><div style="width:min(92vw,420px)">${itens}</div><button type="button" class="ax-btn" id="ax-altok" style="background:#fff;color:#92400e;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou ciente</button>`;
+    c.innerHTML = `<div style="font-size:4rem">⚠️</div><h1 style="margin:0;font-size:1.8rem">Seu carregamento foi alterado</h1><div style="font-size:1.05rem;line-height:1.6">Placa <b>${esc(v.placa)}</b><br>Doca atual <b style="font-size:2rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><div style="width:min(92vw,420px)">${itens}</div><button type="button" class="ax-btn" id="ax-altok" style="background:#16a34a;color:#fff;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou ciente</button>`;
     c.classList.add("on");
     $("ax-altok").onclick = () => {
       const b = $("ax-altok"); b.disabled = true;
