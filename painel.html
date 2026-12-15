@@ -1336,6 +1336,9 @@ img.onload=()=>requestAnimationFrame(frame);
                 timestampChamada: F.delete(),
                 chamadaConfirmadaEm: F.delete(),
                 chamadaRecusadaEm: F.delete(),
+                alteracaoPendente: F.delete(),
+                alteracaoConfirmadaEm: F.delete(),
+                alteracaoConfirmadaId: F.delete(),
                 filialAuto: F.delete(),
                 filialBase: F.delete(),
                 filialManual: F.delete()
@@ -2290,7 +2293,7 @@ img.onload=()=>requestAnimationFrame(frame);
       const v = filaMap[norm(pl)];
       if (!restantes.length && v && v.status === "Em Doca") {
         // sem nenhuma loja: volta pra fila de espera
-        b.update(db.collection("fila_patio").doc(v.id), { status: "Aguardando", filial: "-", doca: "-", conferente: "-", timestampChamada: F.delete(), chamadaConfirmadaEm: F.delete(), chamadaRecusadaEm: F.delete(), filialAuto: F.delete(), filialBase: F.delete(), filialManual: F.delete() });
+        b.update(db.collection("fila_patio").doc(v.id), { status: "Aguardando", filial: "-", doca: "-", conferente: "-", timestampChamada: F.delete(), chamadaConfirmadaEm: F.delete(), chamadaRecusadaEm: F.delete(), alteracaoPendente: F.delete(), alteracaoConfirmadaEm: F.delete(), alteracaoConfirmadaId: F.delete(), filialAuto: F.delete(), filialBase: F.delete(), filialManual: F.delete() });
       }
       // se ainda resta 1 loja (ou mais), permanece em doca como está
       b.commit().catch(er => alert(er.message));
