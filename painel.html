@@ -3596,6 +3596,66 @@ img.onload=()=>requestAnimationFrame(frame);
   var primeiraCarga = true;
   var conhecidos = {};     // ids já vistos nesta sessão (p/ destacar novidade)
 
+  /* Bip no painel quando chega notificação NOVA do app do motorista
+     (qualquer aviso da faixa acima: aceite/recusa de chamada ou de
+     viagem rápida, cancelamento, correção de placa e ciência de
+     alteração). Os avisos que já existiam ao abrir a página são
+     registrados em silêncio e não bipam; só o que chega depois
+     bipa, uma vez por leva de avisos novos. */
+  var ctxAudio = null, bipPendente = false;
+  var avisosConhecidos = {};   // "chave:ts" já vistos nesta sessão
+  var consultasCarregadas = 0, basePronta = false;
+  function garantirAudio() {
+    try {
+      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxAudio.state === "suspended") {
+        var pr = ctxAudio.resume();
+        if (pr && pr.then) pr.then(function () { if (bipPendente) tocarBip(); });
+      }
+    } catch (e) {}
+    return ctxAudio;
+  }
+  function tocarBip() {
+    var ctx = garantirAudio();
+    if (!ctx) return;
+    if (ctx.state !== "running") { bipPendente = true; return; }
+    bipPendente = false;
+    try {
+      var t = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.5);
+    } catch (e) {}
+  }
+  // o navegador só libera som depois de um toque/clique na página:
+  // o primeiro clique já prepara o áudio (e solta um bip que tenha
+  // chegado antes dele); depois disso o bip sai sozinho
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      garantirAudio();
+      if (bipPendente) tocarBip();
+    }, { passive: true });
+  });
+  function conferirBip() {
+    var novo = false;
+    listaAvisos().forEach(function (a) {
+      var id = a.chave + ":" + a.ts;
+      if (avisosConhecidos[id]) return;
+      avisosConhecidos[id] = true;
+      if (basePronta) novo = true;
+    });
+    if (novo) tocarBip();
+  }
+  function consultaPronta() {
+    consultasCarregadas++;
+    if (consultasCarregadas >= 7 && !basePronta)
+      setTimeout(function () { basePronta = true; conferirBip(); }, 500);
+  }
+
   function fechados() {
     try { return JSON.parse(localStorage.getItem(CHAVE_FECHADOS) || "{}"); }
     catch (e) { return {}; }
@@ -3664,30 +3724,7 @@ img.onload=()=>requestAnimationFrame(frame);
     return avisos;
   }
 
-  // bip sonoro quando chega notificação nova do app do motorista
-  var mnAudioCtx = null;
-  function bipNotificacao() {
-    try {
-      if (!mnAudioCtx) mnAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (mnAudioCtx.state === "suspended") mnAudioCtx.resume();
-      [880, 1174].forEach(function (freq, i) {
-        var o = mnAudioCtx.createOscillator(), g = mnAudioCtx.createGain();
-        o.frequency.value = freq; g.gain.value = 0.18;
-        o.connect(g); g.connect(mnAudioCtx.destination);
-        var t = mnAudioCtx.currentTime + i * 0.22;
-        o.start(t); o.stop(t + 0.18);
-      });
-    } catch (e) {}
-  }
-  document.addEventListener("pointerdown", function () {
-    try {
-      if (!mnAudioCtx) mnAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (mnAudioCtx.state === "suspended") mnAudioCtx.resume();
-    } catch (e) {}
-  });
-
   function desenha(novidade) {
-    if (novidade) bipNotificacao();
     var avisos = listaAvisos();
     if (!avisos.length) { faixas.forEach(function (fx) { fx.className = ""; fx.innerHTML = ""; }); return; }
     var visiveis = avisos.slice(0, MAX_VISIVEIS);
@@ -3764,6 +3801,7 @@ img.onload=()=>requestAnimationFrame(frame);
       conhecidos[ch.doc.id] = true;
     });
     desenha(novidade);
+    conferirBip();
   }
 
   try {
@@ -3771,29 +3809,30 @@ img.onload=()=>requestAnimationFrame(frame);
     var corte = Date.now() - JANELA_MS;
     // consultas pequenas e indexadas (um campo só): só registros com
     // cancelamento/correção recentes chegam aqui
-    db.collection("fila_patio").where("canceladoEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(cancelamentos, s); },
-                  function (e) { console.error("Avisos do motorista (cancelamentos):", e); });
-    db.collection("fila_patio").where("placaCorrigidaEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(correcoes, s); },
-                  function (e) { console.error("Avisos do motorista (correções):", e); });
-    db.collection("fila_patio").where("vrConfirmadaEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(vrConfirmacoes, s); },
-                  function (e) { console.error("Avisos do motorista (viagem rápida ok):", e); });
-    db.collection("fila_patio").where("vrRecusadaEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(vrRecusas, s); },
-                  function (e) { console.error("Avisos do motorista (viagem rápida recusada):", e); });
-    db.collection("fila_patio").where("chamadaConfirmadaEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(chamadaConfirmacoes, s); },
-                  function (e) { console.error("Avisos do motorista (chamada ok):", e); });
-    db.collection("fila_patio").where("chamadaRecusadaEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(chamadaRecusas, s); },
-                  function (e) { console.error("Avisos do motorista (chamada recusada):", e); });
-    db.collection("fila_patio").where("alteracaoConfirmadaEm", ">", corte)
-      .onSnapshot(function (s) { aoReceber(alteracaoConfirmacoes, s); },
-                  function (e) { console.error("Avisos do motorista (alteração):", e); });
+    function ouvir(campo, mapa, rotulo) {
+      var primeira = true;
+      db.collection("fila_patio").where(campo, ">", corte)
+        .onSnapshot(function (s) {
+                      aoReceber(mapa, s);
+                      if (primeira) { primeira = false; consultaPronta(); }
+                    },
+                    function (e) {
+                      console.error("Avisos do motorista (" + rotulo + "):", e);
+                      if (primeira) { primeira = false; consultaPronta(); }
+                    });
+    }
+    ouvir("canceladoEm", cancelamentos, "cancelamentos");
+    ouvir("placaCorrigidaEm", correcoes, "correções");
+    ouvir("vrConfirmadaEm", vrConfirmacoes, "viagem rápida ok");
+    ouvir("vrRecusadaEm", vrRecusas, "viagem rápida recusada");
+    ouvir("chamadaConfirmadaEm", chamadaConfirmacoes, "chamada ok");
+    ouvir("chamadaRecusadaEm", chamadaRecusas, "chamada recusada");
+    ouvir("alteracaoConfirmadaEm", alteracaoConfirmacoes, "alteração");
     // depois das primeiras respostas, o que chegar é novidade
     setTimeout(function () { primeiraCarga = false; }, 4000);
+    // se alguma consulta travar, a base fecha mesmo assim em 15s
+    // (o bip não fica esperando para sempre)
+    setTimeout(function () { if (!basePronta) { basePronta = true; conferirBip(); } }, 15000);
     // reavalia a janela de 12h de tempos em tempos (aviso velho sai sozinho)
     setInterval(function () { desenha(false); }, 5 * 60 * 1000);
   } catch (e) {
