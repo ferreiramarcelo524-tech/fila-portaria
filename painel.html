@@ -1336,6 +1336,8 @@ img.onload=()=>requestAnimationFrame(frame);
                 timestampChamada: F.delete(),
                 chamadaConfirmadaEm: F.delete(),
                 chamadaRecusadaEm: F.delete(),
+                chamadaRecusadaDoca: F.delete(),
+                chamadaRecusadaFilial: F.delete(),
                 alteracaoPendente: F.delete(),
                 alteracaoConfirmadaEm: F.delete(),
                 alteracaoConfirmadaId: F.delete(),
@@ -1369,7 +1371,7 @@ img.onload=()=>requestAnimationFrame(frame);
             .catch(err => alert("Erro ao salvar: Permissão Negada."));
             return;
         }
-        db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete() })
+        db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaDoca: firebase.firestore.FieldValue.delete(), chamadaRecusadaFilial: firebase.firestore.FieldValue.delete() })
         .catch(err => alert("Erro ao salvar: Permissão Negada."));
     };
 
@@ -1850,23 +1852,6 @@ img.onload=()=>requestAnimationFrame(frame);
     // com o veículo Em Doca -> grava a alteração pendente pro motorista confirmar ciência
     if (filaOk && admin()) {
       Object.values(m).forEach(v => {
-        // Limpa pendência de "alteração" que seja só definição inicial de loja
-        // (ex.: gravada por uma aba antiga do painel ainda aberta com o código
-        // anterior): item de filial criado antes de o motorista confirmar a
-        // chamada, ou nos primeiros 5 minutos dela, não é alteração.
-        const pend0 = v.alteracaoPendente;
-        if (v.status === "Em Doca" && pend0 && pend0.id && pend0.id !== v.alteracaoConfirmadaId && Array.isArray(pend0.itens)) {
-          const ehFilial = t => /^Filial (adicionada|removida):/.test(t);
-          const inicial0 = (!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm)
-            || (pend0.em && v.chamadaConfirmadaEm && pend0.em <= v.chamadaConfirmadaEm)
-            || (pend0.em && v.timestampChamada && pend0.em >= v.timestampChamada && pend0.em - v.timestampChamada < 5 * 60 * 1000);
-          if (inicial0 && pend0.itens.some(ehFilial)) {
-            const restantes = pend0.itens.filter(t => !ehFilial(t));
-            db.collection("fila_patio").doc(v.id).update({
-              alteracaoPendente: restantes.length ? { ...pend0, itens: restantes } : F.delete()
-            }).catch(() => {});
-          }
-        }
         const antes = filaMap[norm(v.placa)];
         if (!antes || antes.status !== "Em Doca" || v.status !== "Em Doca") return;
         const itens = [];
@@ -1891,14 +1876,9 @@ img.onload=()=>requestAnimationFrame(frame);
         }
         if ((antes.conferente || "-") !== (v.conferente || "-")) itens.push("Conferente: " + (antes.conferente || "-") + " → " + (v.conferente || "-"));
         if (!itens.length) return;
-        // junta com alteração anterior ainda não confirmada (um alerta só),
-        // sem arrastar item de filial que era só definição inicial
+        // junta com alteração anterior ainda não confirmada (um alerta só)
         const pend = v.alteracaoPendente;
-        const pendInicial = pend && ((!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm)
-          || (pend.em && v.chamadaConfirmadaEm && pend.em <= v.chamadaConfirmadaEm)
-          || (pend.em && v.timestampChamada && pend.em >= v.timestampChamada && pend.em - v.timestampChamada < 5 * 60 * 1000));
-        const anteriores = (pend && pend.id && pend.id !== v.alteracaoConfirmadaId && Array.isArray(pend.itens))
-          ? pend.itens.filter(t => !(pendInicial && /^Filial (adicionada|removida):/.test(t))) : [];
+        const anteriores = (pend && pend.id && pend.id !== v.alteracaoConfirmadaId && Array.isArray(pend.itens)) ? pend.itens : [];
         const todos = [...new Set([...anteriores, ...itens])];
         db.collection("fila_patio").doc(v.id).update({
           alteracaoPendente: { id: String(Date.now()), em: Date.now(), itens: todos }
@@ -1963,7 +1943,7 @@ img.onload=()=>requestAnimationFrame(frame);
       if (!r) return;
       try {
         if (window.cd84RetornoRapido && window.cd84RetornoRapido(r.f)) await db.collection("fila_patio").doc(v.id).update({ viagemRapidaAtiva: true, vrFilial: r.f, vrDoca: r.d, vrConferente: r.c, vrChamadaEm: Date.now(), vrConfirmadaEm: F.delete(), vrRecusadaEm: F.delete() });
-        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete() });
+        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaDoca: firebase.firestore.FieldValue.delete(), chamadaRecusadaFilial: firebase.firestore.FieldValue.delete() });
       }
       catch (er) { alert("Erro ao chamar o veículo: " + er.message); return; }
     }
@@ -3592,8 +3572,11 @@ img.onload=()=>requestAnimationFrame(frame);
 </style>
 <script>
 /* Avisos de movimentação do motorista (cancelou a vez / corrigiu a
-   placa pelo app). Somente leitura, visível também para quem só
-   visualiza. O registro cancelado some da fila, por isso os avisos
+   placa pelo app), visíveis também para quem só visualiza. Única
+   escrita daqui: com usuário autorizado logado, a recusa da chamada
+   de doca devolve o veículo para a fila e tira a placa da Expedição
+   (o app do motorista só pode gravar a recusa; quem devolve é o
+   painel). O registro cancelado some da fila, por isso os avisos
    ficam na faixa pelas últimas 12 horas (turno), até serem fechados
    nesta tela (o fechamento é local, neste navegador: não altera
    dado nenhum e não esconde o aviso nas outras telas). */
@@ -3785,7 +3768,8 @@ img.onload=()=>requestAnimationFrame(frame);
       } else if (a.tipo === "ch-no") {
         texto = "🚛 <b>Motorista recusou a chamada</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
           (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
-          " · doca " + esc(v.doca && v.doca !== "-" ? v.doca : (v.vrDoca || "-")) + " · " + esc(v.filial && v.filial !== "-" ? v.filial : (v.vrFilial || "-"));
+          " · doca " + esc(v.doca && v.doca !== "-" ? v.doca : (v.chamadaRecusadaDoca || v.vrDoca || "-")) + " · " + esc(v.filial && v.filial !== "-" ? v.filial : (v.chamadaRecusadaFilial || v.vrFilial || "-")) +
+          (v.status === "Aguardando" ? " — voltou para a fila" : "");
       } else if (a.tipo === "vr-ok") {
         texto = "⚡ <b>Motorista aceitou a viagem rápida</b> — placa <b>" + esc(v.placa || "-") + "</b>" +
           (v.motorista ? " (" + esc(v.motorista) + ")" : "") +
@@ -3827,6 +3811,98 @@ img.onload=()=>requestAnimationFrame(frame);
     });
   }
 
+  /* Recusa da chamada de doca: o motorista recusou no app, então o
+     veículo sai da doca e da Expedição e volta para a fila, na mesma
+     posição (timestampChegada não muda). O app só pode gravar
+     chamadaRecusadaEm (regra do Firestore), por isso quem devolve é
+     o painel, e só com usuário autorizado logado; sem painel
+     autorizado aberto, a devolução acontece quando ele abrir (recusa
+     das últimas 12h, da chamada atual). A viagem rápida não entra:
+     nela o veículo já está Aguardando na fila. */
+  var recusasDevolvendo = {}; // "id:recusadaEm" já tratado nesta tela
+  function devolverRecusas() {
+    if (window.cd84Autorizado !== true) return;
+    Object.keys(chamadaRecusas).forEach(function (id) {
+      var v = chamadaRecusas[id];
+      if (!v || v.status !== "Em Doca" || !v.chamadaRecusadaEm) return;
+      if (!(v.chamadaRecusadaEm > Date.now() - JANELA_MS)) return;
+      if (v.timestampChamada && v.chamadaRecusadaEm < v.timestampChamada) return;
+      if (v.chamadaConfirmadaEm && v.chamadaConfirmadaEm > v.chamadaRecusadaEm) return;
+      var chave = id + ":" + v.chamadaRecusadaEm;
+      if (recusasDevolvendo[chave]) return;
+      recusasDevolvendo[chave] = true;
+      devolverPorRecusa(id, v).catch(function (e) {
+        delete recusasDevolvendo[chave];
+        console.error("Devolver recusa para a fila:", e);
+      });
+    });
+  }
+  function devolverPorRecusa(id, v) {
+    var db = firebase.firestore(), F = firebase.firestore.FieldValue;
+    var normP = String(v.placa || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+    var mesmaPlaca = function (t) {
+      return String(t).replace(/[^A-Z0-9]/gi, "").toUpperCase() === normP;
+    };
+    var temPlaca = function (x) {
+      return (x.veiculo || "").split(",").some(mesmaPlaca)
+        || (x.removidos || []).some(mesmaPlaca)
+        || (x.saiu || []).some(mesmaPlaca);
+    };
+    return db.collection("docas_carregamentos").get().then(function (rs) {
+      var refs = [];
+      rs.forEach(function (d) { if (temPlaca(d.data())) refs.push(d.ref); });
+      return db.runTransaction(function (t) {
+        var refFila = db.collection("fila_patio").doc(id);
+        return t.get(refFila).then(function (doc) {
+          if (!doc.exists) return null;
+          var atual = doc.data();
+          // reconfere na transação: se já voltou para a fila, foi
+          // liberado ou o motorista confirmou depois, não mexe
+          if (atual.status !== "Em Doca" || atual.chamadaRecusadaEm !== v.chamadaRecusadaEm) return null;
+          if (atual.chamadaConfirmadaEm && atual.chamadaConfirmadaEm > atual.chamadaRecusadaEm) return null;
+          return Promise.all(refs.map(function (r) { return t.get(r); })).then(function (docs) {
+            t.update(refFila, {
+              status: "Aguardando",
+              filial: "-",
+              doca: "-",
+              conferente: "-",
+              timestampChamada: F.delete(),
+              chamadaConfirmadaEm: F.delete(),
+              alteracaoPendente: F.delete(),
+              alteracaoConfirmadaEm: F.delete(),
+              alteracaoConfirmadaId: F.delete(),
+              filialAuto: F.delete(),
+              filialBase: F.delete(),
+              filialManual: F.delete(),
+              chamadaRecusadaDoca: atual.doca || "-",
+              chamadaRecusadaFilial: atual.filial || "-"
+              // chamadaRecusadaEm fica: sustenta o aviso da faixa por
+              // 12h e é limpo na próxima chamada do veículo
+            });
+            // some da Expedição sem deixar vestígio (igual ao
+            // "Devolver para Fila" manual)
+            docs.forEach(function (d) {
+              if (!d.exists) return;
+              var x = d.data();
+              if (!temPlaca(x)) return;
+              t.update(d.ref, {
+                veiculo: (x.veiculo || "").split(",").map(function (s) { return s.trim(); })
+                  .filter(function (s) { return s && !mesmaPlaca(s); }).join(", "),
+                removidos: (x.removidos || []).filter(function (s) { return !mesmaPlaca(s); }),
+                saiu: (x.saiu || []).filter(function (s) { return !mesmaPlaca(s); })
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+  // a autorização é conferida de forma assíncrona: ao liberar,
+  // reavalia as recusas que já estavam na tela
+  window.addEventListener("cd84-autorizacao", function (e) {
+    if (e.detail && e.detail.autorizado) devolverRecusas();
+  });
+
   function aoReceber(mapa, snap) {
     var novidade = false;
     snap.docChanges().forEach(function (ch) {
@@ -3838,6 +3914,7 @@ img.onload=()=>requestAnimationFrame(frame);
     });
     desenha(novidade);
     conferirBip();
+    if (mapa === chamadaRecusas) devolverRecusas();
   }
 
   try {
