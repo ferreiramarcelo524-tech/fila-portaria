@@ -652,7 +652,7 @@ function iniciarListenerHistorico(){
 (function () {
   const $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
   const ORDEM = ["checkin", "fila", "doca", "loja", "historico"], ct = document.querySelector(".container");
-  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0, chamadaMostrada = 0; const loaded = {}, cache = {};
+  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0, chamadaMostrada = 0, alteracaoMostrada = ""; const loaded = {}, cache = {};
   const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   const souAdmin = () => auth.currentUser && (auth.currentUser.email || "").toLowerCase() === ADMIN_EMAIL;
   ct.insertAdjacentHTML("afterbegin", '<div id="appbar"><img id="ax-av" alt=""><div class="nm"><span id="ax-nm"></span><small id="ax-em"></small></div><button type="button" class="ax-btn" id="ax-inst" style="display:none">Instalar</button><button type="button" class="ax-btn sec" id="ax-out">Sair</button></div>');
@@ -777,6 +777,19 @@ function iniciarListenerHistorico(){
     $("ax-vrno").onclick = () => responder("vrRecusadaEm");
     beepConstante();
   }
+  function chamadoAlteracao(v) {
+    const c = $("ax-call"), pend = v.alteracaoPendente || {};
+    const itens = (pend.itens || []).map(t => `<div style="background:rgba(255,255,255,.15);border-radius:10px;padding:8px 14px;margin:6px 0;font-weight:700">${esc(t)}</div>`).join("");
+    c.innerHTML = `<div style="font-size:4rem">⚠️</div><h1 style="margin:0;font-size:1.8rem">Seu carregamento foi alterado</h1><div style="font-size:1.05rem;line-height:1.6">Placa <b>${esc(v.placa)}</b><br>Doca atual <b style="font-size:2rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><div style="width:min(92vw,420px)">${itens}</div><button type="button" class="ax-btn" id="ax-altok" style="background:#fff;color:#92400e;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou ciente</button>`;
+    c.classList.add("on");
+    $("ax-altok").onclick = () => {
+      const b = $("ax-altok"); b.disabled = true;
+      db.collection("fila_patio").doc(v.id).update({ alteracaoConfirmadaEm: Date.now(), alteracaoConfirmadaId: pend.id || "" })
+        .then(() => { beepParar(); c.classList.remove("on"); })
+        .catch(err => { b.disabled = false; alert("Erro ao confirmar: " + err.message); });
+    };
+    beepConstante();
+  }
   function desenha(v, pos, n, doca) {
     if (!v && !saiu) { card.className = ""; return; }
     let h;
@@ -797,6 +810,7 @@ function iniciarListenerHistorico(){
       const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos, vr: (v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000) ? v.vrChamadaEm : 0 } : null;
       if (cur && cur.vr && v && !v.vrConfirmadaEm && !v.vrRecusadaEm && vrMostrado !== cur.vr) { vrMostrado = cur.vr; chamadoVR(v); }
       else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && chamadaMostrada !== (v.timestampChamada || 1)) { chamadaMostrada = v.timestampChamada || 1; chamado(v); }
+      else if (v && v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && alteracaoMostrada !== v.alteracaoPendente.id) { alteracaoMostrada = v.alteracaoPendente.id; chamadoAlteracao(v); }
       if (prev && cur && prev.placa === cur.placa) {
         if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
@@ -809,7 +823,7 @@ function iniciarListenerHistorico(){
   auth.onAuthStateChanged(u => {
     document.body.classList.toggle("logado", !!u);
     if (u) { $("ax-av").src = u.photoURL || ""; $("ax-av").style.display = u.photoURL ? "" : "none"; $("ax-nm").textContent = u.displayName || "Motorista"; $("ax-em").textContent = u.email; chips(); segInit(); iniciar((u.email || "").toLowerCase()); }
-    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; chamadaMostrada = 0; card.className = ""; }
+    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; chamadaMostrada = 0; alteracaoMostrada = ""; card.className = ""; }
   });
 })();
 </script>
