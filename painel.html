@@ -3664,7 +3664,30 @@ img.onload=()=>requestAnimationFrame(frame);
     return avisos;
   }
 
+  // bip sonoro quando chega notificação nova do app do motorista
+  var mnAudioCtx = null;
+  function bipNotificacao() {
+    try {
+      if (!mnAudioCtx) mnAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (mnAudioCtx.state === "suspended") mnAudioCtx.resume();
+      [880, 1174].forEach(function (freq, i) {
+        var o = mnAudioCtx.createOscillator(), g = mnAudioCtx.createGain();
+        o.frequency.value = freq; g.gain.value = 0.18;
+        o.connect(g); g.connect(mnAudioCtx.destination);
+        var t = mnAudioCtx.currentTime + i * 0.22;
+        o.start(t); o.stop(t + 0.18);
+      });
+    } catch (e) {}
+  }
+  document.addEventListener("pointerdown", function () {
+    try {
+      if (!mnAudioCtx) mnAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (mnAudioCtx.state === "suspended") mnAudioCtx.resume();
+    } catch (e) {}
+  });
+
   function desenha(novidade) {
+    if (novidade) bipNotificacao();
     var avisos = listaAvisos();
     if (!avisos.length) { faixas.forEach(function (fx) { fx.className = ""; fx.innerHTML = ""; }); return; }
     var visiveis = avisos.slice(0, MAX_VISIVEIS);
