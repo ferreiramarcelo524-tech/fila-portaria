@@ -781,6 +781,18 @@ function iniciarListenerHistorico(){
     $("ax-vrno").onclick = () => responder("vrRecusadaEm");
     beepConstante();
   }
+  // Pendência que é só definição inicial de loja (2ª loja definida logo após
+  // a chamada, uma a uma) não vira alerta de alteração: vale o alerta de
+  // chamada, já com as lojas finais. Cobre também pendência gravada por uma
+  // aba antiga do painel ainda aberta com o código anterior.
+  const alteracaoInicial = v => {
+    const pend = v.alteracaoPendente || {};
+    if (!pend.id || pend.id === v.alteracaoConfirmadaId || !Array.isArray(pend.itens) || !pend.itens.length) return false;
+    if (!pend.itens.every(t => /^Filial (adicionada|removida):/.test(t))) return false;
+    return (!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm)
+      || (pend.em && v.chamadaConfirmadaEm && pend.em <= v.chamadaConfirmadaEm)
+      || (pend.em && v.timestampChamada && pend.em >= v.timestampChamada && pend.em - v.timestampChamada < 5 * 60 * 1000);
+  };
   function chamadoAlteracao(v) {
     const c = $("ax-call"), pend = v.alteracaoPendente || {};
     const itens = (pend.itens || []).map(t => `<div style="background:rgba(255,255,255,.15);border-radius:10px;padding:8px 14px;margin:6px 0;font-weight:700">${esc(t)}</div>`).join("");
@@ -812,14 +824,14 @@ function iniciarListenerHistorico(){
       const l = Object.values(m), fila = l.filter(v => v.status === "Aguardando").sort((a, b) => a.timestampChegada - b.timestampChegada), doca = l.filter(v => v.status === "Em Doca");
       const meus = l.filter(v => v.email && v.email.toLowerCase() === email).sort((a, b) => (a.status === "Em Doca" ? -1 : 1) - (b.status === "Em Doca" ? -1 : 1) || (b.timestampChegada || 0) - (a.timestampChegada || 0));
       const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos, vr: (v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000) ? v.vrChamadaEm : 0 } : null;
-      const pendente = v && ((cur && cur.vr && !v.vrConfirmadaEm && !v.vrRecusadaEm) || (v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm) || (v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId));
+      const pendente = v && ((cur && cur.vr && !v.vrConfirmadaEm && !v.vrRecusadaEm) || (v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm) || (v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && !alteracaoInicial(v)));
       if (!pendente && $("ax-call").classList.contains("on")) { beepParar(); $("ax-call").classList.remove("on"); chamadaMostrada = 0; chamadaAssinatura = ""; vrMostrado = 0; alteracaoMostrada = ""; toast("ℹ️ A chamada foi cancelada pela expedição.", 5000); }
       if (cur && cur.vr && v && !v.vrConfirmadaEm && !v.vrRecusadaEm && vrMostrado !== cur.vr) { vrMostrado = cur.vr; chamadoVR(v); }
       else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && chamadaMostrada !== (v.timestampChamada || 1)) { chamadaMostrada = v.timestampChamada || 1; chamado(v); }
       // alerta de chamada ainda aberto e a expedição ajustou loja/doca/conferente
       // (ex.: definiu a 2ª loja): atualiza o MESMO alerta, sem segundo aviso
-      else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && !(v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId) && $("ax-call").classList.contains("on") && chamadaAssinatura !== [v.doca || "-", v.filial || "-", v.conferente || "-"].join("|")) { chamado(v, true); }
-      else if (v && v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && alteracaoMostrada !== v.alteracaoPendente.id) { alteracaoMostrada = v.alteracaoPendente.id; chamadoAlteracao(v); }
+      else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && (!(v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId) || alteracaoInicial(v)) && $("ax-call").classList.contains("on") && chamadaAssinatura !== [v.doca || "-", v.filial || "-", v.conferente || "-"].join("|")) { chamado(v, true); }
+      else if (v && v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && !alteracaoInicial(v) && alteracaoMostrada !== v.alteracaoPendente.id) { alteracaoMostrada = v.alteracaoPendente.id; chamadoAlteracao(v); }
       if (prev && cur && prev.placa === cur.placa) {
         if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
