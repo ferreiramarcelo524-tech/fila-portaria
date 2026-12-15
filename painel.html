@@ -2069,7 +2069,10 @@ img.onload=()=>requestAnimationFrame(frame);
     }, 700);
   }
   function veicAtivos(x) {
-    const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean);
+    // placa que recusou a chamada e voltou pra fila não fica na Expedição,
+    // mesmo se o chip gravado ainda não foi limpo no banco
+    const recusou = p => { const v = filaMap[norm(p)]; return v && v.status === "Aguardando" && v.chamadaRecusadaEm && v.filial === "-" && v.doca === "-"; };
+    const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean).filter(p => !recusou(p));
     const der = Object.values(filaMap).filter(v => v.status === "Em Doca" && x.filial && partes(v).includes(chave(x.filial)) && !(x.removidos || []).includes(v.placa)).map(v => v.placa);
     return [...new Set([...vs, ...der])];
   }
