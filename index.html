@@ -652,7 +652,7 @@ function iniciarListenerHistorico(){
 (function () {
   const $ = id => document.getElementById(id), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
   const ORDEM = ["checkin", "fila", "doca", "loja", "historico"], ct = document.querySelector(".container");
-  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0, chamadaMostrada = 0, alteracaoMostrada = ""; const loaded = {}, cache = {};
+  let ativa = "checkin", prev = null, saiu = null, unsub = null, pendEm = null, ip = null, vrMostrado = 0, chamadaMostrada = 0, chamadaAssinatura = "", alteracaoMostrada = ""; const loaded = {}, cache = {};
   const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   const souAdmin = () => auth.currentUser && (auth.currentUser.email || "").toLowerCase() === ADMIN_EMAIL;
   ct.insertAdjacentHTML("afterbegin", '<div id="appbar"><img id="ax-av" alt=""><div class="nm"><span id="ax-nm"></span><small id="ax-em"></small></div><button type="button" class="ax-btn" id="ax-inst" style="display:none">Instalar</button><button type="button" class="ax-btn sec" id="ax-out">Sair</button></div>');
@@ -749,7 +749,11 @@ function iniciarListenerHistorico(){
   // bip constante enquanto o aviso de chamada estiver na tela (até aceitar ou recusar)
   function beepConstante() { beepParar(); beep(); vib([300, 150, 300, 150, 600]); beepTimer = setInterval(() => { beep(); vib([300, 150, 300]); }, 1600); }
   function beepParar() { if (beepTimer) { clearInterval(beepTimer); beepTimer = null; } }
-  function chamado(v) {
+  function chamado(v, semBeep) {
+    // assinatura do que o alerta está mostrando: se a expedição ainda está
+    // definindo as lojas (ex.: adicionou a 2ª loja) com o alerta aberto, o
+    // alerta se atualiza em vez de sair um segundo aviso de "alteração"
+    chamadaAssinatura = [v.doca || "-", v.filial || "-", v.conferente || "-"].join("|");
     const c = $("ax-call");
     c.innerHTML = `<div style="font-size:4rem">🚛</div><h1 style="margin:0;font-size:2rem">Você foi chamado!</h1><div style="font-size:1.1rem;line-height:1.7">Placa <b>${esc(v.placa)}</b><br>Doca <b style="font-size:2.6rem">${esc(v.doca || "-")}</b><br>Loja: <b>${esc(v.filial || "-")}</b><br>Conferente: <b>${esc(v.conferente || "-")}</b></div><button type="button" class="ax-btn" id="ax-cok" style="background:#16a34a;color:#fff;padding:14px 32px;font-size:1rem;margin-top:12px;font-weight:800">👆 Clique para confirmar — estou indo</button><button type="button" class="ax-btn" id="ax-cno" style="background:#dc2626;color:#fff;border:2px solid #dc2626;padding:12px 32px;font-size:1rem;margin-top:8px;font-weight:700">Recusar</button>`;
     c.classList.add("on");
@@ -761,7 +765,7 @@ function iniciarListenerHistorico(){
     };
     $("ax-cok").onclick = () => responder("chamadaConfirmadaEm");
     $("ax-cno").onclick = () => responder("chamadaRecusadaEm");
-    beepConstante();
+    if (!semBeep) beepConstante();
   }
   function chamadoVR(v) {
     const c = $("ax-call");
@@ -809,9 +813,12 @@ function iniciarListenerHistorico(){
       const meus = l.filter(v => v.email && v.email.toLowerCase() === email).sort((a, b) => (a.status === "Em Doca" ? -1 : 1) - (b.status === "Em Doca" ? -1 : 1) || (b.timestampChegada || 0) - (a.timestampChegada || 0));
       const v = meus[0], pos = v && v.status === "Aguardando" ? fila.indexOf(v) + 1 : 0, cur = v ? { placa: v.placa, status: v.status, pos, vr: (v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000) ? v.vrChamadaEm : 0 } : null;
       const pendente = v && ((cur && cur.vr && !v.vrConfirmadaEm && !v.vrRecusadaEm) || (v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm) || (v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId));
-      if (!pendente && $("ax-call").classList.contains("on")) { beepParar(); $("ax-call").classList.remove("on"); chamadaMostrada = 0; vrMostrado = 0; alteracaoMostrada = ""; toast("ℹ️ A chamada foi cancelada pela expedição.", 5000); }
+      if (!pendente && $("ax-call").classList.contains("on")) { beepParar(); $("ax-call").classList.remove("on"); chamadaMostrada = 0; chamadaAssinatura = ""; vrMostrado = 0; alteracaoMostrada = ""; toast("ℹ️ A chamada foi cancelada pela expedição.", 5000); }
       if (cur && cur.vr && v && !v.vrConfirmadaEm && !v.vrRecusadaEm && vrMostrado !== cur.vr) { vrMostrado = cur.vr; chamadoVR(v); }
       else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && chamadaMostrada !== (v.timestampChamada || 1)) { chamadaMostrada = v.timestampChamada || 1; chamado(v); }
+      // alerta de chamada ainda aberto e a expedição ajustou loja/doca/conferente
+      // (ex.: definiu a 2ª loja): atualiza o MESMO alerta, sem segundo aviso
+      else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && !(v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId) && $("ax-call").classList.contains("on") && chamadaAssinatura !== [v.doca || "-", v.filial || "-", v.conferente || "-"].join("|")) { chamado(v, true); }
       else if (v && v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && alteracaoMostrada !== v.alteracaoPendente.id) { alteracaoMostrada = v.alteracaoPendente.id; chamadoAlteracao(v); }
       if (prev && cur && prev.placa === cur.placa) {
         if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
@@ -825,7 +832,7 @@ function iniciarListenerHistorico(){
   auth.onAuthStateChanged(u => {
     document.body.classList.toggle("logado", !!u);
     if (u) { $("ax-av").src = u.photoURL || ""; $("ax-av").style.display = u.photoURL ? "" : "none"; $("ax-nm").textContent = u.displayName || "Motorista"; $("ax-em").textContent = u.email; chips(); segInit(); iniciar((u.email || "").toLowerCase()); }
-    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; chamadaMostrada = 0; alteracaoMostrada = ""; card.className = ""; }
+    else { if (unsub) { unsub(); unsub = null; } prev = null; saiu = null; vrMostrado = 0; chamadaMostrada = 0; chamadaAssinatura = ""; alteracaoMostrada = ""; card.className = ""; }
   });
 })();
 </script>

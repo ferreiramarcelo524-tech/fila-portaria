@@ -1856,8 +1856,22 @@ img.onload=()=>requestAnimationFrame(frame);
         if ((antes.doca || "-") !== (v.doca || "-")) itens.push("Doca: " + (antes.doca || "-") + " → " + (v.doca || "-"));
         const fAntes = String(antes.filial || "").split("/").map(t => t.trim()).filter(t => t && t !== "-");
         const fAgora = String(v.filial || "").split("/").map(t => t.trim()).filter(t => t && t !== "-");
-        fAgora.filter(f => !fAntes.includes(f)).forEach(f => itens.push("Filial adicionada: " + f));
-        fAntes.filter(f => !fAgora.includes(f)).forEach(f => itens.push("Filial removida: " + f));
+        // Definição inicial das lojas NÃO é alteração: quando o veículo já vai
+        // para duas lojas desde o início, as lojas são definidas uma a uma
+        // (chama na 1ª, adiciona na 2ª linha da Expedição) e o motorista
+        // recebia dois alertas (chamada + "alteração"). Enquanto ele ainda
+        // não confirmou/recusou a chamada — ou nos primeiros 5 minutos dela,
+        // caso confirme rápido enquanto a 2ª loja ainda está sendo definida —
+        // loja adicionada/removida faz parte da chamada inicial: o alerta de
+        // chamada no app se atualiza com as lojas finais e não sai um segundo
+        // alerta. Depois disso (meio do processo), adicionar/remover loja
+        // continua gerando o alerta de alteração normalmente.
+        const definicaoInicial = (!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm)
+          || (v.timestampChamada && Date.now() - v.timestampChamada < 5 * 60 * 1000);
+        if (!definicaoInicial) {
+          fAgora.filter(f => !fAntes.includes(f)).forEach(f => itens.push("Filial adicionada: " + f));
+          fAntes.filter(f => !fAgora.includes(f)).forEach(f => itens.push("Filial removida: " + f));
+        }
         if ((antes.conferente || "-") !== (v.conferente || "-")) itens.push("Conferente: " + (antes.conferente || "-") + " → " + (v.conferente || "-"));
         if (!itens.length) return;
         // junta com alteração anterior ainda não confirmada (um alerta só)
