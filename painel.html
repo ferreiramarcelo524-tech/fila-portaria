@@ -3846,7 +3846,9 @@ img.onload=()=>requestAnimationFrame(frame);
     if (window.cd84Autorizado !== true) return;
     Object.keys(chamadaRecusas).forEach(function (id) {
       var v = chamadaRecusas[id];
-      if (!v || (v.status !== "Em Doca" && v.status !== "Aguardando") || !v.chamadaRecusadaEm) return;
+      if (!v || !v.chamadaRecusadaEm) return;
+      if (v.status === "Aguardando" && (v.filial !== "-" || v.doca !== "-")) return;
+      if (v.status !== "Em Doca" && v.status !== "Aguardando") return;
       if (!(v.chamadaRecusadaEm > Date.now() - JANELA_MS)) return;
       if (v.timestampChamada && v.chamadaRecusadaEm < v.timestampChamada) return;
       if (v.chamadaConfirmadaEm && v.chamadaConfirmadaEm > v.chamadaRecusadaEm) return;
