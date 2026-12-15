@@ -1852,6 +1852,23 @@ img.onload=()=>requestAnimationFrame(frame);
     // com o veículo Em Doca -> grava a alteração pendente pro motorista confirmar ciência
     if (filaOk && admin()) {
       Object.values(m).forEach(v => {
+        // Limpa pendência de "alteração" que seja só definição inicial de loja
+        // (ex.: gravada por uma aba antiga do painel ainda aberta com o código
+        // anterior): item de filial criado antes de o motorista confirmar a
+        // chamada, ou nos primeiros 5 minutos dela, não é alteração.
+        const pend0 = v.alteracaoPendente;
+        if (v.status === "Em Doca" && pend0 && pend0.id && pend0.id !== v.alteracaoConfirmadaId && Array.isArray(pend0.itens)) {
+          const ehFilial = t => /^Filial (adicionada|removida):/.test(t);
+          const inicial0 = (!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm)
+            || (pend0.em && v.chamadaConfirmadaEm && pend0.em <= v.chamadaConfirmadaEm)
+            || (pend0.em && v.timestampChamada && pend0.em >= v.timestampChamada && pend0.em - v.timestampChamada < 5 * 60 * 1000);
+          if (inicial0 && pend0.itens.some(ehFilial)) {
+            const restantes = pend0.itens.filter(t => !ehFilial(t));
+            db.collection("fila_patio").doc(v.id).update({
+              alteracaoPendente: restantes.length ? { ...pend0, itens: restantes } : F.delete()
+            }).catch(() => {});
+          }
+        }
         const antes = filaMap[norm(v.placa)];
         if (!antes || antes.status !== "Em Doca" || v.status !== "Em Doca") return;
         const itens = [];
@@ -1876,9 +1893,14 @@ img.onload=()=>requestAnimationFrame(frame);
         }
         if ((antes.conferente || "-") !== (v.conferente || "-")) itens.push("Conferente: " + (antes.conferente || "-") + " → " + (v.conferente || "-"));
         if (!itens.length) return;
-        // junta com alteração anterior ainda não confirmada (um alerta só)
+        // junta com alteração anterior ainda não confirmada (um alerta só),
+        // sem arrastar item de filial que era só definição inicial
         const pend = v.alteracaoPendente;
-        const anteriores = (pend && pend.id && pend.id !== v.alteracaoConfirmadaId && Array.isArray(pend.itens)) ? pend.itens : [];
+        const pendInicial = pend && ((!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm)
+          || (pend.em && v.chamadaConfirmadaEm && pend.em <= v.chamadaConfirmadaEm)
+          || (pend.em && v.timestampChamada && pend.em >= v.timestampChamada && pend.em - v.timestampChamada < 5 * 60 * 1000));
+        const anteriores = (pend && pend.id && pend.id !== v.alteracaoConfirmadaId && Array.isArray(pend.itens))
+          ? pend.itens.filter(t => !(pendInicial && /^Filial (adicionada|removida):/.test(t))) : [];
         const todos = [...new Set([...anteriores, ...itens])];
         db.collection("fila_patio").doc(v.id).update({
           alteracaoPendente: { id: String(Date.now()), em: Date.now(), itens: todos }
