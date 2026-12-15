@@ -1930,7 +1930,8 @@ img.onload=()=>requestAnimationFrame(frame);
   const cubTxt = p => { const c = placas.find(x => norm(x.placa) === norm(p)); return c ? " · " + String(c.cubagem).replace(".", ",") + "m³" : ""; };
   const saiuChip = p => `<span class="chip" style="background:#dfe9df;white-space:nowrap;margin:0" title="já saiu">✓ ${esc(p)}</span>`;
   function celVeic(x) {
-    const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean), todos = Object.values(filaMap);
+    const recusou = p => { const v = filaMap[norm(p)]; return v && v.status === "Aguardando" && v.chamadaRecusadaEm && (!v.filial || v.filial === "-") && (!v.doca || v.doca === "-"); };
+    const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean).filter(p => !recusou(p)), todos = Object.values(filaMap);
     const der = todos.filter(v => v.status === "Em Doca" && x.filial && partes(v).includes(chave(x.filial)) && !vs.includes(v.placa) && !(x.removidos || []).includes(v.placa)).map(v => v.placa);
     return `<div class="vcel">` + vs.map(p => chipVeic(x.id, p, true)).join("") + der.map(p => chipVeic(x.id, p, true)).join("") + (x.saiu || []).filter(p => !vs.includes(p)).map(saiuChip).join("") + `<button type="button" class="vadd" data-vadd="${esc(x.id)}">＋ veículo</button></div>`;
   }
@@ -2071,7 +2072,7 @@ img.onload=()=>requestAnimationFrame(frame);
   function veicAtivos(x) {
     // placa que recusou a chamada e voltou pra fila não fica na Expedição,
     // mesmo se o chip gravado ainda não foi limpo no banco
-    const recusou = p => { const v = filaMap[norm(p)]; return v && v.status === "Aguardando" && v.chamadaRecusadaEm && v.filial === "-" && v.doca === "-"; };
+    const recusou = p => { const v = filaMap[norm(p)]; return v && v.status === "Aguardando" && v.chamadaRecusadaEm && (!v.filial || v.filial === "-") && (!v.doca || v.doca === "-"); };
     const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean).filter(p => !recusou(p));
     const der = Object.values(filaMap).filter(v => v.status === "Em Doca" && x.filial && partes(v).includes(chave(x.filial)) && !(x.removidos || []).includes(v.placa)).map(v => v.placa);
     return [...new Set([...vs, ...der])];
