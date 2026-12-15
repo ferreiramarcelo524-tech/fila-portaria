@@ -1323,17 +1323,38 @@ img.onload=()=>requestAnimationFrame(frame);
         } catch (err) { alert("Erro ao adicionar veículo: " + err.message); }
     };
 
-    window.devolverParaFila = (id, placa) => {
+    window.devolverParaFila = async (id, placa) => {
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
-        if (confirm(`Devolver o veículo ${placa} para a fila de espera? Os dados de doca/filial/conferente serão apagados.`)) {
-            db.collection("fila_patio").doc(id).update({
+        if (!confirm(`Devolver o veículo ${placa} para a fila de espera? Os dados de doca/filial/conferente serão apagados e a placa sai da expedição.`)) return;
+        try {
+            const b = db.batch(), F = firebase.firestore.FieldValue, normP = String(placa || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+            b.update(db.collection("fila_patio").doc(id), {
                 status: "Aguardando",
                 filial: "-",
                 doca: "-",
                 conferente: "-",
-                timestampChamada: firebase.firestore.FieldValue.delete()
-            }).catch(err => alert("Erro ao devolver para fila: " + err.message));
-        }
+                timestampChamada: F.delete(),
+                chamadaConfirmadaEm: F.delete(),
+                chamadaRecusadaEm: F.delete(),
+                filialAuto: F.delete(),
+                filialBase: F.delete(),
+                filialManual: F.delete()
+            });
+            // some da expedição sem deixar vestígio (veiculo, removidos e saiu)
+            const rs = await db.collection("docas_carregamentos").get();
+            rs.forEach(d => {
+                const x = d.data(), l = (x.veiculo || "").split(",").map(t => t.trim()).filter(Boolean);
+                const tem = l.some(t => t.replace(/[^A-Z0-9]/gi, "").toUpperCase() === normP)
+                    || (x.removidos || []).some(t => String(t).replace(/[^A-Z0-9]/gi, "").toUpperCase() === normP)
+                    || (x.saiu || []).some(t => String(t).replace(/[^A-Z0-9]/gi, "").toUpperCase() === normP);
+                if (tem) b.update(d.ref, {
+                    veiculo: l.filter(t => t.replace(/[^A-Z0-9]/gi, "").toUpperCase() !== normP).join(", "),
+                    removidos: (x.removidos || []).filter(t => String(t).replace(/[^A-Z0-9]/gi, "").toUpperCase() !== normP),
+                    saiu: (x.saiu || []).filter(t => String(t).replace(/[^A-Z0-9]/gi, "").toUpperCase() !== normP)
+                });
+            });
+            await b.commit();
+        } catch (err) { alert("Erro ao devolver para fila: " + err.message); }
     };
 
     window.chamar = async (id) => {
@@ -2239,7 +2260,17 @@ img.onload=()=>requestAnimationFrame(frame);
     }
     if (t.dataset.rv && !bloq()) {
       const [id, pl] = t.dataset.rv.split("|"), x = ativos.find(a => a.id === id);
-      db.collection("docas_carregamentos").doc(id).update({ veiculo: (x.veiculo || "").split(",").map(s => s.trim()).filter(p => p && p !== pl).join(", "), removidos: F.arrayUnion(pl) }).catch(er => alert(er.message));
+      const b = db.batch();
+      b.update(db.collection("docas_carregamentos").doc(id), { veiculo: (x.veiculo || "").split(",").map(s => s.trim()).filter(p => p && p !== pl).join(", "), removidos: F.arrayUnion(pl) });
+      // lojas restantes (outras linhas onde a placa continua definida)
+      const restantes = ativos.filter(a => a.id !== id && veicAtivos(a).some(p => norm(p) === norm(pl)));
+      const v = filaMap[norm(pl)];
+      if (!restantes.length && v && v.status === "Em Doca") {
+        // sem nenhuma loja: volta pra fila de espera
+        b.update(db.collection("fila_patio").doc(v.id), { status: "Aguardando", filial: "-", doca: "-", conferente: "-", timestampChamada: F.delete(), chamadaConfirmadaEm: F.delete(), chamadaRecusadaEm: F.delete(), filialAuto: F.delete(), filialBase: F.delete(), filialManual: F.delete() });
+      }
+      // se ainda resta 1 loja (ou mais), permanece em doca como está
+      b.commit().catch(er => alert(er.message));
     }
     if (t.dataset.ret) {
       const x = hist.find(h => h.id === t.dataset.ret);
