@@ -1939,7 +1939,8 @@ img.onload=()=>requestAnimationFrame(frame);
   const fechaVp = () => vpBack.classList.remove("on");
   function abrirVeic(id, alvo) {
     const x = ativos.find(a => a.id === id); if (!x) return;
-    const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean), todos = Object.values(filaMap);
+    const recusou = p => { const v = filaMap[norm(p)]; return v && v.status === "Aguardando" && v.chamadaRecusadaEm && (!v.filial || v.filial === "-") && (!v.doca || v.doca === "-"); };
+    const vs = (x.veiculo || "").split(",").map(s => s.trim()).filter(Boolean).filter(p => !recusou(p)), todos = Object.values(filaMap);
     const der = todos.filter(v => v.status === "Em Doca" && x.filial && partes(v).includes(chave(x.filial)) && !(x.removidos || []).includes(v.placa)).map(v => v.placa);
     const livre = v => !vs.includes(v.placa) && !der.includes(v.placa), cub = p => cubTxt(p).replace(" · ", "");
     const it = (p, h) => `<button type="button" class="vp-it" data-vp="${esc(p)}">${h}</button>`;
