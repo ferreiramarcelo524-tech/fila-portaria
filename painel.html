@@ -447,21 +447,21 @@ function pessoa(px,py,passo,pele,maoX,maoY,esc){esc=esc||1;const s=Math.sin(pass
 const letras=[{ch:'C',tx:52},{ch:'D',tx:124},{ch:'8',tx:196},{ch:'4',tx:268}];
 const peles=['#e8b08a','#8a5a3b','#f2c9a0','#6e4525','#d99a68','#a06a42','#e8b08a','#7c4f2e'];
 let t0=performance.now();
-function frame(now){let t=Math.min((now-t0)/1000,16);
+function frame(now){let t=Math.min((now-t0)/1000,17);
  for(let sx=0;sx<1524;sx+=6){const amp=5*Math.pow(sx/1524,1.4);x.drawImage(bg,sx,0,6,381,sx,amp*Math.sin(sx/210-now/650),6,381)}
  x.fillStyle='#e30613';x.fillRect(52,34,120,7);
  x.fillStyle='#081937';x.fillRect(0,234,1524,50);x.fillStyle='#fff';
  for(let dx=20;dx<1524;dx+=96){x.beginPath();x.roundRect(dx,254,52,10,4);x.fill()}
  let tx;if(t<0.25)tx=545;else if(t<1.15){const p=(t-0.25)/0.9;tx=545+1015*p*p}else if(t<1.3)tx=-520;else if(t<2.9){const p=(t-1.3)/1.6;tx=-520+1065*ease(p)}else tx=545;
- const porta=clamp(clamp((t-3.1)/0.5,0,1)-clamp((t-14.8)/0.6,0,1),0,1);
+ const porta=clamp(clamp((t-3.1)/0.5,0,1)-clamp((t-15.6)/0.6,0,1),0,1);
  caminhao(tx,(t>0.25&&t<2.9)?Math.sin(now/55)*1.6:0,porta);
  const portaX=585,chao=288;
  // cada letra sai de dentro do bau, uma por vez, 3 ajudantes
- letras.forEach((L,i)=>{const ini=3.7+i*1.15,sai=0.65,ida=1.25,pulo=0.45,voltaIni=ini+sai+ida+pulo+0.2,volta=1.25;
+ letras.forEach((L,i)=>{const ini=3.7+i*0.7,sai=0.55,ida=1.0,pulo=0.45,voltaIni=ini+sai+ida+pulo+0.15,volta=1.1;
   const alvoX=L.tx+32;let cx=null,cy=chao,letraY=null,seg=false,esc=1,escP=1;
   if(t>=ini&&t<ini+sai){const p=ease((t-ini)/sai);cx=lerp(560,520,p);cy=lerp(232,chao,p);letraY=cy-58;seg=true;esc=1}
   else if(t>=ini+sai&&t<ini+sai+ida){const p=ease((t-ini-sai)/ida);cx=lerp(520,alvoX,p);letraY=chao-58;seg=true}
-  else if(t>=ini+sai+ida&&t<ini+sai+ida+pulo){const p=(t-ini-sai-ida)/pulo;cx=alvoX;cy=chao-Math.sin(p*Math.PI)*48;letraY=lerp(chao-58,122,ease(p));seg=p<0.85}
+  else if(t>=ini+sai+ida&&t<ini+sai+ida+pulo){const p=(t-ini-sai-ida)/pulo;cx=alvoX;cy=chao-Math.sin(p*Math.PI)*108;letraY=cy-58;if(p>0.5)letraY=122;seg=p<0.5}
   else if(t>=ini+sai+ida+pulo&&t<voltaIni){cx=alvoX;letraY=122}
   else if(t>=voltaIni&&t<voltaIni+volta){const p=ease((t-voltaIni)/volta);cx=lerp(alvoX,560,p);cy=lerp(chao,238,p*p);letraY=122;escP=lerp(1,.4,Math.max(0,(p-.55)/.45))}
   else if(t>=voltaIni+volta){letraY=122}
@@ -472,21 +472,22 @@ function frame(now){let t=Math.min((now-t0)/1000,16);
    pessoa(cx-58*escP,cy,now/85+i*2,peles[i%8],seg?lx-34:null,seg?ly:null,escP);
    pessoa(cx,cy+4,now/85+i*2+1.6,peles[(i+3)%8],seg?lx:null,seg?ly+26:null,escP);
    pessoa(cx+58*escP,cy,now/85+i*2+3.1,peles[(i+5)%8],seg?lx+34:null,seg?ly:null,escP);}});
- // frases: 3 ajudantes segurando a placa, pulam pra encaixar
- const frases=[{txt:'PORTARIA ELETRÔNICA',y:166,ini:8.6,font:'800 35px system-ui',cor:'#dbe7ff'},
-               {txt:'Controle de Pátio e Expedição · Marabá',y:204,ini:9.7,font:'500 28px system-ui',cor:'#fff'}];
- frases.forEach((f,i)=>{const sai=0.65,ida=1.3,pulo=0.45,voltaIni=f.ini+sai+ida+pulo+0.2,volta=1.25;
-  let cx=null,cy=chao,fy=null,seg=false,escP=1;
-  if(t>=f.ini&&t<f.ini+sai){const p=ease((t-f.ini)/sai);cx=lerp(560,520,p);cy=lerp(232,chao,p);fy=cy-52;seg=true}
-  else if(t>=f.ini+sai&&t<f.ini+sai+ida){const p=ease((t-f.ini-sai)/ida);cx=lerp(520,290,p);fy=chao-52;seg=true}
-  else if(t>=f.ini+sai+ida&&t<f.ini+sai+ida+pulo){const p=(t-f.ini-sai-ida)/pulo;cx=290;cy=chao-Math.sin(p*Math.PI)*30;fy=lerp(chao-52,f.y,ease(p));seg=p<0.85}
-  else if(t>=f.ini+sai+ida+pulo&&t<voltaIni){cx=290;fy=f.y}
-  else if(t>=voltaIni&&t<voltaIni+volta){const p=ease((t-voltaIni)/volta);cx=lerp(290,560,p);cy=lerp(chao,238,p*p);fy=f.y;escP=lerp(1,.4,Math.max(0,(p-.55)/.45))}
+ // frases menores: letra a letra, 1 ajudante por letra
+ const frases=[{txt:'PORTARIA ELETRÔNICA',y:166,ini:7.2,font:'800 35px system-ui',cor:'#dbe7ff',w:24},
+               {txt:'Controle de Pátio e Expedição · Marabá',y:204,ini:9.2,font:'500 28px system-ui',cor:'#fff',w:15.5}];
+ frases.forEach((f,fi)=>{[...f.txt].forEach((ch,ci)=>{if(ch===' ')return;
+  const ini=f.ini+ci*0.16,sai=0.55,ida=1.05,pulo=0.4,voltaIni=ini+sai+ida+pulo+0.15,volta=1.1;
+  const alvoX=52+ci*f.w+f.w/2;let cx=null,cy=chao,fy=null,seg=false,escP=1;
+  if(t>=ini&&t<ini+sai){const p=ease((t-ini)/sai);cx=lerp(560,520,p);cy=lerp(232,chao,p);fy=cy-52;seg=true}
+  else if(t>=ini+sai&&t<ini+sai+ida){const p=ease((t-ini-sai)/ida);cx=lerp(520,alvoX,p);fy=chao-52;seg=true}
+  else if(t>=ini+sai+ida&&t<ini+sai+ida+pulo){const p=(t-ini-sai-ida)/pulo;cx=alvoX;const alt=(chao-52)-f.y;cy=chao-Math.sin(p*Math.PI)*alt;fy=cy-52;if(p>0.5)fy=f.y;seg=p<0.5}
+  else if(t>=ini+sai+ida+pulo&&t<voltaIni){cx=alvoX;fy=f.y}
+  else if(t>=voltaIni&&t<voltaIni+volta){const p=ease((t-voltaIni)/volta);cx=lerp(alvoX,560,p);cy=lerp(chao,238,p*p);fy=f.y;escP=lerp(1,.4,Math.max(0,(p-.55)/.45))}
   else if(t>=voltaIni+volta){fy=f.y}
-  if(fy!==null){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=5;x.shadowOffsetY=2;
-   x.fillStyle=f.cor;x.font=f.font;x.fillText(f.txt,52,fy);x.restore()}
-  if(cx!==null){[-210,-70,70,210].forEach((off,k)=>{
-   pessoa(cx+off*escP,cy,now/85+k*2.1+i,peles[(i*3+k)%8],seg?cx+off+(k-1.5)*26:null,seg?fy-14:null,escP);});}});
+  if(fy!==null){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=4;x.shadowOffsetY=2;
+   x.fillStyle=f.cor;x.font=f.font;x.textAlign='center';x.fillText(ch,seg?cx:alvoX,fy);x.restore();x.textAlign='left'}
+  if(cx!==null)pessoa(cx,cy,now/80+ci*1.7,peles[(ci+fi*3)%8],seg?cx:null,seg?fy-12:null,escP);
+ });});
  requestAnimationFrame(frame);}
 bg.onload=()=>requestAnimationFrame(frame);
 
