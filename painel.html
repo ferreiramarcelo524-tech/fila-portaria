@@ -1247,7 +1247,7 @@ bg.onload=()=>requestAnimationFrame(frame);
                     `<button class="btn-action btn-call" data-op="chamar" data-id="${escHTML(v.id)}">Chamar Doca</button>` :
                     `<button class="btn-action btn-done" data-op="liberar" data-id="${escHTML(v.id)}">Liberar para Viagem</button>`;
                 
-                let btnEditar = v.status !== 'Aguardando' ? `<button class="btn-action btn-edit" data-op="editarRota" data-id="${escHTML(v.id)}">Edit Rota</button>` : '';
+                let btnEditar = '';
                 let btnCancelar = `<button class="btn-action btn-cancel" data-op="cancelar" data-id="${escHTML(v.id)}">Cancelar</button>`;
 
                 let posicaoTexto = '-';
@@ -2630,7 +2630,7 @@ bg.onload=()=>requestAnimationFrame(frame);
           }
         }
         const upd = { placa, motorista: val("ed-mot"), email: val("ed-email").toLowerCase() };
-        if (rota) { upd.filial = val("ed-filial") || "-"; upd.doca = val("ed-doca") || "-"; upd.conferente = val("ed-conf") || "-"; }
+        if (rota) { upd.filial = (val("ed-filial") || "-").toUpperCase(); upd.doca = (val("ed-doca") || "-").toUpperCase(); upd.conferente = val("ed-conf") || "-"; upd.filialManual = true; upd.filialAuto = firebase.firestore.FieldValue.delete(); upd.filialBase = firebase.firestore.FieldValue.delete(); }
         const b = db.batch(); b.update(ref, upd);
         if (placa !== d.placa) {
           const rs = await db.collection("docas_carregamentos").get(), tr = a => (a || []).map(p => p === d.placa ? placa : p);
