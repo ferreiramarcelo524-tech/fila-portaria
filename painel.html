@@ -4116,17 +4116,47 @@ bg.onload=()=>requestAnimationFrame(frame);
 <script>
 (function(){
   var btn=document.getElementById('btn-aviso-motoristas'); if(!btn) return;
-  btn.addEventListener('click', async function(){
-    if(!window.cd84ExigirAutorizado || !window.cd84ExigirAutorizado()) return;
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(4,12,30,.72);display:none;align-items:flex-start;justify-content:center;padding:60px 14px 14px';
+  ov.innerHTML='<div style="background:#fff;color:#172b4d;width:min(94vw,520px);max-height:82vh;overflow:auto;border-radius:16px;padding:18px">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.15rem">📢 Avisos aos motoristas</b>'
+   +'<button type="button" id="av-fechar" style="border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>'
+   +'<button type="button" id="av-novo" style="margin:12px 0;background:#00428a;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer">＋ Novo aviso</button>'
+   +'<div id="av-lista">Carregando…</div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.id==='av-fechar')ov.style.display='none'});
+  async function listar(){
+    var el=document.getElementById('av-lista');el.innerHTML='Carregando…';
+    try{
+      var snap=await db.collection('avisos_motoristas').orderBy('em','desc').limit(50).get();
+      if(snap.empty){el.innerHTML='<div style="color:#64748b;padding:10px 0">Nenhum aviso publicado.</div>';return}
+      el.innerHTML='';
+      snap.forEach(function(doc){var d=doc.data(),dt=new Date(d.em);
+        var item=document.createElement('div');
+        item.style.cssText='border-bottom:1px solid #e2e8f0;padding:12px 2px';
+        item.innerHTML='<b>'+esc(d.titulo)+'</b><div style="color:#64748b;font-size:.8rem">'+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div>'
+         +'<div style="margin-top:6px;white-space:pre-wrap;line-height:1.5">'+esc(d.mensagem)+'</div>'
+         +'<button type="button" style="margin-top:8px;background:#e30613;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer">🗑 Excluir</button>';
+        item.querySelector('button').addEventListener('click',async function(){
+          if(!confirm('Excluir este aviso? Ele some do sino dos motoristas.'))return;
+          try{await db.collection('avisos_motoristas').doc(doc.id).delete();listar()}
+          catch(e){alert('Erro ao excluir: '+e.message)}});
+        el.appendChild(item);});
+    }catch(e){el.innerHTML='Erro ao carregar: '+esc(e.message)}
+  }
+  document.getElementById('av-novo').addEventListener('click',async function(){
     var r=await window.cd84Form({title:"📢 Novo aviso aos motoristas",fields:[
       {id:"t",label:"Título",required:1,max:80},
       {id:"m",label:"Mensagem",required:1,max:600}],ok:"Publicar"});
-    if(!r) return;
-    try{
-      await db.collection("avisos_motoristas").add({titulo:r.t,mensagem:r.m,em:Date.now()});
-      alert("✅ Aviso publicado no sino dos motoristas.");
-    }catch(e){alert("Erro ao publicar aviso: "+e.message)}
+    if(!r)return;
+    try{await db.collection('avisos_motoristas').add({titulo:r.t,mensagem:r.m,em:Date.now()});listar()}
+    catch(e){alert('Erro ao publicar aviso: '+e.message)}
   });
+  btn.textContent='📢 Avisos';
+  btn.addEventListener('click',function(){
+    if(!window.cd84ExigirAutorizado||!window.cd84ExigirAutorizado())return;
+    ov.style.display='flex';listar();});
 })();
 </script>
 </body>
