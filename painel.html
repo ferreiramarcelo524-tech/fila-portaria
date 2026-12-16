@@ -2827,17 +2827,16 @@ img.onload=()=>requestAnimationFrame(frame);
     } catch (e) { histPedidos = []; }
   }
   function detectarRepetidos() {
+    // So acusa se o pedido estiver 100% identico a um anterior (mesmos
+    // itens, mesmos codigos e quantidades, mesma quantidade de itens).
+    // Item igual isolado NAO alerta: lojas diferentes pedem o mesmo
+    // item com a mesma quantidade legitimamente.
     repetidos = {};
     if (!histCarregado || !currentItems.length) return [];
-    const achados = [];
-    currentItems.forEach((it, idx) => {
-      const q = parseInt(it.qty, 10) || 0;
-      for (const ped of histPedidos) {
-        const igual = (ped.itens || []).find(x => x.code === it.code && (parseInt(x.qty,10)||0) === q);
-        if (igual) { repetidos[idx] = ped.em; achados.push({ idx, code: it.code, desc: it.desc, qty: it.qty, em: ped.em }); break; }
-      }
-    });
-    return achados;
+    const sigAtual = sigPedido(currentItems);
+    const ped = histPedidos.find(x => (x.itens || []).length === currentItems.length && sigPedido(x.itens) === sigAtual);
+    if (!ped) return [];
+    return currentItems.map((it, idx) => { repetidos[idx] = ped.em; return { idx, code: it.code, desc: it.desc, qty: it.qty, em: ped.em }; });
   }
   function caixaDuplicidade() {
     let box = document.getElementById('dupAlertBox');
@@ -2853,10 +2852,9 @@ img.onload=()=>requestAnimationFrame(frame);
     const achados = detectarRepetidos();
     const box = caixaDuplicidade();
     if (!achados.length) { box.classList.remove('show'); box.innerHTML = ''; return achados; }
-    const inteiro = achados.length === currentItems.length;
     const quando = em => new Date(em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
-    box.innerHTML = '<strong>' + (inteiro ? '🚨 Pedido repetido!' : '⚠️ Itens repetidos!') + '</strong> ' +
-      achados.length + (achados.length === 1 ? ' item igual' : ' itens iguais') + ' (código + quantidade) a pedido já feito nos últimos ' + diasHist() + ' dias:' +
+    box.innerHTML = '<strong>🚨 Pedido repetido!</strong> Este pedido está 100% idêntico (' +
+      achados.length + (achados.length === 1 ? ' item' : ' itens') + ', mesmos códigos e quantidades) a pedido já feito nos últimos ' + diasHist() + ' dias:' +
       '<ul style="margin:6px 0 0 18px">' + achados.map(a => '<li>' + h(a.code) + ' — ' + h(a.desc || '') + ' × ' + h(a.qty) + ' <small>(pedido de ' + quando(a.em) + ')</small></li>').join('') + '</ul>';
     box.classList.add('show');
     if (comSom) beepDuplicidade();
@@ -3365,7 +3363,7 @@ img.onload=()=>requestAnimationFrame(frame);
     const outText = document.getElementById('outputArea').textContent;
     if(!currentItems.length) return;
     const achados = verificarDuplicidade(false);
-    if (achados.length && !confirm('⚠️ Este pedido tem ' + achados.length + (achados.length === 1 ? ' item repetido' : ' itens repetidos') + ' (código + quantidade) de pedido já feito nos últimos ' + diasHist() + ' dias.\n\nCopiar mesmo assim?')) return;
+    if (achados.length && !confirm('🚨 Este pedido está 100% idêntico a um pedido já feito nos últimos ' + diasHist() + ' dias.\n\nCopiar mesmo assim?')) return;
     navigator.clipboard.writeText(outText).then(() => {
       salvarHistorico();
       const btn = document.getElementById('copyBtn');
