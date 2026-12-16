@@ -484,6 +484,7 @@ img.onload=()=>requestAnimationFrame(frame);
         <button type="button" class="tab-btn" id="btn-tab-estatisticas" onclick="mudarAbaPainel('estatisticas')">Estatísticas</button>
         <button type="button" class="tab-btn" id="btn-tab-financeiro" onclick="mudarAbaPainel('financeiro')">Financeiro</button>
         <button type="button" class="tab-btn hidden" id="btn-tab-usuarios" onclick="mudarAbaPainel('usuarios')">Usuários autorizados</button>
+        <button type="button" class="tab-btn hidden" id="btn-uso-firebase" style="order:98;font-size:.78rem;font-weight:500;opacity:.7;padding:8px 14px" title="Abre o uso do Firestore no console do Firebase (leituras/gravações do dia)" onclick="window.open('https://console.firebase.google.com/project/expedicao-antifraud/firestore/usage','_blank')">📈 Uso Firebase ↗</button>
     </div>
 
     <div id="ua-aviso" class="ua-aviso hidden" role="alert"></div>
@@ -1537,6 +1538,7 @@ img.onload=()=>requestAnimationFrame(frame);
     const mbUsr = $("mb-usr");
     if (mbUsr) mbUsr.textContent = estado === "visitante" ? "Visualização (Visitante)" : email;
     if (btnAba) btnAba.classList.toggle("hidden", !window.cd84Autorizado);
+    const btnUso = $("btn-uso-firebase"); if (btnUso) btnUso.classList.toggle("hidden", !window.cd84Autorizado);
     if (!window.cd84Autorizado) {
       const sec = $("tab-usuarios");
       if (sec && sec.classList.contains("ativo") && typeof mudarAbaPainel === "function") mudarAbaPainel("operacao");
