@@ -517,6 +517,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         <button type="button" class="tab-btn" id="btn-tab-estatisticas" onclick="mudarAbaPainel('estatisticas')">Estatísticas</button>
         <button type="button" class="tab-btn" id="btn-tab-financeiro" onclick="mudarAbaPainel('financeiro')">Financeiro</button>
         <button type="button" class="tab-btn hidden" id="btn-tab-usuarios" onclick="mudarAbaPainel('usuarios')">Usuários autorizados</button>
+        <button type="button" class="tab-btn hidden" id="btn-aviso-motoristas" style="order:97;font-size:.78rem;font-weight:500;opacity:.7;padding:8px 14px" title="Publicar aviso no sino do app dos motoristas">📢 Novo aviso</button>
         <button type="button" class="tab-btn hidden" id="btn-uso-firebase" style="order:98;font-size:.78rem;font-weight:500;opacity:.7;padding:8px 14px" title="Abre o uso do Firestore no console do Firebase (leituras/gravações do dia)" onclick="window.open('https://console.firebase.google.com/project/expedicao-antifraud/firestore/usage','_blank')">📈 Uso Firebase ↗</button>
     </div>
 
@@ -1572,6 +1573,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (mbUsr) mbUsr.textContent = estado === "visitante" ? "Visualização (Visitante)" : email;
     if (btnAba) btnAba.classList.toggle("hidden", !window.cd84Autorizado);
     const btnUso = $("btn-uso-firebase"); if (btnUso) btnUso.classList.toggle("hidden", !window.cd84Autorizado);
+    const btnAv = $("btn-aviso-motoristas"); if (btnAv) btnAv.classList.toggle("hidden", !window.cd84Autorizado);
     if (!window.cd84Autorizado) {
       const sec = $("tab-usuarios");
       if (sec && sec.classList.contains("ativo") && typeof mudarAbaPainel === "function") mudarAbaPainel("operacao");
@@ -4108,6 +4110,23 @@ bg.onload=()=>requestAnimationFrame(frame);
   } catch (e) {
     console.error("Avisos do motorista indisponíveis:", e);
   }
+})();
+</script>
+
+<script>
+(function(){
+  var btn=document.getElementById('btn-aviso-motoristas'); if(!btn) return;
+  btn.addEventListener('click', async function(){
+    if(!window.cd84ExigirAutorizado || !window.cd84ExigirAutorizado()) return;
+    var r=await window.cd84Form({title:"📢 Novo aviso aos motoristas",fields:[
+      {id:"t",label:"Título",required:1,max:80},
+      {id:"m",label:"Mensagem",required:1,max:600}],ok:"Publicar"});
+    if(!r) return;
+    try{
+      await db.collection("avisos_motoristas").add({titulo:r.t,mensagem:r.m,em:Date.now()});
+      alert("✅ Aviso publicado no sino dos motoristas.");
+    }catch(e){alert("Erro ao publicar aviso: "+e.message)}
+  });
 })();
 </script>
 </body>
