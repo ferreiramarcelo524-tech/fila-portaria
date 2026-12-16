@@ -1102,14 +1102,14 @@ function iniciarListenerHistorico(){
 <script>
 (function(){
   var css=document.createElement('style');
-  css.textContent='#sino-avisos{position:fixed;top:12px;right:12px;z-index:9998;width:48px;height:48px;border-radius:50%;border:none;background:#00428a;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}'
+  css.textContent='#sino-avisos{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}#sino-avisos svg{width:24px;height:24px}'
    +'#sino-badge{position:absolute;top:-4px;right:-4px;background:#e30613;color:#fff;font-size:12px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 5px}'
    +'#sino-painel{position:fixed;inset:0;z-index:9999;background:rgba(4,12,30,.72);display:none;align-items:flex-start;justify-content:center;padding:70px 14px 14px}'
    +'#sino-caixa{background:#fff;color:#172b4d;width:min(94vw,440px);max-height:78vh;overflow:auto;border-radius:16px;padding:18px}'
    +'.sino-item{border-bottom:1px solid #e2e8f0;padding:12px 2px}.sino-item b{font-size:1.02rem}.sino-data{color:#64748b;font-size:.8rem;margin-top:2px}.sino-msg{margin-top:6px;line-height:1.5;white-space:pre-wrap}';
   document.head.appendChild(css);
   var btn=document.createElement('button');btn.id='sino-avisos';btn.type='button';btn.title='Avisos';
-  btn.innerHTML='🔔<span id="sino-badge"></span>';document.body.appendChild(btn);
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="sino-badge"></span>';(function coloca(){var sair=document.getElementById('ax-out');if(sair&&sair.parentNode){sair.parentNode.insertBefore(btn,sair)}else setTimeout(coloca,400)})();
   var painel=document.createElement('div');painel.id='sino-painel';
   painel.innerHTML='<div id="sino-caixa"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.15rem">🔔 Avisos</b><button type="button" id="sino-fechar" style="border:none;background:none;font-size:20px;cursor:pointer">✕</button></div><div id="sino-lista">Carregando…</div></div>';
   document.body.appendChild(painel);
