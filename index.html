@@ -1102,7 +1102,7 @@ function iniciarListenerHistorico(){
 <script>
 (function(){
   var css=document.createElement('style');
-  css.textContent='#sino-avisos{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}#sino-avisos svg{width:24px;height:24px}'
+  css.textContent='#sino-avisos{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}#sino-avisos svg{width:30px;height:30px}'
    +'#sino-badge{position:absolute;top:-4px;right:-4px;background:#e30613;color:#fff;font-size:12px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 5px}'
    +'#sino-painel{position:fixed;inset:0;z-index:9999;background:rgba(4,12,30,.72);display:none;align-items:flex-start;justify-content:center;padding:70px 14px 14px}'
    +'#sino-caixa{background:#fff;color:#172b4d;width:min(94vw,440px);max-height:78vh;overflow:auto;border-radius:16px;padding:18px}'
@@ -1113,7 +1113,7 @@ function iniciarListenerHistorico(){
   var painel=document.createElement('div');painel.id='sino-painel';
   painel.innerHTML='<div id="sino-caixa"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.15rem">🔔 Avisos</b><button type="button" id="sino-fechar" style="border:none;background:none;font-size:20px;cursor:pointer">✕</button></div><div id="sino-lista">Carregando…</div></div>';
   document.body.appendChild(painel);
-  var avisos=[];
+  var avisos=[],primeira=true,ultimoEm=0;
   function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function lidoAte(){return Number(localStorage.getItem('cd84_avisos_lido_ate')||0)}
   function badge(){var n=avisos.filter(function(a){return a.em>lidoAte()}).length;
@@ -1130,6 +1130,16 @@ function iniciarListenerHistorico(){
       var limite=Date.now()-30*24*3600*1000;avisos=[];
       snap.forEach(function(doc){var d=doc.data();if(d.em>limite)avisos.push(d)});
       badge();if(painel.style.display==='flex')render();
+      var novo=avisos.length?avisos[0].em:0;
+      if(!primeira&&novo>ultimoEm&&novo>lidoAte()){try{
+        var AC=window.AudioContext||window.webkitAudioContext;var ctx=new AC();
+        [880,1174].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();
+          o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.18,ctx.currentTime+i*.22);
+          g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.22+.2);
+          o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.22);o.stop(ctx.currentTime+i*.22+.22);});
+        if(navigator.vibrate)navigator.vibrate(200);
+      }catch(e){}}
+      primeira=false;ultimoEm=novo;
     },function(){});
   }catch(e){}}
   if(typeof db!=='undefined')ouvir();else window.addEventListener('load',ouvir);
