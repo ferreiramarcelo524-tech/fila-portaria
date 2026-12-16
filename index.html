@@ -1098,5 +1098,42 @@ function iniciarListenerHistorico(){
   });
 })();
 </script>
+
+<script>
+(function(){
+  var css=document.createElement('style');
+  css.textContent='#sino-avisos{position:fixed;top:12px;right:12px;z-index:9998;width:48px;height:48px;border-radius:50%;border:none;background:#00428a;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}'
+   +'#sino-badge{position:absolute;top:-4px;right:-4px;background:#e30613;color:#fff;font-size:12px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 5px}'
+   +'#sino-painel{position:fixed;inset:0;z-index:9999;background:rgba(4,12,30,.72);display:none;align-items:flex-start;justify-content:center;padding:70px 14px 14px}'
+   +'#sino-caixa{background:#fff;color:#172b4d;width:min(94vw,440px);max-height:78vh;overflow:auto;border-radius:16px;padding:18px}'
+   +'.sino-item{border-bottom:1px solid #e2e8f0;padding:12px 2px}.sino-item b{font-size:1.02rem}.sino-data{color:#64748b;font-size:.8rem;margin-top:2px}.sino-msg{margin-top:6px;line-height:1.5;white-space:pre-wrap}';
+  document.head.appendChild(css);
+  var btn=document.createElement('button');btn.id='sino-avisos';btn.type='button';btn.title='Avisos';
+  btn.innerHTML='🔔<span id="sino-badge"></span>';document.body.appendChild(btn);
+  var painel=document.createElement('div');painel.id='sino-painel';
+  painel.innerHTML='<div id="sino-caixa"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.15rem">🔔 Avisos</b><button type="button" id="sino-fechar" style="border:none;background:none;font-size:20px;cursor:pointer">✕</button></div><div id="sino-lista">Carregando…</div></div>';
+  document.body.appendChild(painel);
+  var avisos=[];
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function lidoAte(){return Number(localStorage.getItem('cd84_avisos_lido_ate')||0)}
+  function badge(){var n=avisos.filter(function(a){return a.em>lidoAte()}).length;
+    var b=document.getElementById('sino-badge');b.textContent=n;b.style.display=n?'flex':'none';}
+  function render(){var el=document.getElementById('sino-lista');
+    if(!avisos.length){el.innerHTML='<div style="padding:16px 2px;color:#64748b">Nenhum aviso por enquanto.</div>';return}
+    el.innerHTML=avisos.map(function(a){var d=new Date(a.em);
+      return '<div class="sino-item"><b>'+esc(a.titulo)+'</b><div class="sino-data">'+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="sino-msg">'+esc(a.mensagem)+'</div></div>'}).join('');}
+  btn.addEventListener('click',function(){painel.style.display='flex';render();
+    if(avisos.length)localStorage.setItem('cd84_avisos_lido_ate',String(avisos[0].em));badge();});
+  painel.addEventListener('click',function(e){if(e.target===painel||e.target.id==='sino-fechar')painel.style.display='none'});
+  function ouvir(){try{
+    db.collection('avisos_motoristas').orderBy('em','desc').limit(30).onSnapshot(function(snap){
+      var limite=Date.now()-30*24*3600*1000;avisos=[];
+      snap.forEach(function(doc){var d=doc.data();if(d.em>limite)avisos.push(d)});
+      badge();if(painel.style.display==='flex')render();
+    },function(){});
+  }catch(e){}}
+  if(typeof db!=='undefined')ouvir();else window.addEventListener('load',ouvir);
+})();
+</script>
 </body>
 </html>
