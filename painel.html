@@ -2798,6 +2798,90 @@ img.onload=()=>requestAnimationFrame(frame);
     }).catch(() => {});
   }
 
+  /* ===== Alerta de duplicidade de pedidos (2026-12-16) =====
+     Historico no Firestore (pedidos_historico): cada pedido COPIADO
+     fica guardado pelo periodo configurado (padrao 7 dias). Ao
+     processar planilha ou colagem manual, itens com mesmo codigo E
+     mesma quantidade de um pedido do periodo disparam alerta visual
+     + sonoro e destaque na linha. Nao bloqueia: copiar com repetidos
+     pede confirmacao. */
+  let histPedidos = [], histCarregado = false, repetidos = {}, ultimoSalvo = { sig: "", em: 0 };
+  const diasHist = () => { const d = parseInt(localStorage.getItem('cd84_hist_pedidos_dias') || '7', 10); return [1,3,7,15,30].includes(d) ? d : 7; };
+  const sigPedido = itens => itens.map(i => i.code + 'x' + (parseInt(i.qty,10)||0)).sort().join('|');
+  function beepDuplicidade() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ctx = beepDuplicidade.ctx || (beepDuplicidade.ctx = new AC());
+      if (ctx.state === 'suspended') ctx.resume();
+      [880, 659].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.22); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.2); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.22); o.stop(ctx.currentTime + i * 0.22 + 0.21); });
+    } catch (e) {}
+  }
+  async function carregarHistorico() {
+    try {
+      const corte = Date.now() - diasHist() * 864e5;
+      const snap = await db.collection('pedidos_historico').where('em', '>=', corte).get();
+      histPedidos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => b.em - a.em);
+      histCarregado = true;
+      // limpeza oportunista do que passou do periodo (so autorizado)
+      if (logadoSilencioso()) db.collection('pedidos_historico').where('em', '<', corte).get().then(v => v.docs.forEach(d => d.ref.delete().catch(()=>{}))).catch(()=>{});
+    } catch (e) { histPedidos = []; }
+  }
+  function detectarRepetidos() {
+    repetidos = {};
+    if (!histCarregado || !currentItems.length) return [];
+    const achados = [];
+    currentItems.forEach((it, idx) => {
+      const q = parseInt(it.qty, 10) || 0;
+      for (const ped of histPedidos) {
+        const igual = (ped.itens || []).find(x => x.code === it.code && (parseInt(x.qty,10)||0) === q);
+        if (igual) { repetidos[idx] = ped.em; achados.push({ idx, code: it.code, desc: it.desc, qty: it.qty, em: ped.em }); break; }
+      }
+    });
+    return achados;
+  }
+  function caixaDuplicidade() {
+    let box = document.getElementById('dupAlertBox');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'dupAlertBox'; box.className = 'cv-alert';
+      box.style.cssText = 'background:#fef2f2;border:1px solid #dc2626;color:#991b1b;';
+      const ref = document.getElementById('pairAlertBox');
+      if (ref && ref.parentNode) ref.parentNode.insertBefore(box, ref.nextSibling);
+    }
+    return box;
+  }
+  function verificarDuplicidade(comSom) {
+    const achados = detectarRepetidos();
+    const box = caixaDuplicidade();
+    if (!achados.length) { box.classList.remove('show'); box.innerHTML = ''; return achados; }
+    const inteiro = achados.length === currentItems.length;
+    const quando = em => new Date(em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    box.innerHTML = '<strong>' + (inteiro ? '🚨 Pedido repetido!' : '⚠️ Itens repetidos!') + '</strong> ' +
+      achados.length + (achados.length === 1 ? ' item igual' : ' itens iguais') + ' (código + quantidade) a pedido já feito nos últimos ' + diasHist() + ' dias:' +
+      '<ul style="margin:6px 0 0 18px">' + achados.map(a => '<li>' + h(a.code) + ' — ' + h(a.desc || '') + ' × ' + h(a.qty) + ' <small>(pedido de ' + quando(a.em) + ')</small></li>').join('') + '</ul>';
+    box.classList.add('show');
+    if (comSom) beepDuplicidade();
+    return achados;
+  }
+  async function salvarHistorico() {
+    if (!currentItems.length || !logadoSilencioso()) return;
+    const sig = sigPedido(currentItems);
+    if (sig === ultimoSalvo.sig && Date.now() - ultimoSalvo.em < 10 * 60e3) return; // copiar de novo nao duplica o historico
+    ultimoSalvo = { sig, em: Date.now() };
+    const doc = { em: Date.now(), itens: currentItems.map(i => ({ code: i.code, qty: i.qty, desc: i.desc || '' })) };
+    try { const ref = await db.collection('pedidos_historico').add(doc); histPedidos.unshift({ id: ref.id, ...doc }); histCarregado = true; } catch (e) {}
+  }
+  // seletor do periodo, ao lado do botao Copiar
+  (function () {
+    const copyBtn = document.getElementById('copyBtn'); if (!copyBtn || document.getElementById('histDiasSel')) return;
+    const wrap = document.createElement('span');
+    wrap.style.cssText = 'font-size:12px;color:#64748b;margin-right:8px;';
+    wrap.innerHTML = '🛡️ Anti-duplicidade: guardar <select id="histDiasSel" style="font-size:12px;padding:2px;">' +
+      [1,3,7,15,30].map(d => '<option value="' + d + '"' + (d === diasHist() ? ' selected' : '') + '>' + d + (d === 1 ? ' dia' : ' dias') + '</option>').join('') + '</select>';
+    copyBtn.parentNode.insertBefore(wrap, copyBtn);
+    wrap.querySelector('select').onchange = async e => { localStorage.setItem('cd84_hist_pedidos_dias', e.target.value); await carregarHistorico(); verificarDuplicidade(false); renderTable(); };
+  })();
+  carregarHistorico();
+
   function cadastrarPar() {
     if (!logado()) return;
     const codigoA = document.getElementById('parCodigoA').value.trim();
@@ -3104,6 +3188,8 @@ img.onload=()=>requestAnimationFrame(frame);
     currentItems = allItems;
     
     let notificacoesCorrecao = aplicarCorrecaoItensCasados();
+    if (!histCarregado) await carregarHistorico();
+    verificarDuplicidade(true);
     renderTable();
 
     if(notificacoesCorrecao.length > 0) {
@@ -3203,13 +3289,17 @@ img.onload=()=>requestAnimationFrame(frame);
       let isAutoCorrected = it.autoCorrected === true;
       
       let rowClass = '';
-      if (isAutoCorrected) rowClass = 'cv-ac';
+      if (repetidos[idx]) rowClass = 'cv-dup';
+      else if (isAutoCorrected) rowClass = 'cv-ac';
       else if (isDup) rowClass = 'cv-dup';
       else if (isPairWarn) rowClass = 'cv-pm';
 
       let descHtml = `<div class="cv-edit" contenteditable="true" onblur="cv.editItem(${idx}, 'desc', this.innerText)">${h(it.desc)}</div>`;
       if (isAutoCorrected) {
         descHtml += `<span class="cv-auto">⚡ ${h(it.correctionType || 'Auto-corrigido')}</span>`;
+      }
+      if (repetidos[idx]) {
+        descHtml += `<span class="cv-auto" style="background:#dc2626;color:#fff;">↩ repetido</span>`;
       }
 
       html += `<tr class="${rowClass}">
@@ -3233,11 +3323,13 @@ img.onload=()=>requestAnimationFrame(frame);
       val = pad2(val);
     }
     currentItems[idx][field] = val;
+    verificarDuplicidade(false);
     renderTable();
   }
 
   function removerItem(idx) {
     currentItems.splice(idx, 1);
+    verificarDuplicidade(false);
     renderTable();
   }
 
@@ -3272,7 +3364,10 @@ img.onload=()=>requestAnimationFrame(frame);
   function copiarResultado() {
     const outText = document.getElementById('outputArea').textContent;
     if(!currentItems.length) return;
+    const achados = verificarDuplicidade(false);
+    if (achados.length && !confirm('⚠️ Este pedido tem ' + achados.length + (achados.length === 1 ? ' item repetido' : ' itens repetidos') + ' (código + quantidade) de pedido já feito nos últimos ' + diasHist() + ' dias.\n\nCopiar mesmo assim?')) return;
     navigator.clipboard.writeText(outText).then(() => {
+      salvarHistorico();
       const btn = document.getElementById('copyBtn');
       const oldText = btn.textContent;
       btn.textContent = '✓ Copiado!';
