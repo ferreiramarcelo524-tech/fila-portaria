@@ -3,13 +3,13 @@
    Ajuste a intensidade nestas variáveis. Colocar DEPOIS dos outros <style>. */
 :root{--gl-blur:22px;--gl-sat:180%;--gl-fill:rgba(255,255,255,.36);--gl-hi:rgba(255,255,255,.55);--gl-lo:rgba(255,255,255,.06);--gl-edge:rgba(255,255,255,.60);--gl-shade:rgba(0,0,0,.10);--gl-shadow:rgba(20,40,100,.18)}
 html[data-tema="dark"]{--gl-fill:rgba(255,255,255,.08);--gl-hi:rgba(255,255,255,.20);--gl-lo:rgba(255,255,255,.02);--gl-edge:rgba(255,255,255,.20);--gl-shade:rgba(0,0,0,.35);--gl-shadow:rgba(0,0,0,.45)}
-@media(prefers-color-scheme:dark){html.mobile:not([data-tema="light"]){--gl-fill:rgba(255,255,255,.08);--gl-hi:rgba(255,255,255,.20);--gl-lo:rgba(255,255,255,.02);--gl-edge:rgba(255,255,255,.20);--gl-shade:rgba(0,0,0,.35);--gl-shadow:rgba(0,0,0,.45)}}
+@media(prefers-color-scheme:dark){html:not([data-tema="light"]){--gl-fill:rgba(255,255,255,.08);--gl-hi:rgba(255,255,255,.20);--gl-lo:rgba(255,255,255,.02);--gl-edge:rgba(255,255,255,.20);--gl-shade:rgba(0,0,0,.35);--gl-shadow:rgba(0,0,0,.45)}}
 
 /* barras: quase opacas por padrão; viram vidro só onde o navegador suporta backdrop-filter */
 :root{--gl-bar:rgba(255,255,255,.90)}html[data-tema="dark"]{--gl-bar:rgba(20,30,56,.94)}
 @supports (-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px)){
   :root{--gl-bar:rgba(255,255,255,.34)}html[data-tema="dark"]{--gl-bar:rgba(20,30,56,.42)}
-  @media(prefers-color-scheme:dark){html.mobile:not([data-tema="light"]){--gl-bar:rgba(20,30,56,.42)}}
+  @media(prefers-color-scheme:dark){html:not([data-tema="light"]){--gl-bar:rgba(13,22,44,.88)}}
 }
 
 /* ---------- BARRAS: menu principal, sub-abas, topo, barra do app e resumo do mobile ---------- */
