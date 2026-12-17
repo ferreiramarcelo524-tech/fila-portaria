@@ -843,6 +843,10 @@ function iniciarListenerHistorico(){
       // (ex.: definiu a 2ª loja): atualiza o MESMO alerta, sem segundo aviso
       else if (v && v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm && (!(v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId) || alteracaoInicial(v)) && $("ax-call").classList.contains("on") && chamadaAssinatura !== [v.doca || "-", v.filial || "-", v.conferente || "-"].join("|")) { chamado(v, true); }
       else if (v && v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && !alteracaoInicial(v) && alteracaoMostrada !== v.alteracaoPendente.id) { alteracaoMostrada = v.alteracaoPendente.id; chamadoAlteracao(v); }
+      else if (pendente && !$("ax-call").classList.contains("on")) {
+        if (v.status === "Em Doca" && !v.chamadaConfirmadaEm && !v.chamadaRecusadaEm) { chamadaMostrada = v.timestampChamada || 1; chamado(v); }
+        else if (v.status === "Em Doca" && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId && !alteracaoInicial(v)) { alteracaoMostrada = v.alteracaoPendente.id; chamadoAlteracao(v); }
+      }
       if (prev && cur && prev.placa === cur.placa) {
         if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
         else if (prev.status === "Aguardando" && cur.status === "Em Doca") chamado(v);
