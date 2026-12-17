@@ -2158,7 +2158,8 @@ bg.onload=()=>requestAnimationFrame(frame);
     }
 
     const motorista = (vFila && vFila.motorista) ? esc(vFila.motorista) : "_________________________";
-    const docaFisica = (vFila && vFila.doca && vFila.doca !== "-") ? esc(fmtDoca(vFila.doca)) : "__________"; // CORREÇÃO IMPRESSÃO: "DOCA DO CAMINHÃO" sem zero à esquerda, conforme PDF ("DOCA 7")
+    const docaBruta = vFila ? ((vFila.doca && vFila.doca !== "-") ? vFila.doca : (vFila.vrDoca && vFila.vrDoca !== "-" ? vFila.vrDoca : "")) : "";
+    const docaFisica = docaBruta ? esc(fmtDoca(docaBruta)) : "__________"; // CORREÇÃO IMPRESSÃO: "DOCA DO CAMINHÃO" sem zero à esquerda, conforme PDF ("DOCA 7")
     const dataFmt = ((x.data || iso(new Date())).split("-").reverse().join("/"));
 
     // CORREÇÃO IMPRESSÃO v3: "DOCA DO CAMINHÃO" saiu da linha do título e vai na primeira linha de tipo, alinhada à direita, conforme PDF v3.
