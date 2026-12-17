@@ -1406,7 +1406,7 @@ bg.onload=()=>requestAnimationFrame(frame);
             .catch(err => alert("Erro ao salvar: Permissão Negada."));
             return;
         }
-        db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaDoca: firebase.firestore.FieldValue.delete(), chamadaRecusadaFilial: firebase.firestore.FieldValue.delete() })
+        db.collection("fila_patio").doc(id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaDoca: firebase.firestore.FieldValue.delete(), chamadaRecusadaFilial: firebase.firestore.FieldValue.delete(), alteracaoPendente: firebase.firestore.FieldValue.delete(), alteracaoConfirmadaEm: firebase.firestore.FieldValue.delete(), alteracaoConfirmadaId: firebase.firestore.FieldValue.delete() })
         .catch(err => alert("Erro ao salvar: Permissão Negada."));
     };
 
@@ -1908,6 +1908,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         }
         const antes = filaMap[norm(v.placa)];
         if (!antes || antes.status !== "Em Doca" || v.status !== "Em Doca") return;
+        if (!v.chamadaConfirmadaEm && !v.chamadaRecusadaEm) return; // chamada sem resposta: rota nova so atualiza o alerta de chamada
         const itens = [];
         if ((antes.doca || "-") !== (v.doca || "-")) itens.push("Doca: " + (antes.doca || "-") + " → " + (v.doca || "-"));
         const fAntes = String(antes.filial || "").split("/").map(t => t.trim()).filter(t => t && t !== "-");
@@ -2004,7 +2005,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       if (!r) return;
       try {
         if (window.cd84RetornoRapido && window.cd84RetornoRapido(r.f)) await db.collection("fila_patio").doc(v.id).update({ viagemRapidaAtiva: true, vrFilial: r.f, vrDoca: r.d, vrConferente: r.c, vrChamadaEm: Date.now(), vrConfirmadaEm: F.delete(), vrRecusadaEm: F.delete() });
-        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaDoca: firebase.firestore.FieldValue.delete(), chamadaRecusadaFilial: firebase.firestore.FieldValue.delete() });
+        else await db.collection("fila_patio").doc(v.id).update({ status: "Em Doca", filial: r.f, doca: r.d, conferente: r.c, timestampChamada: Date.now(), chamadaConfirmadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaEm: firebase.firestore.FieldValue.delete(), chamadaRecusadaDoca: firebase.firestore.FieldValue.delete(), chamadaRecusadaFilial: firebase.firestore.FieldValue.delete(), alteracaoPendente: firebase.firestore.FieldValue.delete(), alteracaoConfirmadaEm: firebase.firestore.FieldValue.delete(), alteracaoConfirmadaId: firebase.firestore.FieldValue.delete() });
       }
       catch (er) { alert("Erro ao chamar o veículo: " + er.message); return; }
     }
