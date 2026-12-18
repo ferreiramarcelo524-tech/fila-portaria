@@ -2232,6 +2232,13 @@ bg.onload=()=>requestAnimationFrame(frame);
           const de=ordemAtual.findIndex(a=>a.id===dragId), para=ordemAtual.findIndex(a=>a.id===el.dataset.drag);
           if(de<0||para<0||ordemAtual[de].tipo!==ordemAtual[para].tipo)return;
           const [mov]=ordemAtual.splice(de,1);ordemAtual.splice(para,0,mov);
+          // eletro segue as posicoes do abastecimento (mesma cidade)
+          const cidade=f=>String(f||"").replace(/^\d+\s*-\s*/,"").trim().toUpperCase();
+          const ab=ordemAtual.filter(a=>(a.tipo||"").toUpperCase()==="ABASTECIMENTO");
+          const pos={};ab.forEach((a,i)=>pos[cidade(a.filial)]=i);
+          const el=ordemAtual.filter(a=>(a.tipo||"").toUpperCase()==="ELETRO").sort((a,b)=>(pos[cidade(a.filial)]??99)-(pos[cidade(b.filial)]??99));
+          const outros=ordemAtual.filter(a=>!["ABASTECIMENTO","ELETRO"].includes((a.tipo||"").toUpperCase()));
+          ordemAtual=[...ab,...el,...outros];
           Object.keys(gruposOrd).forEach(tp=>gruposOrd[tp]=ordemAtual.filter(a=>(a.tipo||"ABASTECIMENTO").toUpperCase()===tp));
           desenhaOrdem();
         });
