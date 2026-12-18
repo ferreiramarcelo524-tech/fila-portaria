@@ -516,12 +516,13 @@ function iniciarListenerFila(){
    if(ehMinhaViagem)minhaPosicao=idx+1;
    const item=document.createElement('div');
    item.className='fila-item'+(ehMinhaViagem?' minha-viagem':'');
+   const vrBadge=v.viagemRapidaAtiva&&v.vrChamadaEm&&(Date.now()-v.vrChamadaEm<12*60*60*1000);
    item.innerHTML=`
     <div style="display:flex;align-items:center;gap:14px">
-     <div class="fila-pos">${idx+1}º</div><div><div class="fila-placa">${v.placa}</div>
-     <div class="fila-sub">Aguardando chamada</div></div>
+     <div class="fila-pos">${idx+1}º</div><div><div class="fila-placa" ${vrBadge?'style="color:#7c3aed"':''}>${v.placa}</div>
+     <div class="fila-sub">${vrBadge?'Viagem rápida — não perde a vez':'Aguardando chamada'}</div></div>
     </div>
-    <span class="badge status-aguardando">Aguardando</span>`;
+    ${vrBadge?'<span class="badge" style="background:#7c3aed;color:#fff">⚡ VIAGEM RÁPIDA</span>':'<span class="badge status-aguardando">Aguardando</span>'}`;
    const vrAtiva=ehMinhaViagem&&v.viagemRapidaAtiva&&v.vrChamadaEm&&(Date.now()-v.vrChamadaEm<12*60*60*1000);
    if(vrAtiva){
     const notif=document.createElement('div');
