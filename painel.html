@@ -2207,6 +2207,15 @@ bg.onload=()=>requestAnimationFrame(frame);
     const rel = pk ? ativos.filter(a => [...veicAtivos(a), ...(a.saiu || [])].some(p => norm(p) === pk)) : [x];
     if (rel.length <= 1) { imprimirFolha(x, placa); return; }
     ordemAtual = rel.slice().sort((a,b)=>(a.ordemCarregamento||99)-(b.ordemCarregamento||99));
+    const cidadeOrd=f=>String(f||"").replace(/^\d+\s*-\s*/,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
+    const sincronizaEletro=()=>{
+      const ab=ordemAtual.filter(a=>(a.tipo||"").toUpperCase()==="ABASTECIMENTO");
+      const posDe=f=>{const c=cidadeOrd(f);let p=ab.findIndex(a=>cidadeOrd(a.filial)===c);if(p<0)p=ab.findIndex(a=>cidadeOrd(a.filial).slice(0,6)===c.slice(0,6));return p<0?99:p;};
+      const elx=ordemAtual.filter(a=>(a.tipo||"").toUpperCase()==="ELETRO").sort((a,b)=>posDe(a.filial)-posDe(b.filial));
+      const outros=ordemAtual.filter(a=>!["ABASTECIMENTO","ELETRO"].includes((a.tipo||"").toUpperCase()));
+      ordemAtual=[...ab,...elx,...outros];
+    };
+    sincronizaEletro();
     const gruposOrd = {};
     ordemAtual.forEach(a=>{const tp=(a.tipo||"ABASTECIMENTO").toUpperCase();(gruposOrd[tp]=gruposOrd[tp]||[]).push(a);});
     const desenhaOrdem = () => {
@@ -2242,12 +2251,7 @@ bg.onload=()=>requestAnimationFrame(frame);
             const tipo=(ordemAtual.find(a=>a.id===dragId)||{}).tipo;
             const ordenados=ids.map(id=>ordemAtual.find(a=>a.id===id)).filter(Boolean);
             ordemAtual=[...ordenados,...ordemAtual.filter(a=>a.tipo!==tipo)];
-            const cidade=f=>String(f||"").replace(/^\d+\s*-\s*/,"").trim().toUpperCase();
-            const ab=ordemAtual.filter(a=>(a.tipo||"").toUpperCase()==="ABASTECIMENTO");
-            const pos={};ab.forEach((a,i)=>pos[cidade(a.filial)]=i);
-            const elx=ordemAtual.filter(a=>(a.tipo||"").toUpperCase()==="ELETRO").sort((a,b)=>(pos[cidade(a.filial)]??99)-(pos[cidade(b.filial)]??99));
-            const outros=ordemAtual.filter(a=>!["ABASTECIMENTO","ELETRO"].includes((a.tipo||"").toUpperCase()));
-            ordemAtual=[...ab,...elx,...outros];
+            sincronizaEletro();
             Object.keys(gruposOrd).forEach(tp=>gruposOrd[tp]=ordemAtual.filter(a=>(a.tipo||"ABASTECIMENTO").toUpperCase()===tp));
             desenhaOrdem();
           };
