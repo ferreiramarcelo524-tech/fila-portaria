@@ -376,6 +376,17 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   .pr-val{font-weight:700}
   .pr-ass{margin-top:6px;display:flex;align-items:flex-end;gap:6px}
   .pr-line{flex:1;border-bottom:1px solid #000;height:16px}
+  .pr-head{font-size:11px;line-height:1.45}
+  .pr-row strong{font-size:11px}
+  .pr-titulo{font-size:14px}
+  .pr-logo{width:84px}
+  .pr-tit{padding-right:92px}
+  .pr-cols{display:flex;gap:12px;margin:6px 0;position:relative;z-index:1}
+  .pr-col{flex:1;border:1.5px solid #00428a;border-radius:8px;padding:6px 9px}
+  .pr-col>strong{color:#00428a;font-size:11px}
+  .pr-item{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dashed #bbb;font-size:11px}
+  .pr-n{background:#00428a;color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;font-weight:900;flex:none;font-size:10px}
+  .pr-check{margin-left:auto;font-size:14px}
 }
 /* USUÁRIOS AUTORIZADOS: aviso de sem permissão + aba de gerenciamento */
 .ua-aviso{background:#fff3cd;border:1px solid #e6c65c;color:#6b5410;border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:.92rem;line-height:1.45}
@@ -2163,12 +2174,11 @@ bg.onload=()=>requestAnimationFrame(frame);
     const docaFisica = docaBruta ? esc(fmtDoca(docaBruta)) : "__________"; // CORREÇÃO IMPRESSÃO: "DOCA DO CAMINHÃO" sem zero à esquerda, conforme PDF ("DOCA 7")
     const dataFmt = ((x.data || iso(new Date())).split("-").reverse().join("/"));
 
-    // CORREÇÃO IMPRESSÃO v3: "DOCA DO CAMINHÃO" saiu da linha do título e vai na primeira linha de tipo, alinhada à direita, conforme PDF v3.
-    const linhasTipos = Object.keys(grupos).map((tp, i) => {
-      const rotuloValor = "VALOR"; // CORREÇÃO IMPRESSÃO v2: rótulo único "VALOR:" nas linhas de tipo (abastecimento e eletro), conforme PDF correto — não "VALOR DO PEDIDO:" nem "VALOR DOS CLIENTES:".
-      const docaHtml = i === 0 ? `<div><strong>DOCA DO CAMINHÃO:</strong> <span class="pr-val">${docaFisica}</span></div>` : "";
-      return `<div class="pr-row"><div><strong>${esc(tp)}:</strong> <span class="pr-val">${fmtLinha(grupos[tp], rotuloValor)}</span></div>${docaHtml}</div>`;
-    }).join("");
+    const colunasTipos = `<div class="pr-cols">` + Object.keys(grupos).map(tp =>
+      `<div class="pr-col"><strong>${esc(tp)}</strong>` + grupos[tp].map((a, i) =>
+        `<div class="pr-item"><span class="pr-n">${i + 1}</span><span><b>${esc(a.filial || "-")}</b> (${esc(fmtDoca(a.doca))})</span><span class="pr-check">☐</span></div>`
+      ).join("") + `</div>`
+    ).join("") + `</div>`;
 
     $("print-area").innerHTML = `
       <div class="pr-head">
@@ -2179,7 +2189,8 @@ bg.onload=()=>requestAnimationFrame(frame);
         <div class="pr-row">
           <div><strong>DATA:</strong> <span class="pr-val">${esc(dataFmt)}</span></div>
         </div>
-        ${linhasTipos}
+        <div class="pr-row"><div><strong>DOCA DO CAMINHÃO:</strong> <span class="pr-val">${docaFisica}</span></div></div>
+        ${colunasTipos}
         <div class="pr-row">
           <div><strong>PLACA:</strong> <span class="pr-val">${esc(placaEscolhida || "_______________")}</span></div>
           <div><strong>MOTORISTA:</strong> <span class="pr-val">${motorista}</span></div>
