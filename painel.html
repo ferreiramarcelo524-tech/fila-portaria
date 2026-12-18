@@ -2143,7 +2143,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       : [x];
 
     const grupos = {};
-    relacionados.forEach(a => {
+    relacionados.slice().sort((a,b)=>(a.ordemCarregamento||99)-(b.ordemCarregamento||99)).forEach(a => {
       const tp = (a.tipo || "ABASTECIMENTO").toUpperCase();
       (grupos[tp] = grupos[tp] || []).push(a);
     });
@@ -2201,12 +2201,32 @@ bg.onload=()=>requestAnimationFrame(frame);
       </div>`;
     setTimeout(() => window.print(), 60);
   }
+  let ordemAtual = [];
+  function abrirOrdem(x, placa) {
+    const pk = norm(placa || "");
+    const rel = pk ? ativos.filter(a => [...veicAtivos(a), ...(a.saiu || [])].some(p => norm(p) === pk)) : [x];
+    if (rel.length <= 1) { imprimirFolha(x, placa); return; }
+    ordemAtual = rel.slice().sort((a,b)=>(a.ordemCarregamento||99)-(b.ordemCarregamento||99));
+    const desenhaOrdem = () => {
+      impBack.innerHTML = `<div class="ed-card"><div class="ed-h"><b>Ordem de carregamento</b><button type="button" class="vi-x" data-impx title="Fechar">✕</button></div>
+      <div class="ed-sub">Use ▲ ▼ para definir a ordem. 1 = carregar primeiro.</div>
+      ${ordemAtual.map((a,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><b style="background:#00428a;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px">${i+1}</b><span style="flex:1;font-weight:700">${esc((a.tipo||"").toUpperCase())}: ${esc(a.filial||"-")} (${esc(a.doca||"-")})</span><button type="button" class="btn-action" data-ord-up="${i}" ${i===0?"disabled":""}>▲</button><button type="button" class="btn-action" data-ord-down="${i}" ${i===ordemAtual.length-1?"disabled":""}>▼</button></div>`).join("")}
+      <button type="button" class="btn-action btn-add" data-ord-print style="width:100%;margin-top:14px">🖨 Imprimir nesta ordem</button></div>`;
+      impBack.querySelectorAll("[data-ord-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ordUp;[ordemAtual[i-1],ordemAtual[i]]=[ordemAtual[i],ordemAtual[i-1]];desenhaOrdem();});
+      impBack.querySelectorAll("[data-ord-down]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ordDown;[ordemAtual[i+1],ordemAtual[i]]=[ordemAtual[i],ordemAtual[i+1]];desenhaOrdem();});
+      impBack.querySelector("[data-ord-print]").onclick=async()=>{
+        try{const bt=db.batch();ordemAtual.forEach((a,i)=>bt.update(db.collection("docas_carregamentos").doc(a.id),{ordemCarregamento:i+1}));await bt.commit();ordemAtual.forEach((a,i)=>a.ordemCarregamento=i+1);}catch(e){}
+        fechaImp();imprimirFolha(x,placa);
+      };
+    };
+    impBack.classList.add("on");desenhaOrdem();
+  }
   function iniciarImpressao(id) {
     const x = ativos.find(a => a.id === id);
     if (!x) return;
     const listaP = [...new Set([...veicAtivos(x), ...(x.saiu || [])])];
     if (listaP.length <= 1) {
-      imprimirFolha(x, listaP[0] || "");
+      abrirOrdem(x, listaP[0] || "");
       return;
     }
     impBack.innerHTML = `<div class="ed-card"><div class="ed-h"><b>Escolher placa para impressão</b><button type="button" class="vi-x" data-impx title="Fechar">✕</button></div>
@@ -2225,7 +2245,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       const x = ativos.find(a => a.id === impBack.dataset.id);
       const pl = b.dataset.impl;
       fechaImp();
-      if (x) imprimirFolha(x, pl);
+      if (x) abrirOrdem(x, pl);
     });
   }
 
