@@ -385,7 +385,7 @@ tbody tr{transition:transform .2s var(--fx-ease-dock),filter .2s,background-colo
   .pr-col{flex:1;border:1.5px solid #00428a;border-radius:8px;padding:6px 9px}
   .pr-col>strong{color:#00428a;font-size:11px}
   .pr-item{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dashed #bbb;font-size:11px}
-  .pr-n{background:#00428a;color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;font-weight:900;flex:none;font-size:10px}
+  .pr-n{border:2px solid #000;color:#000;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-weight:900;flex:none;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pr-check{margin-left:auto;font-size:14px}
 }
 /* USUÁRIOS AUTORIZADOS: aviso de sem permissão + aba de gerenciamento */
@@ -2176,7 +2176,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
     const colunasTipos = `<div class="pr-cols">` + Object.keys(grupos).map(tp =>
       `<div class="pr-col"><strong>${esc(tp)}</strong>` + grupos[tp].map((a, i) =>
-        `<div class="pr-item"><span class="pr-n">${i + 1}</span><span><b>${esc(a.filial || "-")}</b> (${esc(fmtDoca(a.doca))})</span><span class="pr-check">☐</span></div>`
+        `<div class="pr-item"><span class="pr-n">${i + 1}º</span><span><b>${esc(a.filial || "-")}</b> (${esc(fmtDoca(a.doca))})${a.valor ? " - VALOR: " + BRL(a.valor) : ""}</span><span class="pr-check">☐</span></div>`
       ).join("") + `</div>`
     ).join("") + `</div>`;
 
