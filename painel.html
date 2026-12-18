@@ -2216,7 +2216,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         <div style="flex:1;min-width:240px;border:1.5px solid #00428a;border-radius:8px;padding:8px 10px">
         <b style="color:#00428a">${esc(tp)}</b>
         <div data-col="${esc(tp)}">${gruposOrd[tp].map((a,i)=>`
-          <div draggable="true" data-drag="${esc(a.id)}" style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px dashed #bbb;cursor:grab;background:#fff">
+          <div draggable="true" data-drag="${esc(a.id)}" style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px dashed #bbb;cursor:grab;background:#fff;color:#111827">
           <b style="background:#00428a;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;flex:none">${i+1}</b>
           <span style="flex:1;font-weight:700">${esc(a.filial||"-")} (${esc(a.doca||"-")})</span><span style="color:#94a3b8">⠿</span></div>`).join("")}
         </div></div>`).join("")}
