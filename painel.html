@@ -1371,7 +1371,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
     window.devolverParaFila = async (id, placa) => {
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
-        if (!confirm(`Devolver o veículo ${placa} para a fila de espera? Os dados de doca/filial/conferente serão apagados e a placa sai da expedição.`)) return;
+        if (!await window.cd84Confirm(`Devolver o veículo ${placa} para a fila de espera? Os dados de doca/filial/conferente serão apagados e a placa sai da expedição.`, "Devolver para fila", true)) return;
         try {
             const b = db.batch(), F = firebase.firestore.FieldValue, normP = String(placa || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
             b.update(db.collection("fila_patio").doc(id), {
@@ -1458,7 +1458,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         try {
             const s = await db.collection("fila_patio").doc(id).get(); if (!s.exists) return;
             const f = { id, ...s.data() }, rap = window.cd84RetornoRapido && window.cd84RetornoRapido(f.filial);
-            if (!confirm(rap ? "Loja de retorno rápido: a viagem será registrada (histórico e frete) e o veículo VOLTA para a sua posição na fila. Confirmar?" : "Confirmar liberação do veículo para viagem?")) return;
+            if (!await window.cd84Confirm(rap ? `Loja de retorno rápido: a viagem de ${f.placa} (${f.filial || "-"}) será registrada (histórico e frete) e o veículo VOLTA para a sua posição na fila.` : `Liberar ${f.placa} (${f.filial || "-"} · ${f.doca || "-"}) para viagem?`, "Liberar para viagem")) return;
             const b = db.batch(); window.cd84Liberar(b, f); await b.commit();
         } catch (err) { alert("Erro ao salvar: " + err.message); }
     };
@@ -1468,7 +1468,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         try {
             const s = await db.collection("fila_patio").doc(id).get(); if (!s.exists) return;
             const f = { id, ...s.data() };
-            if (!confirm(`Concluir a viagem rápida de ${f.placa} (${f.vrFilial || '-'})? A viagem é registrada e o veículo segue na fila na mesma posição.`)) return;
+            if (!await window.cd84Confirm(`Concluir a viagem rápida de ${f.placa} (${f.vrFilial || '-'})? A viagem é registrada e o veículo segue na fila na mesma posição.`, "Concluir")) return;
             const F = firebase.firestore.FieldValue, agora = Date.now();
             const { id: _id, viagemRapidaAtiva, vrFilial, vrDoca, vrConferente, vrChamadaEm, vrConfirmadaEm, vrRecusadaEm, ...base } = f;
             const b = db.batch();
@@ -1478,9 +1478,9 @@ bg.onload=()=>requestAnimationFrame(frame);
         } catch (err) { alert("Erro ao concluir viagem rápida: " + err.message); }
     };
 
-    window.cancelarViagemRapida = (id, placa) => {
+    window.cancelarViagemRapida = async (id, placa) => {
         if(!window.cd84ExigirAutorizado()) return;
-        if (!confirm(`Cancelar a viagem rápida de ${placa}? O veículo continua na fila normalmente.`)) return;
+        if (!await window.cd84Confirm(`Cancelar a viagem rápida de ${placa}? O veículo continua na fila normalmente.`, "Cancelar viagem rápida", true)) return;
         const F = firebase.firestore.FieldValue;
         db.collection("fila_patio").doc(id).update({ viagemRapidaAtiva: F.delete(), vrFilial: F.delete(), vrDoca: F.delete(), vrConferente: F.delete(), vrChamadaEm: F.delete(), vrConfirmadaEm: F.delete(), vrRecusadaEm: F.delete() })
         .catch(err => alert("Erro ao cancelar viagem rápida: " + err.message));
@@ -1495,25 +1495,25 @@ bg.onload=()=>requestAnimationFrame(frame);
         .catch(err => alert("Erro ao atualizar dados: " + err.message));
     };
 
-    window.cancelarChegada = (id, placa) => {
+    window.cancelarChegada = async (id, placa) => {
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
-        if (confirm(`Deseja realmente CANCELAR e remover o veículo com placa ${placa} da fila?`)) {
+        if (await window.cd84Confirm(`Cancelar e remover o veículo ${placa} da fila?`, "Cancelar veículo", true)) {
             db.collection("fila_patio").doc(id).update({ status: "Cancelado" })
             .catch(err => alert("Erro ao cancelar: Permissão Negada."));
         }
     };
 
-    window.retornarDoca = (id, placa) => {
+    window.retornarDoca = async (id, placa) => {
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
-        if (confirm(`Retornar o veículo ${placa} para a doca?`)) {
+        if (await window.cd84Confirm(`Retornar o veículo ${placa} para a doca?`, "Retornar para doca")) {
             db.collection("fila_patio").doc(id).update({ status: "Em Doca", timestampSaida: firebase.firestore.FieldValue.delete() })
             .catch(err => alert("Erro ao retornar: " + err.message));
         }
     };
 
-    window.concluirViagem = (id, placa) => {
+    window.concluirViagem = async (id, placa) => {
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
-        if (confirm(`Deseja finalizar e concluir o processo da placa ${placa}?`)) {
+        if (await window.cd84Confirm(`Finalizar e concluir o processo da placa ${placa}?`, "Concluir")) {
             db.collection("fila_patio").doc(id).update({ status: "Concluido" })
             .catch(err => alert("Erro ao concluir: Permissão Negada."));
         }
@@ -1684,8 +1684,8 @@ bg.onload=()=>requestAnimationFrame(frame);
     const email = normEmail(b.dataset.uaRemover);
     if (email === ADMINISTRADOR_PRINCIPAL) { alert("O administrador principal não pode ser removido."); return; }
     const proprio = email === window.cd84EmailLogado;
-    if (!confirm("Remover " + email + " da lista de usuários autorizados?" +
-      (proprio ? "\n\nATENÇÃO: este é o SEU e-mail. Você perderá a permissão de modificar o painel imediatamente." : "\n\nA pessoa continuará podendo visualizar, mas não modificar o painel."))) return;
+    if (!await window.cd84Confirm("Remover " + email + " da lista de usuários autorizados?" +
+      (proprio ? "\n\nATENÇÃO: este é o SEU e-mail. Você perderá a permissão de modificar o painel imediatamente." : "\n\nA pessoa continuará podendo visualizar, mas não modificar o painel."), "Remover usuário", true)) return;
     try {
       await db.collection(COLECAO).doc(email).delete();
     } catch (err) {
@@ -2305,9 +2305,9 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (soma) { const dt = iso(new Date()), inc = { total: F.increment(soma) }; b.set(db.doc("docas_resumo/dia_" + dt), inc, { merge: true }); b.set(db.doc("docas_resumo/mes_" + dt.slice(0, 7)), inc, { merge: true }); }
     return soma;
   }
-  $("dc-fim").onclick = () => {
+  $("dc-fim").onclick = async () => {
     if (bloq() || !ativos.length) return;
-    if (!confirm("Finalizar a expedição? Todos os valores vão para o mensal, a lista será limpa e os veículos em doca vão para viagem.")) return;
+    if (!await window.cd84Confirm("Finalizar a expedição? Todos os valores vão para o mensal, a lista será limpa e os veículos em doca vão para viagem.", "Finalizar expedição", true)) return;
     const b = db.batch(), soma = arquivar(ativos, b);
     b.commit().then(() => { voar(soma); totais(true); }).catch(x => { totais(true); alert(x.message); });
   };
@@ -2415,13 +2415,13 @@ bg.onload=()=>requestAnimationFrame(frame);
       if (bloq()) return;
       const x = ativos.find(a => a.id === t.dataset.fin); if (!x) return;
       const em = emDoca(x);
-      if (em.length && !confirm("Finalizar a carga e colocar em viagem: " + em.join(", ") + "?" + (window.cd84Proximas && window.cd84Proximas.size ? "\n(veículos de lojas de retorno rápido voltam para a fila)" : ""))) return;
+      if (em.length && !await window.cd84Confirm("Finalizar a carga de " + (x.filial || "-") + " e colocar em viagem: " + em.join(", ") + "?" + (window.cd84Proximas && window.cd84Proximas.size ? "\n(veículos de lojas de retorno rápido voltam para a fila)" : ""), "Finalizar carga")) return;
       const b = db.batch(), s = arquivar([x], b);
       b.commit().then(() => { voar(s); totais(true); }).catch(er => { totais(true); alert(er.message); });
     }
     if (t.dataset.imp) { iniciarImpressao(t.dataset.imp); }
-    if (t.dataset.del && !bloq() && confirm("Excluir esta linha sem arquivar?")) db.collection("docas_carregamentos").doc(t.dataset.del).delete();
-    if (t.dataset.delh && !bloq() && confirm("Excluir este registro do histórico? O valor sai dos totais.")) {
+    if (t.dataset.del && !bloq() && await window.cd84Confirm("Excluir esta linha sem arquivar?", "Excluir linha", true)) db.collection("docas_carregamentos").doc(t.dataset.del).delete();
+    if (t.dataset.delh && !bloq() && await window.cd84Confirm("Excluir este registro do histórico? O valor sai dos totais.", "Excluir registro", true)) {
       const x = hist.find(h => h.id === t.dataset.delh); ajusta(x.data, -(+x.valor || 0));
       await db.collection("docas_historico").doc(x.id).delete(); hist = hist.filter(h => h !== x); desenharHist();
     }
@@ -2437,7 +2437,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (t.dataset.go && !bloq()) {
       const p = t.dataset.go, v = filaMap[norm(p)];
       const rap = window.cd84RetornoRapido && window.cd84RetornoRapido(v && v.filial);
-      if (v && v.status === "Em Doca" && confirm(rap ? "Registrar a viagem de " + p + "? (loja de retorno rápido: o veículo volta para a sua posição na fila)" : "Colocar " + p + " em viagem?")) {
+      if (v && v.status === "Em Doca" && await window.cd84Confirm(rap ? "Registrar a viagem de " + p + "? (loja de retorno rápido: o veículo volta para a sua posição na fila)" : "Colocar " + p + " em viagem?", "Colocar em viagem")) {
         const b = db.batch(); window.cd84Liberar(b, v); b.commit().catch(er => alert(er.message));
       }
     }
@@ -2457,7 +2457,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     }
     if (t.dataset.ret) {
       const x = hist.find(h => h.id === t.dataset.ret);
-      if (!x || bloq() || !confirm("Retornar esta carga para Carregamentos? O valor sai do mensal.")) return;
+      if (!x || bloq() || !await window.cd84Confirm("Retornar esta carga para Carregamentos? O valor sai do mensal.", "Retornar carga")) return;
       const { finalizadoEm, id, ...r } = x; ajusta(x.data, -(+x.valor || 0));
       const b = db.batch(); b.set(db.collection("docas_carregamentos").doc(x.id), { ...r, ordem: Date.now() });
       b.delete(db.collection("docas_historico").doc(x.id)); await b.commit();
@@ -3025,7 +3025,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         });
         back.querySelectorAll('[data-hexcluir]').forEach(b => b.onclick = async () => {
           const ped = histPedidos[+b.dataset.hexcluir];
-          if (!confirm('Excluir este pedido do histórico?')) return;
+          if (!await window.cd84Confirm('Excluir este pedido do histórico?', 'Excluir pedido', true)) return;
           try { await db.collection('pedidos_historico').doc(ped.id).delete(); histPedidos = histPedidos.filter(x => x.id !== ped.id); desenha(); } catch (e) { alert('Erro ao excluir: ' + e.message); }
         });
       };
@@ -3512,11 +3512,11 @@ bg.onload=()=>requestAnimationFrame(frame);
     renderTable();
   }
 
-  function copiarResultado() {
+  async function copiarResultado() {
     const outText = document.getElementById('outputArea').textContent;
     if(!currentItems.length) return;
     const achados = verificarDuplicidade(false);
-    if (achados.length && !confirm('🚨 Este pedido está 100% idêntico a um pedido já feito nos últimos ' + diasHist() + ' dias.\n\nCopiar mesmo assim?')) return;
+    if (achados.length && !await window.cd84Confirm('🚨 Este pedido está 100% idêntico a um pedido já feito nos últimos ' + diasHist() + ' dias.\n\nCopiar mesmo assim?', 'Copiar mesmo assim', true)) return;
     navigator.clipboard.writeText(outText).then(() => {
       salvarHistorico();
       const btn = document.getElementById('copyBtn');
@@ -3700,6 +3700,19 @@ bg.onload=()=>requestAnimationFrame(frame);
 
   // Modal de formulário genérico (cd84Form)
   const fmBack = document.createElement("div"); fmBack.id = "fm-back"; document.body.appendChild(fmBack);
+  window.cd84Confirm = (msg, okLabel, perigo) => new Promise(res => {
+    const back = document.createElement("div");
+    back.style.cssText = "position:fixed;inset:0;background:rgba(10,31,92,.45);z-index:10003;display:flex;align-items:center;justify-content:center;padding:16px";
+    back.innerHTML = '<div style="background:#fff;color:#111827;border-radius:14px;max-width:460px;width:94vw;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.35)">' +
+      '<div style="font-size:1rem;line-height:1.55;white-space:pre-line">' + esc(msg) + '</div>' +
+      '<div style="display:flex;gap:10px;margin-top:18px"><button type="button" data-cvoltar style="flex:1;padding:12px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:800;cursor:pointer">Voltar</button>' +
+      '<button type="button" data-cok style="flex:1;padding:12px;border-radius:10px;border:none;color:#fff;font-weight:800;cursor:pointer;background:' + (perigo ? '#dc2626' : '#16a34a') + '">' + esc(okLabel || 'Confirmar') + '</button></div></div>';
+    document.body.appendChild(back);
+    const fecha = v => { back.remove(); res(v); };
+    back.querySelector('[data-cvoltar]').onclick = () => fecha(false);
+    back.querySelector('[data-cok]').onclick = () => fecha(true);
+    back.onclick = e => { if (e.target === back) fecha(false); };
+  });
   window.cd84Form = cfg => new Promise(res => {
     const fs = cfg.fields || [];
     fmBack.innerHTML = `<div class="ed-card"><div class="ed-h"><b>${esc(cfg.title || "")}</b><button type="button" class="vi-x" data-fmx>✕</button></div>
@@ -4255,7 +4268,7 @@ bg.onload=()=>requestAnimationFrame(frame);
          +'<div style="margin-top:6px;white-space:pre-wrap;line-height:1.5">'+esc(d.mensagem)+'</div>'
          +'<button type="button" style="margin-top:8px;background:#e30613;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer">🗑 Excluir</button>';
         item.querySelector('button').addEventListener('click',async function(){
-          if(!confirm('Excluir este aviso? Ele some do sino dos motoristas.'))return;
+          if(!await window.cd84Confirm('Excluir este aviso? Ele some do sino dos motoristas.', 'Excluir aviso', true))return;
           try{await db.collection('avisos_motoristas').doc(doc.id).delete();listar()}
           catch(e){alert('Erro ao excluir: '+e.message)}});
         el.appendChild(item);});
