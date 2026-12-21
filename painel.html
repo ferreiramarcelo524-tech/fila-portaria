@@ -4406,10 +4406,11 @@ bg.onload=()=>requestAnimationFrame(frame);
       '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora')+'</div>'+
       '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
       '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
-      '<div class="pd-side"><h3>💰 FATURAMENTO</h3><small>Finalizadas hoje</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatHoje)+'</div>'+
-      '<small>Faturamento dia total</small><div style="font-size:1.4rem;font-weight:900;color:#7dd3fc">'+brl(fatTotal)+'</div>'+
-      '<small>A finalizar no pátio (em carregamento)</small><div style="font-size:1.4rem;font-weight:900;color:#22c55e">'+brl(fatTotal-fatHoje)+'</div>'+
-      '<small>🚚 Frete do dia'+(freteSem?' ('+freteSem+' sem frete cadastrado)':'')+'</small><div style="font-size:1.4rem;font-weight:900;color:#fbbf24">'+brl(freteDia)+'</div></div></div></div>'+
+      '<div class="pd-side"><h3>💰 FATURAMENTO</h3>'+
+      '<small>Faturamento total</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatTotal)+'</div>'+
+      '<small>Finalizadas hoje</small><div style="font-size:1.4rem;font-weight:900;color:#7dd3fc">'+brl(fatHoje)+'</div>'+
+      '<small>A finalizar no pátio</small><div style="font-size:1.4rem;font-weight:900;color:#22c55e">'+brl(fatTotal-fatHoje)+'</div></div>'+
+      '<div class="pd-side"><h3>🚚 FRETE</h3><small>Frete do dia'+(freteSem?' ('+freteSem+' sem frete cadastrado)':'')+'</small><div style="font-size:1.7rem;font-weight:900;color:#fbbf24">'+brl(freteDia)+'</div></div></div></div>'+
       '<h3 style="margin-top:16px">🕐 MAIS TEMPO NA DOCA</h3><div class="pd-cards">'+top.map(function(v,i){var td=agora-v.timestampChamada;
         return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div>';
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
