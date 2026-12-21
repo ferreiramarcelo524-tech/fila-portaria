@@ -4378,6 +4378,14 @@ bg.onload=()=>requestAnimationFrame(frame);
         if(!(+c.valor>0))semValor++;else if(!String(c.veiculo||'').trim())semVeic++;else prontas++;});
       var hist=await db.collection('docas_historico').where('finalizadoEm','>=',hoje.getTime()).get();
       var fatHoje=0;hist.docs.forEach(function(d){fatHoje+=+d.data().valor||0});
+      var fatTotal=0;cargas.docs.forEach(function(d){fatTotal+=+d.data().valor||0});fatTotal+=fatHoje;
+      var freteDia=0,freteSem=0;
+      try{var tab=await db.collection('tabela_frete').get(),mapaF={};
+        tab.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
+        vg.forEach(function(v){var cods=String(v.filial||'').match(/\d+/g)||[],tipo=v.tipoVeiculo||'',melhor=null;
+          cods.forEach(function(k){var val=mapaF[k+'_'+tipo];if(val!=null&&(melhor===null||val>melhor))melhor=val});
+          if(melhor===null)freteSem++;else freteDia+=melhor;});
+      }catch(e){}
       var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n)docas[n]=v});
       var maxDoca=Math.max(26,...Object.keys(docas).map(Number)),livres=0,grade='';
       for(var i=1;i<=maxDoca;i++){var v=docas[i];
@@ -4396,7 +4404,9 @@ bg.onload=()=>requestAnimationFrame(frame);
       '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora')+'</div>'+
       '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
       '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
-      '<div class="pd-side"><h3>💰 FATURAMENTO</h3><small>Hoje (finalizadas)</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatHoje)+'</div></div></div></div>'+
+      '<div class="pd-side"><h3>💰 FATURAMENTO</h3><small>Finalizadas hoje</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatHoje)+'</div>'+
+      '<small>Total do dia (finalizadas + em carregamento)</small><div style="font-size:1.4rem;font-weight:900;color:#7dd3fc">'+brl(fatTotal)+'</div>'+
+      '<small>🚚 Frete do dia'+(freteSem?' ('+freteSem+' sem frete cadastrado)':'')+'</small><div style="font-size:1.4rem;font-weight:900;color:#fbbf24">'+brl(freteDia)+'</div></div></div></div>'+
       '<h3 style="margin-top:16px">🕐 MAIS TEMPO NA DOCA</h3><div class="pd-cards">'+top.map(function(v,i){var td=agora-v.timestampChamada;
         return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div>';
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
