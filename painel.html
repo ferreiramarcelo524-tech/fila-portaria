@@ -3705,7 +3705,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     back.style.cssText = "position:fixed;inset:0;background:rgba(10,31,92,.45);z-index:10003;display:flex;align-items:center;justify-content:center;padding:16px";
     back.innerHTML = '<div style="background:#fff;color:#111827;border-radius:14px;max-width:460px;width:94vw;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.35)">' +
       '<div style="font-size:1rem;line-height:1.55;white-space:pre-line">' + esc(msg) + '</div>' +
-      '<div style="display:flex;gap:10px;margin-top:18px"><button type="button" data-cvoltar style="flex:1;padding:12px;border-radius:10px;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:800;cursor:pointer">Voltar</button>' +
+      '<div style="display:flex;gap:10px;margin-top:18px"><button type="button" data-cvoltar style="flex:1;padding:12px;border-radius:10px;border:1px solid #cbd5e1;background:#e2e8f0;color:#111827;font-weight:800;cursor:pointer">Voltar</button>' +
       '<button type="button" data-cok style="flex:1;padding:12px;border-radius:10px;border:none;color:#fff;font-weight:800;cursor:pointer;background:' + (perigo ? '#dc2626' : '#16a34a') + '">' + esc(okLabel || 'Confirmar') + '</button></div></div>';
     document.body.appendChild(back);
     const fecha = v => { back.remove(); res(v); };
