@@ -4415,8 +4415,13 @@ bg.onload=()=>requestAnimationFrame(frame);
         return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div><div id="pd-detalhe"></div>';
       var det=document.getElementById('pd-detalhe');
       function linhaV(v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15)"><span><b>'+escD(v.placa)+'</b> · '+escD(v.motorista||'-')+'</span><span>'+escD(v.filial||'-')+' · '+escD(v.doca||'-')+'</span></div>'}
-      function mostra(titulo,html){det.innerHTML='<div class="pd-card" style="margin-top:14px"><h3 style="margin:0 0 8px">'+titulo+' <button type="button" id="pd-fechar" style="float:right;cursor:pointer">✕</button></h3>'+html+'</div>';
-        document.getElementById('pd-fechar').onclick=function(){det.innerHTML=''};det.scrollIntoView({behavior:'smooth',block:'nearest'})}
+      function mostra(titulo,html){var m=document.getElementById('pd-modal');if(m)m.remove();
+        m=document.createElement('div');m.id='pd-modal';
+        m.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(2,10,30,.55);backdrop-filter:blur(6px);padding:16px';
+        m.innerHTML='<div style="background:rgba(10,35,80,.72);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35);border-radius:18px;color:#fff;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5)"><h3 style="margin:0 0 10px">'+titulo+' <button type="button" id="pd-fechar" style="float:right;cursor:pointer;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:32px;height:32px;font-size:1rem">✕</button></h3>'+html+'</div>';
+        document.body.appendChild(m);
+        document.getElementById('pd-fechar').onclick=function(){m.remove()};
+        m.onclick=function(e){if(e.target===m)m.remove()}}
       el.querySelectorAll('[data-pd-card]').forEach(function(c){c.onclick=function(){var t=c.dataset.pdCard;
         if(t==='ag')mostra('⏳ Veículos na fila ('+ag.length+')',ag.map(linhaV).join('')||'Nenhum');
         if(t==='dc')mostra('🚛 Veículos em doca ('+dc.length+')',dc.map(linhaV).join('')||'Nenhum');
