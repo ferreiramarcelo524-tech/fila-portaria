@@ -4401,7 +4401,14 @@ bg.onload=()=>requestAnimationFrame(frame);
         return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div>';
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
   }
-  setTimeout(desenha,3000);setInterval(desenha,60000);
+  setTimeout(desenha,3000);setInterval(desenha,15000);
+  // tempo real: qualquer mudanca nas colecoes redesenha na hora
+  try{
+    var t;function agenda(){clearTimeout(t);t=setTimeout(desenha,600)}
+    db.collection('fila_patio').where('status','in',['Aguardando','Em Doca','Em Viagem']).onSnapshot(agenda,function(){});
+    db.collection('docas_carregamentos').onSnapshot(agenda,function(){});
+    db.collection('docas_historico').onSnapshot(agenda,function(){});
+  }catch(e){}
 })();
 </script>
 </body>
