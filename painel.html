@@ -523,6 +523,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     </header>
 
     <div class="tabs">
+        <button type="button" class="tab-btn" id="btn-tab-dia" onclick="mudarAbaPainel('dia')">📊 Painel do Dia</button>
         <button type="button" class="tab-btn active" id="btn-tab-operacao" onclick="mudarAbaPainel('operacao')">Operação</button>
         <button type="button" class="tab-btn" id="btn-tab-doca" onclick="mudarAbaPainel('doca')">Doca</button>
         <button type="button" class="tab-btn" id="btn-tab-estatisticas" onclick="mudarAbaPainel('estatisticas')">Estatísticas</button>
@@ -534,6 +535,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
     <div id="ua-aviso" class="ua-aviso hidden" role="alert"></div>
 
+    <div id="tab-dia" class="tab-conteudo"><section class="card"><h2>📊 Painel do Dia</h2><div id="cd84-dia-conteudo">Carregando…</div></section></div>
     <div id="tab-operacao" class="tab-conteudo ativo">
         <section class="card">
             <div class="card-header-flex">
@@ -771,7 +773,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     window.cd84Esc = escHTML;
 
     function mudarAbaPainel(nomeAba) {
-        const abas = ['operacao', 'doca', 'estatisticas', 'financeiro', 'usuarios'];
+        const abas = ['dia', 'operacao', 'doca', 'estatisticas', 'financeiro', 'usuarios'];
         if (nomeAba === 'usuarios' && !window.cd84Autorizado) return; // USUÁRIOS AUTORIZADOS
         abas.forEach(a => {
             document.getElementById('tab-' + a).classList.toggle('ativo', a === nomeAba);
@@ -4336,6 +4338,43 @@ bg.onload=()=>requestAnimationFrame(frame);
     box.querySelectorAll('[data-dispensar]').forEach(function(b){b.onclick=function(){var e=estado();e.dispensado=e.dispensado||{};e.dispensado[b.dataset.dispensar]=1;salva(e);checa()}});
   }
   setTimeout(checa,4000);setInterval(checa,60000);
+})();
+</script>
+<script>
+(function(){
+  function escD(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function fmtD(ms){var m=Math.max(0,Math.floor(ms/60000));return m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+'min'}
+  function brl(v){return 'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}
+  async function desenha(){
+    var el=document.getElementById('cd84-dia-conteudo');if(!el||typeof db==='undefined')return;
+    try{
+      var agora=Date.now(),hoje=new Date();hoje.setHours(0,0,0,0);
+      var fila=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca','Em Viagem']).get();
+      var ag=[],dc=[],vg=[];
+      fila.docs.forEach(function(d){var v=d.data();if(v.status==='Aguardando')ag.push(v);else if(v.status==='Em Doca')dc.push(v);else vg.push(v)});
+      var cargas=await db.collection('docas_carregamentos').get();
+      var semValor=0,semVeic=0,prontas=0;
+      cargas.docs.forEach(function(d){var c=d.data();if(!c.filial)return;
+        if(!(+c.valor>0))semValor++;else if(!String(c.veiculo||'').trim())semVeic++;else prontas++;});
+      var hist=await db.collection('docas_historico').where('finalizadoEm','>=',hoje.getTime()).get();
+      var fatHoje=0;hist.docs.forEach(function(d){fatHoje+=+d.data().valor||0});
+      var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n)docas[n]=v});
+      var maxDoca=Math.max(26,...Object.keys(docas).map(Number));
+      var livres=0,grade='';
+      for(var i=1;i<=maxDoca;i++){var v=docas[i];
+        if(!v){livres++;grade+='<div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center;color:#64748b"><b>DOCA '+i+'</b><br>livre</div>'}
+        else{var td=v.timestampChamada?agora-v.timestampChamada:0;
+          var cor=td>=3*3600e3?'#fef2f2;color:#7f1d1d;border:1px solid #dc2626':td>=2*3600e3?'#fefce8;color:#713f12;border:1px solid #eab308':td>=1.5*3600e3?'#f0fdf4;color:#14532d;border:1px solid #22c55e':'#eff6ff;color:#1e3a8a;border:1px solid #3b82f6';
+          grade+='<div style="background:'+cor+';border-radius:10px;padding:10px;text-align:center"><b>DOCA '+i+'</b><br><b>'+escD(v.placa)+'</b><br>'+escD(v.filial||'-')+'<br>'+fmtD(td)+'</div>'}}
+      var maior=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada})[0];
+      function cartao(t,n,sub){return '<div style="flex:1;min-width:140px;border:1px solid #d5e1f2;border-radius:12px;padding:14px;text-align:center"><div style="color:#64748b;font-size:.85rem">'+t+'</div><div style="font-size:1.8rem;font-weight:800">'+n+'</div><div style="color:#64748b;font-size:.8rem">'+sub+'</div></div>'}
+      el.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap">'+cartao('Aguardando',ag.length,'na fila')+cartao('Em doca',dc.length,'carregando')+cartao('Em viagem',vg.length,'na estrada')+cartao('Docas livres',livres,'de '+maxDoca)+'</div>'+
+      (maior?'<div style="margin-top:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px">⏱️ Mais tempo na doca: <b>'+escD(maior.placa)+'</b> · '+escD(maior.filial||'-')+' · '+escD(maior.doca||'-')+' · <b>'+fmtD(agora-maior.timestampChamada)+'</b></div>':'')+
+      '<h3 style="margin:16px 0 8px">Mapa de docas</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">'+grade+'</div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'+cartao('Cargas sem valor',semValor,'hoje')+cartao('Sem veículo',semVeic,'aguardando placa')+cartao('Prontas',prontas,'com veículo')+cartao('Finalizadas hoje',hist.size,brl(fatHoje))+'</div>';
+    }catch(e){el.textContent='Erro ao carregar: '+e.message}
+  }
+  setTimeout(desenha,3000);setInterval(desenha,60000);
 })();
 </script>
 </body>
