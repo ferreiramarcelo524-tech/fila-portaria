@@ -535,7 +535,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
     <div id="ua-aviso" class="ua-aviso hidden" role="alert"></div>
 
-    <div id="tab-dia" class="tab-conteudo"><section class="card"><h2>📊 Painel do Dia</h2><div id="cd84-dia-conteudo">Carregando…</div></section></div>
+    <div id="tab-dia" class="tab-conteudo"><div id="cd84-dia-conteudo">Carregando…</div></div>
     <div id="tab-operacao" class="tab-conteudo ativo">
         <section class="card">
             <div class="card-header-flex">
@@ -4345,6 +4345,26 @@ bg.onload=()=>requestAnimationFrame(frame);
   function escD(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function fmtD(ms){var m=Math.max(0,Math.floor(ms/60000));return m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+'min'}
   function brl(v){return 'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}
+  var css=document.createElement('style');css.textContent=
+  '#tab-dia{background:radial-gradient(1000px 500px at 20% 0,#0a2a5e,#04102e 60%);border-radius:16px;padding:18px;color:#e6f2ff;font-family:inherit}'+
+  '.pd-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pd-logo{font-size:2.2rem;font-weight:900}.pd-logo b{color:#22b8ff}'+
+  '.pd-vivo{margin-left:auto;color:#22c55e;border:1px solid #14532d;border-radius:999px;padding:5px 12px;font-weight:800;animation:pdPulse 1.6s infinite}'+
+  '@keyframes pdPulse{0%,100%{opacity:1}50%{opacity:.45}}@keyframes pdUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'+
+  '.pd-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}'+
+  '.pd-card{background:linear-gradient(160deg,rgba(20,60,130,.55),rgba(4,16,46,.9));border:1px solid #155e9c;border-radius:14px;padding:16px;animation:pdUp .5s both}'+
+  '.pd-ico{font-size:2rem}.pd-num{font-size:2.6rem;font-weight:900;line-height:1}.pd-lab{color:#7dd3fc;font-weight:800;letter-spacing:.06em;font-size:.8rem}'+
+  '.pd-grid{display:grid;grid-template-columns:1fr 300px;gap:14px;margin-top:14px}@media(max-width:900px){.pd-grid{grid-template-columns:1fr}}'+
+  '.pd-mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}'+
+  '.pd-doca{border-radius:12px;padding:12px;text-align:center;animation:pdUp .5s both}.pd-placa{font-size:1.15rem;font-weight:900}'+
+  '.pd-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}.pd-bar i{display:block;height:100%;border-radius:99px}'+
+  '.pd-verde{background:linear-gradient(160deg,#052e16,#04102e);border:1px solid #22c55e;color:#bbf7d0}'+
+  '.pd-amarelo{background:linear-gradient(160deg,#3a2b04,#04102e);border:1px solid #eab308;color:#fde68a}'+
+  '.pd-vermelho{background:linear-gradient(160deg,#3f0a0a,#04102e);border:1px solid #ef4444;color:#fecaca;animation:pdPulse 2s infinite}'+
+  '.pd-azul{background:linear-gradient(160deg,#0a2a5e,#04102e);border:1px solid #38bdf8;color:#bae6fd}'+
+  '.pd-livre{background:rgba(15,40,80,.5);border:1px dashed #33507e;color:#8fb6dd}'+
+  '.pd-side{background:linear-gradient(160deg,rgba(20,60,130,.45),rgba(4,16,46,.9));border:1px solid #155e9c;border-radius:14px;padding:16px;margin-bottom:12px}'+
+  '.pd-linha{display:flex;justify-content:space-between;align-items:center;margin:10px 0}.pd-linha b{font-size:1.4rem}';
+  document.head.appendChild(css);
   async function desenha(){
     var el=document.getElementById('cd84-dia-conteudo');if(!el||typeof db==='undefined')return;
     try{
@@ -4359,19 +4379,26 @@ bg.onload=()=>requestAnimationFrame(frame);
       var hist=await db.collection('docas_historico').where('finalizadoEm','>=',hoje.getTime()).get();
       var fatHoje=0;hist.docs.forEach(function(d){fatHoje+=+d.data().valor||0});
       var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n)docas[n]=v});
-      var maxDoca=Math.max(26,...Object.keys(docas).map(Number));
-      var livres=0,grade='';
+      var maxDoca=Math.max(26,...Object.keys(docas).map(Number)),livres=0,grade='';
       for(var i=1;i<=maxDoca;i++){var v=docas[i];
-        if(!v){livres++;grade+='<div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center;color:#64748b"><b>DOCA '+i+'</b><br>livre</div>'}
+        if(!v){livres++;grade+='<div class="pd-doca pd-livre">Doca '+i+'<div style="font-size:1.8rem">🚪</div><b>LIVRE</b><br><small>disponível</small></div>'}
         else{var td=v.timestampChamada?agora-v.timestampChamada:0;
-          var cor=td>=3*3600e3?'#fef2f2;color:#7f1d1d;border:1px solid #dc2626':td>=2*3600e3?'#fefce8;color:#713f12;border:1px solid #eab308':td>=1.5*3600e3?'#f0fdf4;color:#14532d;border:1px solid #22c55e':'#eff6ff;color:#1e3a8a;border:1px solid #3b82f6';
-          grade+='<div style="background:'+cor+';border-radius:10px;padding:10px;text-align:center"><b>DOCA '+i+'</b><br><b>'+escD(v.placa)+'</b><br>'+escD(v.filial||'-')+'<br>'+fmtD(td)+'</div>'}}
-      var maior=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada})[0];
-      function cartao(t,n,sub){return '<div style="flex:1;min-width:140px;border:1px solid #d5e1f2;border-radius:12px;padding:14px;text-align:center"><div style="color:#64748b;font-size:.85rem">'+t+'</div><div style="font-size:1.8rem;font-weight:800">'+n+'</div><div style="color:#64748b;font-size:.8rem">'+sub+'</div></div>'}
-      el.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap">'+cartao('Aguardando',ag.length,'na fila')+cartao('Em doca',dc.length,'carregando')+cartao('Em viagem hoje',vg.length,'saíram hoje')+cartao('Docas livres',livres,'de '+maxDoca)+'</div>'+
-      (maior?'<div style="margin-top:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px">⏱️ Mais tempo na doca: <b>'+escD(maior.placa)+'</b> · '+escD(maior.filial||'-')+' · '+escD(maior.doca||'-')+' · <b>'+fmtD(agora-maior.timestampChamada)+'</b></div>':'')+
-      '<h3 style="margin:16px 0 8px">Mapa de docas</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">'+grade+'</div>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'+cartao('Cargas sem valor',semValor,'hoje')+cartao('Sem veículo',semVeic,'aguardando placa')+cartao('Prontas',prontas,'com veículo')+cartao('Finalizadas hoje',hist.size,brl(fatHoje))+'</div>';
+          var cls=td>=3*3600e3?'pd-vermelho':td>=2*3600e3?'pd-amarelo':td>=1.5*3600e3?'pd-verde':'pd-azul';
+          var rot=td>=3*3600e3?'verificar':td>=2*3600e3?'atenção':'dentro do prazo';
+          var pct=Math.min(100,td/(3*3600e3)*100);
+          grade+='<div class="pd-doca '+cls+'">Doca '+i+'<div style="font-size:1.8rem">🚛</div><div class="pd-placa">'+escD(v.placa)+'</div><small>Filial: '+escD(v.filial||'-')+'</small><br>🕐 <b>'+fmtD(td)+'</b><br><small>'+rot+'</small><div class="pd-bar"><i style="width:'+pct+'%;background:currentColor"></i></div></div>'}}
+      var top=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada}).slice(0,3);
+      function card(ico,lab,n,sub){return '<div class="pd-card"><div class="pd-ico">'+ico+'</div><div class="pd-lab">'+lab+'</div><div class="pd-num">'+n+'</div><small>'+sub+'</small></div>'}
+      function linha(ico,lab,n,cor){return '<div class="pd-linha"><span>'+ico+' '+lab+'</span><b style="color:'+cor+'">'+n+'</b></div><div class="pd-bar"><i style="width:'+Math.min(100,n*12)+'%;background:'+cor+'"></i></div>'}
+      el.innerHTML=
+      '<div class="pd-top"><div class="pd-logo">CD<b>84</b></div><div><div style="font-size:1.5rem;font-weight:900">— PAINEL DO DIA</div><small style="color:#7dd3fc">Centro de Distribuição • Operação em Tempo Real</small></div>'+
+      '<span class="pd-vivo">● AO VIVO</span><span>'+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'</span><b style="font-size:1.4rem">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b></div>'+
+      '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora')+'</div>'+
+      '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
+      '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
+      '<div class="pd-side"><h3>💰 FATURAMENTO</h3><small>Hoje (finalizadas)</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatHoje)+'</div></div></div></div>'+
+      '<h3 style="margin-top:16px">🕐 MAIS TEMPO NA DOCA</h3><div class="pd-cards">'+top.map(function(v,i){var td=agora-v.timestampChamada;
+        return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div>';
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
   }
   setTimeout(desenha,3000);setInterval(desenha,60000);
