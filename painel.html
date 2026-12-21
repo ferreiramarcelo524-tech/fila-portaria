@@ -4308,8 +4308,10 @@ bg.onload=()=>requestAnimationFrame(frame);
       snap.docs.forEach(function(d){var v=d.data();
         if(v.status==='Aguardando'&&v.timestampChegada&&agora-v.timestampChegada<10*60e3)
           avisos.push({id:'ch-'+d.id,txt:'🆕 '+v.placa+' chegou na fila'+(v.motorista?' · '+v.motorista:'')});
-        if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>2*3600e3)
-          avisos.push({id:'dc-'+d.id,txt:'🚛 '+v.placa+' em doca há '+fmt(agora-v.timestampChamada)+' · '+(v.filial||'-')+' · '+(v.doca||'-')});
+        if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>=1.5*3600e3){
+          var td=agora-v.timestampChamada,cor=td>=3*3600e3?'vermelho':(td>=2*3600e3?'amarelo':'verde');
+          avisos.push({id:'dc-'+d.id+'-'+cor,cor:cor,txt:'🚛 '+v.placa+' em doca há '+fmt(td)+' · '+(v.filial||'-')+' · '+(v.doca||'-')+(cor==='vermelho'?' · ⚠️ verificar':cor==='amarelo'?' · atenção':' · dentro do prazo')});
+        }
       });
       var cargas=await db.collection('docas_carregamentos').get();
       var e=estado();e.visto=e.visto||{};
@@ -4325,7 +4327,8 @@ bg.onload=()=>requestAnimationFrame(frame);
     var e2=estado();e2.adiado=e2.adiado||{};e2.dispensado=e2.dispensado||{};
     var vis=avisos.filter(function(a){return !e2.dispensado[a.id]&&(!e2.adiado[a.id]||e2.adiado[a.id]<agora)});
     box.innerHTML=vis.slice(0,5).map(function(a){
-      return '<div style="background:#fff7ed;color:#7c2d12;border:1px solid #f59e0b;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.9rem"><b>'+escA(a.txt)+'</b>'+
+      var cores={verde:'background:#f0fdf4;color:#14532d;border:1px solid #22c55e',amarelo:'background:#fefce8;color:#713f12;border:1px solid #eab308',vermelho:'background:#fef2f2;color:#7f1d1d;border:1px solid #dc2626'};
+      return '<div style="'+(cores[a.cor]||'background:#fff7ed;color:#7c2d12;border:1px solid #f59e0b')+';border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.9rem"><b>'+escA(a.txt)+'</b>'+
       '<div style="display:flex;gap:6px;margin-top:8px"><button type="button" data-adiar="'+a.id+'" style="flex:1;padding:7px;border-radius:8px;border:1px solid #fdba74;background:#ffedd5;color:#7c2d12;font-weight:700;cursor:pointer">Adiar 30min</button>'+
       '<button type="button" data-dispensar="'+a.id+'" style="flex:1;padding:7px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#111827;font-weight:700;cursor:pointer">Dispensar</button></div></div>';
     }).join('')+(vis.length>5?'<div style="background:#fff7ed;border:1px solid #f59e0b;border-radius:12px;padding:8px 12px;color:#7c2d12;font-size:.85rem">+'+(vis.length-5)+' avisos</div>':'');
