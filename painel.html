@@ -4380,9 +4380,11 @@ bg.onload=()=>requestAnimationFrame(frame);
       var fatHoje=0;hist.docs.forEach(function(d){fatHoje+=+d.data().valor||0});
       var fatTotal=0;cargas.docs.forEach(function(d){fatTotal+=+d.data().valor||0});fatTotal+=fatHoje;
       var freteDia=0,freteSem=0;
-      try{var tab=await db.collection('tabela_frete').get(),mapaF={};
+      var fatAtual=0;try{var rd=await db.doc('docas_resumo/dia_'+hoje.toISOString().slice(0,10)).get();if(rd.exists)fatAtual=+rd.data().total||0}catch(e){}
+      try{var tab=await db.collection('tabela_frete').get(),mapaF={},mv={};
         tab.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
-        vg.forEach(function(v){var cods=String(v.filial||'').match(/\d+/g)||[],tipo=v.tipoVeiculo||'',melhor=null;
+        var vfs=await db.collection('veiculos_frete').get();vfs.docs.forEach(function(d){mv[d.id]=d.data()});
+        vg.forEach(function(v){var cods=String(v.filial||'').match(/\d+/g)||[],tipo=(mv[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||{}).tipoCod||v.tipoVeiculo||'',melhor=null;
           cods.forEach(function(k){var val=mapaF[k+'_'+tipo];if(val!=null&&(melhor===null||val>melhor))melhor=val});
           if(melhor===null)freteSem++;else freteDia+=melhor;});
       }catch(e){}
@@ -4405,6 +4407,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
       '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
       '<div class="pd-side"><h3>💰 FATURAMENTO</h3><small>Finalizadas hoje</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatHoje)+'</div>'+
+      '<small>Faturamento atual (resumo do dia)</small><div style="font-size:1.4rem;font-weight:900;color:#22c55e">'+brl(fatAtual)+'</div>'+
       '<small>Total do dia (finalizadas + em carregamento)</small><div style="font-size:1.4rem;font-weight:900;color:#7dd3fc">'+brl(fatTotal)+'</div>'+
       '<small>🚚 Frete do dia'+(freteSem?' ('+freteSem+' sem frete cadastrado)':'')+'</small><div style="font-size:1.4rem;font-weight:900;color:#fbbf24">'+brl(freteDia)+'</div></div></div></div>'+
       '<h3 style="margin-top:16px">🕐 MAIS TEMPO NA DOCA</h3><div class="pd-cards">'+top.map(function(v,i){var td=agora-v.timestampChamada;
