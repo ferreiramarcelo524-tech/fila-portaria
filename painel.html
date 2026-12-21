@@ -4351,7 +4351,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       var agora=Date.now(),hoje=new Date();hoje.setHours(0,0,0,0);
       var fila=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca','Em Viagem']).get();
       var ag=[],dc=[],vg=[];
-      fila.docs.forEach(function(d){var v=d.data();if(v.status==='Aguardando')ag.push(v);else if(v.status==='Em Doca')dc.push(v);else vg.push(v)});
+      fila.docs.forEach(function(d){var v=d.data();if(v.status==='Aguardando')ag.push(v);else if(v.status==='Em Doca')dc.push(v);else if(v.timestampSaida&&v.timestampSaida>=hoje.getTime())vg.push(v)});
       var cargas=await db.collection('docas_carregamentos').get();
       var semValor=0,semVeic=0,prontas=0;
       cargas.docs.forEach(function(d){var c=d.data();if(!c.filial)return;
@@ -4368,7 +4368,7 @@ bg.onload=()=>requestAnimationFrame(frame);
           grade+='<div style="background:'+cor+';border-radius:10px;padding:10px;text-align:center"><b>DOCA '+i+'</b><br><b>'+escD(v.placa)+'</b><br>'+escD(v.filial||'-')+'<br>'+fmtD(td)+'</div>'}}
       var maior=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada})[0];
       function cartao(t,n,sub){return '<div style="flex:1;min-width:140px;border:1px solid #d5e1f2;border-radius:12px;padding:14px;text-align:center"><div style="color:#64748b;font-size:.85rem">'+t+'</div><div style="font-size:1.8rem;font-weight:800">'+n+'</div><div style="color:#64748b;font-size:.8rem">'+sub+'</div></div>'}
-      el.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap">'+cartao('Aguardando',ag.length,'na fila')+cartao('Em doca',dc.length,'carregando')+cartao('Em viagem',vg.length,'na estrada')+cartao('Docas livres',livres,'de '+maxDoca)+'</div>'+
+      el.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap">'+cartao('Aguardando',ag.length,'na fila')+cartao('Em doca',dc.length,'carregando')+cartao('Em viagem hoje',vg.length,'saíram hoje')+cartao('Docas livres',livres,'de '+maxDoca)+'</div>'+
       (maior?'<div style="margin-top:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px">⏱️ Mais tempo na doca: <b>'+escD(maior.placa)+'</b> · '+escD(maior.filial||'-')+' · '+escD(maior.doca||'-')+' · <b>'+fmtD(agora-maior.timestampChamada)+'</b></div>':'')+
       '<h3 style="margin:16px 0 8px">Mapa de docas</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">'+grade+'</div>'+
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'+cartao('Cargas sem valor',semValor,'hoje')+cartao('Sem veículo',semVeic,'aguardando placa')+cartao('Prontas',prontas,'com veículo')+cartao('Finalizadas hoje',hist.size,brl(fatHoje))+'</div>';
