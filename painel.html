@@ -4306,8 +4306,8 @@ bg.onload=()=>requestAnimationFrame(frame);
     try{
       var snap=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca']).get();
       snap.docs.forEach(function(d){var v=d.data();
-        if(v.status==='Aguardando'&&v.timestampChegada&&agora-v.timestampChegada>3*3600e3&&!v.viagemRapidaAtiva)
-          avisos.push({id:'ag-'+d.id,txt:'⏳ '+v.placa+' aguardando há '+fmt(agora-v.timestampChegada)+(v.motorista?' · '+v.motorista:'')});
+        if(v.status==='Aguardando'&&v.timestampChegada&&agora-v.timestampChegada<10*60e3)
+          avisos.push({id:'ch-'+d.id,txt:'🆕 '+v.placa+' chegou na fila'+(v.motorista?' · '+v.motorista:'')});
         if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>2*3600e3)
           avisos.push({id:'dc-'+d.id,txt:'🚛 '+v.placa+' em doca há '+fmt(agora-v.timestampChamada)+' · '+(v.filial||'-')+' · '+(v.doca||'-')});
       });
