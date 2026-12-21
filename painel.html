@@ -4288,5 +4288,52 @@ bg.onload=()=>requestAnimationFrame(frame);
     ov.style.display='flex';listar();});
 })();
 </script>
+<script>
+(function(){
+  // Avisos internos de limite (2026-12-21): aguardando >3h, em doca >2h,
+  // carga com valor e sem veiculo >30min (tempo contado neste aparelho
+  // desde a primeira vez que a linha e vista assim).
+  var box=document.createElement('div');box.id='cd84-avisos-limite';
+  box.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;flex-direction:column;gap:8px;max-width:360px;width:92vw';
+  document.body.appendChild(box);
+  function escA(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function fmt(ms){var m=Math.floor(ms/60000);return m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+'min'}
+  function estado(){try{return JSON.parse(localStorage.getItem('cd84_avisos_limite')||'{}')}catch(e){return{}}}
+  function salva(e){try{localStorage.setItem('cd84_avisos_limite',JSON.stringify(e))}catch(x){}}
+  async function checa(){
+    if(typeof db==='undefined')return;
+    var agora=Date.now(),avisos=[];
+    try{
+      var snap=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca']).get();
+      snap.docs.forEach(function(d){var v=d.data();
+        if(v.status==='Aguardando'&&v.timestampChegada&&agora-v.timestampChegada>3*3600e3&&!v.viagemRapidaAtiva)
+          avisos.push({id:'ag-'+d.id,txt:'⏳ '+v.placa+' aguardando há '+fmt(agora-v.timestampChegada)+(v.motorista?' · '+v.motorista:'')});
+        if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>2*3600e3)
+          avisos.push({id:'dc-'+d.id,txt:'🚛 '+v.placa+' em doca há '+fmt(agora-v.timestampChamada)+' · '+(v.filial||'-')+' · '+(v.doca||'-')});
+      });
+      var cargas=await db.collection('docas_carregamentos').get();
+      var e=estado();e.visto=e.visto||{};
+      cargas.docs.forEach(function(d){var c=d.data();
+        var semVeic=!String(c.veiculo||'').trim();
+        if((+c.valor||0)>0&&semVeic&&c.filial){
+          if(!e.visto[d.id])e.visto[d.id]=agora;
+          if(agora-e.visto[d.id]>30*60e3)avisos.push({id:'cg-'+d.id,txt:'📦 Carga '+c.filial+' ('+(c.doca||'-')+') sem veículo há '+fmt(agora-e.visto[d.id])});
+        }else delete e.visto[d.id];
+      });
+      salva(e);
+    }catch(err){return}
+    var e2=estado();e2.adiado=e2.adiado||{};e2.dispensado=e2.dispensado||{};
+    var vis=avisos.filter(function(a){return !e2.dispensado[a.id]&&(!e2.adiado[a.id]||e2.adiado[a.id]<agora)});
+    box.innerHTML=vis.slice(0,5).map(function(a){
+      return '<div style="background:#fff7ed;color:#7c2d12;border:1px solid #f59e0b;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.9rem"><b>'+escA(a.txt)+'</b>'+
+      '<div style="display:flex;gap:6px;margin-top:8px"><button type="button" data-adiar="'+a.id+'" style="flex:1;padding:7px;border-radius:8px;border:1px solid #fdba74;background:#ffedd5;color:#7c2d12;font-weight:700;cursor:pointer">Adiar 30min</button>'+
+      '<button type="button" data-dispensar="'+a.id+'" style="flex:1;padding:7px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#111827;font-weight:700;cursor:pointer">Dispensar</button></div></div>';
+    }).join('')+(vis.length>5?'<div style="background:#fff7ed;border:1px solid #f59e0b;border-radius:12px;padding:8px 12px;color:#7c2d12;font-size:.85rem">+'+(vis.length-5)+' avisos</div>':'');
+    box.querySelectorAll('[data-adiar]').forEach(function(b){b.onclick=function(){var e=estado();e.adiado=e.adiado||{};e.adiado[b.dataset.adiar]=Date.now()+30*60e3;salva(e);checa()}});
+    box.querySelectorAll('[data-dispensar]').forEach(function(b){b.onclick=function(){var e=estado();e.dispensado=e.dispensado||{};e.dispensado[b.dataset.dispensar]=1;salva(e);checa()}});
+  }
+  setTimeout(checa,4000);setInterval(checa,60000);
+})();
+</script>
 </body>
 </html>
