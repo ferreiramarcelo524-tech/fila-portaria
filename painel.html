@@ -2993,6 +2993,45 @@ bg.onload=()=>requestAnimationFrame(frame);
     wrap.querySelector('select').onchange = async e => { localStorage.setItem('cd84_hist_pedidos_dias', e.target.value); await carregarHistorico(); verificarDuplicidade(false); renderTable(); };
   })();
   carregarHistorico();
+  // Botao Historico: acompanha as importacoes (pedidos copiados)
+  (function () {
+    const copyBtn = document.getElementById('copyBtn'); if (!copyBtn || document.getElementById('histBtn')) return;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'histBtn'; btn.className = copyBtn.className;
+    btn.textContent = '🕘 Histórico'; btn.style.marginRight = '8px';
+    copyBtn.parentNode.insertBefore(btn, copyBtn);
+    btn.onclick = async () => {
+      await carregarHistorico();
+      let back = document.getElementById('histBack');
+      if (!back) { back = document.createElement('div'); back.id = 'histBack'; back.style.cssText = 'position:fixed;inset:0;background:rgba(10,31,92,.45);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px'; document.body.appendChild(back); }
+      const quando = em => new Date(em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      const desenha = () => {
+        back.innerHTML = '<div style="background:#fff;color:#111827;border-radius:14px;max-width:680px;width:94vw;max-height:86vh;overflow:auto;padding:18px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.05rem">🕘 Histórico de pedidos</b><button type="button" data-hx style="border:none;background:none;font-size:1.1rem;cursor:pointer">✕</button></div>' +
+          '<div style="color:#64748b;font-size:.85rem;margin:4px 0 10px">Pedidos copiados nos últimos ' + diasHist() + ' dias (período anti-duplicidade).</div>' +
+          (histPedidos.length ? histPedidos.map((ped, i) => {
+            const un = (ped.itens || []).reduce((t, it) => t + (parseInt(it.qty, 10) || 0), 0);
+            return '<div style="border:1px solid #d5e1f2;border-radius:10px;padding:10px 12px;margin-top:8px">' +
+              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>' + quando(ped.em) + '</b><span style="color:#64748b">' + (ped.itens || []).length + ' itens · ' + un + ' un.</span>' +
+              '<span style="margin-left:auto;display:flex;gap:6px"><button type="button" data-hver="' + i + '">Ver itens</button><button type="button" data-hcopiar="' + i + '">Copiar de novo</button><button type="button" data-hexcluir="' + i + '">🗑</button></span></div>' +
+              '<div data-hlista="' + i + '" style="display:none;margin-top:8px;font-size:.88rem">' + (ped.itens || []).map(it => '<div>' + h(it.code) + ' — ' + h(it.desc || '') + ' × ' + h(it.qty) + '</div>').join('') + '</div></div>';
+          }).join('') : '<div style="color:#64748b;padding:14px 0">Nenhum pedido no período.</div>') + '</div>';
+        back.querySelector('[data-hx]').onclick = () => back.remove();
+        back.onclick = e => { if (e.target === back) back.remove(); };
+        back.querySelectorAll('[data-hver]').forEach(b => b.onclick = () => { const el = back.querySelector('[data-hlista="' + b.dataset.hver + '"]'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; });
+        back.querySelectorAll('[data-hcopiar]').forEach(b => b.onclick = async () => {
+          const ped = histPedidos[+b.dataset.hcopiar];
+          const txt = (ped.itens || []).map(it => it.code + '\t' + String(parseInt(it.qty, 10) || 0).padStart(2, '0')).join('\n');
+          try { await navigator.clipboard.writeText(txt); b.textContent = '✓ Copiado'; } catch (e) { alert('Não foi possível copiar.'); }
+        });
+        back.querySelectorAll('[data-hexcluir]').forEach(b => b.onclick = async () => {
+          const ped = histPedidos[+b.dataset.hexcluir];
+          if (!confirm('Excluir este pedido do histórico?')) return;
+          try { await db.collection('pedidos_historico').doc(ped.id).delete(); histPedidos = histPedidos.filter(x => x.id !== ped.id); desenha(); } catch (e) { alert('Erro ao excluir: ' + e.message); }
+        });
+      };
+      desenha();
+    };
+  })();
 
   function cadastrarPar() {
     if (!logado()) return;
