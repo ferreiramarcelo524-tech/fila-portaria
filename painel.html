@@ -4396,14 +4396,14 @@ bg.onload=()=>requestAnimationFrame(frame);
           var cls=td>=3*3600e3?'pd-vermelho':td>=2*3600e3?'pd-amarelo':td>=1.5*3600e3?'pd-verde':'pd-azul';
           var rot=td>=3*3600e3?'verificar':td>=2*3600e3?'atenção':'dentro do prazo';
           var pct=Math.min(100,td/(3*3600e3)*100);
-          grade+='<div class="pd-doca '+cls+'">Doca '+i+'<div style="font-size:1.8rem">🚛</div><div class="pd-placa">'+escD(v.placa)+'</div><small>Filial: '+escD(v.filial||'-')+'</small><br>🕐 <b>'+fmtD(td)+'</b><br><small>'+rot+'</small><div class="pd-bar"><i style="width:'+pct+'%;background:currentColor"></i></div></div>'}}
+          grade+='<div class="pd-doca '+cls+'" data-pd-placa="'+escD(v.placa)+'" style="cursor:pointer" title="Clique para detalhes">Doca '+i+'<div style="font-size:1.8rem">🚛</div><div class="pd-placa">'+escD(v.placa)+'</div><small>Filial: '+escD(v.filial||'-')+'</small><br>🕐 <b>'+fmtD(td)+'</b><br><small>'+rot+'</small><div class="pd-bar"><i style="width:'+pct+'%;background:currentColor"></i></div></div>'}}
       var top=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada}).slice(0,3);
-      function card(ico,lab,n,sub){return '<div class="pd-card"><div class="pd-ico">'+ico+'</div><div class="pd-lab">'+lab+'</div><div class="pd-num">'+n+'</div><small>'+sub+'</small></div>'}
+      function card(ico,lab,n,sub,tipo){return '<div class="pd-card" data-pd-card="'+tipo+'" style="cursor:pointer" title="Clique para ver"><div class="pd-ico">'+ico+'</div><div class="pd-lab">'+lab+'</div><div class="pd-num">'+n+'</div><small>'+sub+'</small></div>'}
       function linha(ico,lab,n,cor){return '<div class="pd-linha"><span>'+ico+' '+lab+'</span><b style="color:'+cor+'">'+n+'</b></div><div class="pd-bar"><i style="width:'+Math.min(100,n*12)+'%;background:'+cor+'"></i></div>'}
       el.innerHTML=
       '<div class="pd-top"><div class="pd-logo">CD<b>84</b></div><div><div style="font-size:1.5rem;font-weight:900">— PAINEL DO DIA</div><small style="color:#7dd3fc">Centro de Distribuição • Operação em Tempo Real</small></div>'+
       '<span class="pd-vivo">● AO VIVO</span><span>'+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'</span><b style="font-size:1.4rem">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b></div>'+
-      '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora')+'</div>'+
+      '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila','ag')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa','dc')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje','vg')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora','livres')+'</div>'+
       '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
       '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
       '<div class="pd-side"><h3>💰 FATURAMENTO</h3>'+
@@ -4412,7 +4412,27 @@ bg.onload=()=>requestAnimationFrame(frame);
       '<small>A finalizar no pátio</small><div style="font-size:1.4rem;font-weight:900;color:#22c55e">'+brl(fatTotal-fatHoje)+'</div></div>'+
       '<div class="pd-side"><h3>🚚 FRETE</h3><small>Frete do dia'+(freteSem?' ('+freteSem+' sem frete cadastrado)':'')+'</small><div style="font-size:1.7rem;font-weight:900;color:#fbbf24">'+brl(freteDia)+'</div></div></div></div>'+
       '<h3 style="margin-top:16px">🕐 MAIS TEMPO NA DOCA</h3><div class="pd-cards">'+top.map(function(v,i){var td=agora-v.timestampChamada;
-        return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div>';
+        return '<div class="pd-card"><b style="font-size:1.3rem">'+(i+1)+' · '+escD(v.placa)+'</b><br><small>'+escD(v.doca||'-')+' • '+escD(v.filial||'-')+'</small><div style="float:right;font-size:1.5rem;font-weight:900">🕐 '+fmtD(td)+'</div><div class="pd-bar" style="clear:both"><i style="width:'+Math.min(100,td/(3*3600e3)*100)+'%;background:'+(td>=3*3600e3?'#ef4444':td>=2*3600e3?'#eab308':'#22c55e')+'"></i></div></div>'}).join('')+'</div><div id="pd-detalhe"></div>';
+      var det=document.getElementById('pd-detalhe');
+      function linhaV(v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15)"><span><b>'+escD(v.placa)+'</b> · '+escD(v.motorista||'-')+'</span><span>'+escD(v.filial||'-')+' · '+escD(v.doca||'-')+'</span></div>'}
+      function mostra(titulo,html){det.innerHTML='<div class="pd-card" style="margin-top:14px"><h3 style="margin:0 0 8px">'+titulo+' <button type="button" id="pd-fechar" style="float:right;cursor:pointer">✕</button></h3>'+html+'</div>';
+        document.getElementById('pd-fechar').onclick=function(){det.innerHTML=''};det.scrollIntoView({behavior:'smooth',block:'nearest'})}
+      el.querySelectorAll('[data-pd-card]').forEach(function(c){c.onclick=function(){var t=c.dataset.pdCard;
+        if(t==='ag')mostra('⏳ Veículos na fila ('+ag.length+')',ag.map(linhaV).join('')||'Nenhum');
+        if(t==='dc')mostra('🚛 Veículos em doca ('+dc.length+')',dc.map(linhaV).join('')||'Nenhum');
+        if(t==='vg')mostra('🛣️ Em viagem hoje ('+vg.length+')',vg.map(linhaV).join('')||'Nenhum');
+        if(t==='livres'){var l=[];for(var i=1;i<=maxDoca;i++)if(!docas[i])l.push('DOCA '+i);mostra('🏭 Docas livres ('+l.length+')','<div style="display:flex;flex-wrap:wrap;gap:8px">'+l.map(function(x){return '<span style="border:1px solid #38bdf8;border-radius:8px;padding:6px 10px">'+x+'</span>'}).join('')+'</div>')}
+      }});
+      el.querySelectorAll('[data-pd-placa]').forEach(function(c){c.onclick=function(){
+        var v=dc.find(function(x){return x.placa===c.dataset.pdPlaca});if(!v)return;
+        var linhas=cargas.docs.map(function(d){return d.data()}).filter(function(x){return String(x.veiculo||'').includes(v.placa)});
+        var valor=linhas.reduce(function(t,x){return t+(+x.valor||0)},0);
+        var dh=function(ts){return ts?new Date(ts).toLocaleString('pt-BR'):'-'};
+        mostra('🚛 '+escD(v.placa),
+        '<div style="line-height:1.9">Motorista: <b>'+escD(v.motorista||'-')+'</b><br>E-mail: '+escD(v.email||'-')+'<br>Filial: <b>'+escD(v.filial||'-')+'</b> · Doca: <b>'+escD(v.doca||'-')+'</b> · Conferente: '+escD(v.conferente||'-')+
+        '<br>Chegada: '+dh(v.timestampChegada)+'<br>Chamada: '+dh(v.timestampChamada)+' · em doca há <b>'+fmtD(agora-(v.timestampChamada||agora))+'</b>'+
+        '<br>Valor da carga: <b>'+brl(valor)+'</b>'+(linhas.length?' ('+linhas.map(function(x){return escD(x.filial||'-')+' '+brl(x.valor)}).join(' · ')+')':'')+'</div>');
+      }});
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
   }
   setTimeout(desenha,3000);setInterval(desenha,15000);
