@@ -4391,7 +4391,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n)docas[n]=v});
       var maxDoca=Math.max(26,...Object.keys(docas).map(Number)),livres=0,grade='';
       for(var i=1;i<=maxDoca;i++){var v=docas[i];
-        if(!v){livres++;grade+='<div class="pd-doca pd-livre">Doca '+i+'<div style="font-size:1.8rem">🚪</div><b>LIVRE</b><br><small>disponível</small></div>'}
+        if(!v){livres++;grade+='<div class="pd-doca pd-livre">Doca '+i+'<div><svg width="52" height="40" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="40" height="26" rx="2"/><line x1="6" y1="10" x2="46" y2="10"/><line x1="6" y1="16" x2="46" y2="16"/><line x1="6" y1="22" x2="46" y2="22"/><rect x="2" y="30" width="48" height="4"/><circle cx="14" cy="36" r="2"/><circle cx="38" cy="36" r="2"/></svg></div><b>LIVRE</b><br><small>disponível</small></div>'}
         else{var td=v.timestampChamada?agora-v.timestampChamada:0;
           var cls=td>=3*3600e3?'pd-vermelho':td>=2*3600e3?'pd-amarelo':td>=1.5*3600e3?'pd-verde':'pd-azul';
           var rot=td>=3*3600e3?'verificar':td>=2*3600e3?'atenção':'dentro do prazo';
