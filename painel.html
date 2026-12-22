@@ -4375,6 +4375,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       var fila=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca','Em Viagem']).get();
       var ag=[],dc=[],vg=[];
       fila.docs.forEach(function(d){var v=d.data();v._id=d.id;if(v.status==='Aguardando')ag.push(v);else if(v.status==='Em Doca')dc.push(v);else if(v.timestampSaida&&v.timestampSaida>=hoje.getTime())vg.push(v)});
+      ag.sort(function(x,y){return (x.timestampChegada||0)-(y.timestampChegada||0)});dc.sort(function(x,y){return (x.timestampChamada||0)-(y.timestampChamada||0)});vg.sort(function(x,y){return (x.timestampSaida||0)-(y.timestampSaida||0)});
       var cargas=await db.collection('docas_carregamentos').get();
       var semValor=0,semVeic=0,prontas=0;
       cargas.docs.forEach(function(d){var c=d.data();if(!c.filial)return;
