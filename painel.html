@@ -4570,6 +4570,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     cod.oninput=function(){var p=produtos.find(function(x){return String(x.codigo)===cod.value.trim()});
       document.getElementById('rc-produto').textContent=p?p.nome+' · estoque atual '+num(p.total)+' un':'Produto não encontrado na base';};
     document.getElementById('rc-lancar').onclick=lancar;
+    document.getElementById('rc-arquivo').onchange=importar;
     window.rcPdf=function(lista){lista=lista||recebimentos;
       var w=window.open('','_blank');
       w.document.write('<html><head><title>Produtos Recebidos em Estoque — Marabá/PA CD-84</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#00428a;color:#fff}h2{color:#00428a}</style></head><body><h2>PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84</h2><table><thead><tr><th>Data de Recebimento</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Total Recebido</th><th>Estoque</th><th>Total</th></tr></thead><tbody>'+
