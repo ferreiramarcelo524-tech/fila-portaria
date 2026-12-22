@@ -4447,15 +4447,30 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
         if(t==='vg')mostra('🛣️ Em viagem hoje ('+vg.length+')',vg.map(linhaV).join('')||'Nenhum');
         if(t==='livres'){var l=[];for(var i=1;i<=maxDoca;i++)if(!docas[i])l.push('DOCA '+i);mostra('🏭 Docas livres ('+l.length+')','<div style="display:flex;flex-wrap:wrap;gap:8px">'+l.map(function(x){return '<span style="border:1px solid #38bdf8;border-radius:8px;padding:6px 10px">'+x+'</span>'}).join('')+'</div>')}
       }});
-      el.querySelectorAll('[data-pd-livre]').forEach(function(c){c.onclick=async function(){
+      el.querySelectorAll('[data-pd-livre]').forEach(function(c){c.onclick=function(){
         var doca=c.dataset.pdLivre;
         if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado())return;
-        var r=await window.cd84Form({title:'Definir Doca '+doca,sub:'Escolha a loja e o veículo que vai carregar nesta doca',fields:[{id:'f',label:'Loja / Filial destino',list:'dl-f',required:1},{id:'p',label:'Veículo (placa na fila)',required:1,placeholder:ag.map(function(v){return v.placa}).join(', ')||'Nenhum veículo na fila'},{id:'c',label:'Conferente',required:1}],ok:'Chamar para a doca'});
-        if(!r)return;
-        var v=ag.find(function(x){return String(x.placa).replace(/[^A-Z0-9]/gi,'').toUpperCase()===String(r.p).replace(/[^A-Z0-9]/gi,'').toUpperCase()});
-        if(!v){alert('Veículo não encontrado na fila de espera.');return}
-        try{await db.collection('fila_patio').doc(v._id).update({status:'Em Doca',filial:r.f,doca:'DOCA '+doca,conferente:r.c,timestampChamada:Date.now(),chamadaConfirmadaEm:firebase.firestore.FieldValue.delete(),chamadaRecusadaEm:firebase.firestore.FieldValue.delete(),alteracaoPendente:firebase.firestore.FieldValue.delete()});
-        }catch(e){alert('Erro ao chamar: '+e.message)}
+        var lojas=cargas.docs.map(function(d){var x=d.data();x._id=d.id;return x}).filter(function(x){return x.filial});
+        mostra('🏭 Definir Doca '+doca,
+        '<label style="font-weight:800">Loja no pátio (Expedição)</label><select id="pd-loja" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px">'+
+        lojas.map(function(x){return '<option value="'+escD(x._id)+'">'+escD(x.tipo||'')+' · '+escD(x.filial)+' · '+brl(x.valor)+(x.veiculo?' · veículo: '+escD(x.veiculo):' · sem veículo')+'</option>'}).join('')+'</select>'+
+        '<label style="font-weight:800">Veículo disponível na fila</label><select id="pd-veiculo" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px">'+
+        ag.map(function(v){return '<option value="'+escD(v._id)+'">'+escD(v.placa)+' · '+escD(v.motorista||'-')+'</option>'}).join('')+'</select>'+
+        '<label style="font-weight:800">Conferente</label><input id="pd-conf" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px;box-sizing:border-box">'+
+        '<button type="button" id="pd-definir" style="width:100%;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer">Definir e chamar para a doca '+doca+'</button>');
+        document.getElementById('pd-definir').onclick=async function(){
+          var loja=lojas.find(function(x){return x._id===document.getElementById('pd-loja').value});
+          var v=ag.find(function(x){return x._id===document.getElementById('pd-veiculo').value});
+          var conf=document.getElementById('pd-conf').value.trim();
+          if(!loja||!v||!conf){alert('Selecione loja, veículo e informe o conferente.');return}
+          try{
+            var lista=(loja.veiculo||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+            if(!lista.includes(v.placa))lista.push(v.placa);
+            await db.collection('docas_carregamentos').doc(loja._id).update({veiculo:lista.join(', '),doca:'DOCA '+doca});
+            await db.collection('fila_patio').doc(v._id).update({status:'Em Doca',filial:loja.filial,doca:'DOCA '+doca,conferente:conf,timestampChamada:Date.now(),chamadaConfirmadaEm:firebase.firestore.FieldValue.delete(),chamadaRecusadaEm:firebase.firestore.FieldValue.delete(),alteracaoPendente:firebase.firestore.FieldValue.delete()});
+            var m=document.getElementById('pd-modal');if(m)m.remove();
+          }catch(e){alert('Erro ao definir: '+e.message)}
+        };
       }});
       el.querySelectorAll('[data-pd-placa]').forEach(function(c){c.onclick=function(){
         var v=dc.find(function(x){return x.placa===c.dataset.pdPlaca});if(!v)return;
