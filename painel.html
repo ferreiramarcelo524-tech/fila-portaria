@@ -4546,10 +4546,9 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     };
     document.getElementById('rc-excel').onclick=async function(){
       if(!window.XLSX){await new Promise(function(ok,er){var e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';e.onload=ok;e.onerror=er;document.head.appendChild(e)})}
-      var dados=[['PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84'],[],['Data de Recebimento','Fornecedor','Código','Produto','Total Recebido','Estoque','Total']].concat(recebimentos.map(function(r){return[r.data||'',r.fornecedor||'',r.codigo,r.nome||'',+r.qtd||0,+r.antes||0,+r.depois||0]}));
-      var ws=XLSX.utils.aoa_to_sheet(dados);ws['!cols']=[{wch:18},{wch:28},{wch:12},{wch:55},{wch:15},{wch:12},{wch:12}];
-      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Recebidos');
-      XLSX.writeFile(wb,'produtos-recebidos-cd84.xlsx');
+      var linhas=recebimentos.map(function(r){return '<tr><td>'+escR(r.data||'')+'</td><td>'+escR(r.fornecedor||'')+'</td><td><b>'+escR(r.codigo)+'</b></td><td>'+escR(r.nome||'')+'</td><td>'+(+r.qtd||0)+'</td><td>'+(+r.antes||0)+'</td><td><b>'+(+r.depois||0)+'</b></td></tr>'}).join('');
+      var html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>body{font-family:Calibri}h2{color:#00428a;font-size:18px}table{border-collapse:collapse}th{background:#00428a;color:#fff;border:1px solid #999;padding:8px;text-align:left}td{border:1px solid #999;padding:7px}</style></head><body><h2>PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84</h2><table><thead><tr><th>Data de Recebimento</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Total Recebido</th><th>Estoque</th><th>Total</th></tr></thead><tbody>'+linhas+'</tbody></table></body></html>';
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}));a.download='produtos-recebidos-cd84.xls';a.click();
     };
     document.getElementById('rc-arquivo').onchange=importar;
     el.querySelectorAll('[data-rc-del]').forEach(function(b){b.onclick=function(){desfazer(b.dataset.rcDel)}});
