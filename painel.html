@@ -4468,7 +4468,11 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
             var lista=(loja.veiculo||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
             if(!lista.includes(v.placa))lista.push(v.placa);
             await db.collection('docas_carregamentos').doc(loja._id).update({veiculo:lista.join(', '),doca:'DOCA '+doca});
-            await db.collection('fila_patio').doc(v._id).update({status:'Em Doca',filial:loja.filial,doca:'DOCA '+doca,conferente:conf,timestampChamada:Date.now(),chamadaConfirmadaEm:firebase.firestore.FieldValue.delete(),chamadaRecusadaEm:firebase.firestore.FieldValue.delete(),alteracaoPendente:firebase.firestore.FieldValue.delete()});
+            if(window.cd84RetornoRapido&&window.cd84RetornoRapido(loja.filial)){
+              await db.collection('fila_patio').doc(v._id).update({viagemRapidaAtiva:true,vrFilial:loja.filial,vrDoca:'DOCA '+doca,vrConferente:conf,vrChamadaEm:Date.now(),vrConfirmadaEm:firebase.firestore.FieldValue.delete(),vrRecusadaEm:firebase.firestore.FieldValue.delete()});
+            }else{
+              await db.collection('fila_patio').doc(v._id).update({status:'Em Doca',filial:loja.filial,doca:'DOCA '+doca,conferente:conf,timestampChamada:Date.now(),chamadaConfirmadaEm:firebase.firestore.FieldValue.delete(),chamadaRecusadaEm:firebase.firestore.FieldValue.delete(),alteracaoPendente:firebase.firestore.FieldValue.delete()});
+            }
             var m=document.getElementById('pd-modal');if(m)m.remove();
           }catch(e){alert('Erro ao definir: '+e.message)}
         };
