@@ -1,11 +1,12 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CD84 — Recebimento</title>
+<title>CD84 — Recebimento</title><link rel="manifest" href="manifest-recebimento.json"><meta name="theme-color" content="#0284c7">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>body{margin:0;font-family:Arial;background:#071228;color:#fff}#tab-recebimento{padding:18px;max-width:1500px;margin:auto}</style></head>
 <body><button id="instalar" style="display:none;position:fixed;right:14px;bottom:14px;z-index:99;padding:14px 20px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;cursor:pointer">⬇ Instalar app</button>
 <script>let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('instalar').style.display='block'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw-recebimento.js');
 document.getElementById('instalar').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('instalar').style.display='none'}};</script><div id="tab-recebimento"><div id="cd84-rec-conteudo">Carregando...</div></div>
 <script>
 const firebaseConfig = {
