@@ -524,7 +524,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
     <div class="tabs">
         <button type="button" class="tab-btn active" id="btn-tab-dia" onclick="mudarAbaPainel('dia')">📊 Painel do Dia</button>
-        <button type="button" class="tab-btn" id="btn-tab-recebimento" onclick="mudarAbaPainel('recebimento')">📦 Recebimento</button>
+        <button type="button" id="btn-tab-recebimento" class="tab-btn hidden" onclick="mudarAbaPainel('recebimento')">📦 Recebimento</button>
         <button type="button" class="tab-btn" id="btn-tab-operacao" onclick="mudarAbaPainel('operacao')">Operação</button>
         <button type="button" class="tab-btn" id="btn-tab-doca" onclick="mudarAbaPainel('doca')">Doca</button>
         <button type="button" class="tab-btn" id="btn-tab-estatisticas" onclick="mudarAbaPainel('estatisticas')">Estatísticas</button>
@@ -1589,6 +1589,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (btnAba) btnAba.classList.toggle("hidden", !window.cd84Autorizado);
     const btnUso = $("btn-uso-firebase"); if (btnUso) btnUso.classList.toggle("hidden", !window.cd84Autorizado);
     const btnAv = $("btn-aviso-motoristas"); if (btnAv) btnAv.classList.toggle("hidden", !window.cd84Autorizado);
+    const btnRec = $("btn-tab-recebimento"); if (btnRec) btnRec.classList.toggle("hidden", email !== ADMINISTRADOR_PRINCIPAL);
     if (!window.cd84Autorizado) {
       const sec = $("tab-usuarios");
       if (sec && sec.classList.contains("ativo") && typeof mudarAbaPainel === "function") mudarAbaPainel("operacao");
