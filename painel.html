@@ -4508,7 +4508,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     var lista=recebimentos.filter(function(r){return !q||[r.data,r.fornecedor,r.codigo,r.nome].join(' ').toLowerCase().includes(q)});
     if(rcDia)lista=lista.filter(function(r){return String(r.data||'').slice(0,10)===rcDia});
     var btn=function(m,n){return '<button type="button" data-rc-modo="'+m+'" style="padding:10px 16px;border-radius:9px;border:0;font-weight:800;cursor:pointer;color:#fff;background:'+(rcModo===m?'#0284c7':'#334155')+'">'+n+'</button>'};
-    var h='<div class="rc-box"><h3>🕘 HISTÓRICO DE RECEBIMENTOS — últimos 30 dias</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+btn('blocos','▦ Blocos por dia')+btn('calendario','📅 Calendário')+btn('lista','☰ Lista')+'</div>'+
+    var h='<div class="rc-box"><h3>🕘 HISTÓRICO DE RECEBIMENTOS — últimos 30 dias <button type="button" id="rc-hist-pdf" style="float:right;padding:9px 14px;border-radius:9px;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">🖨️ Imprimir PDF</button> <button type="button" id="rc-hist-excel" style="float:right;margin-right:8px;padding:9px 14px;border-radius:9px;border:0;background:#16a34a;color:#fff;font-weight:800;cursor:pointer">⬇ Baixar Excel</button></h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+btn('blocos','▦ Blocos por dia')+btn('calendario','📅 Calendário')+btn('lista','☰ Lista')+'</div>'+
     '<input id="rc-busca" class="rc-inp" placeholder="🔎 Buscar por produto, fornecedor, código ou dia..." value="'+escR(rcBusca)+'">';
     if(rcModo==='calendario'){
       var dias={};recebimentos.forEach(function(r){var d=String(r.data||'').slice(0,10);dias[d]=(dias[d]||0)+(+r.qtd||0)});
@@ -4561,6 +4561,9 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     if(rcSub==='hist'){
       document.querySelectorAll('[data-rc-modo]').forEach(function(x){x.onclick=function(){rcModo=x.dataset.rcModo;desenha()}});
       document.querySelectorAll('[data-rc-dia]').forEach(function(x){x.onclick=function(){rcDia=x.dataset.rcDia;desenha()}});
+      var filtrada=function(){var q=rcBusca.toLowerCase();var l=recebimentos.filter(function(r){return !q||[r.data,r.fornecedor,r.codigo,r.nome].join(' ').toLowerCase().includes(q)});if(rcDia)l=l.filter(function(r){return String(r.data||'').slice(0,10)===rcDia});return l};
+      document.getElementById('rc-hist-pdf').onclick=function(){window.rcPdf(filtrada())};
+      document.getElementById('rc-hist-excel').onclick=function(){window.rcExcel(filtrada())};
       var bs=document.getElementById('rc-busca');if(bs)bs.oninput=function(){rcBusca=bs.value;var pos=bs.selectionStart;desenha();var n=document.getElementById('rc-busca');n.focus();n.setSelectionRange(pos,pos)};
       return;
     }
@@ -4568,27 +4571,29 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     cod.oninput=function(){var p=produtos.find(function(x){return String(x.codigo)===cod.value.trim()});
       document.getElementById('rc-produto').textContent=p?p.nome+' · estoque atual '+num(p.total)+' un':'Produto não encontrado na base';};
     document.getElementById('rc-lancar').onclick=lancar;
-    document.getElementById('rc-pdf').onclick=function(){
+    window.rcPdf=function(lista){lista=lista||recebimentos;
       var w=window.open('','_blank');
       w.document.write('<html><head><title>Produtos Recebidos em Estoque — Marabá/PA CD-84</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#00428a;color:#fff}h2{color:#00428a}</style></head><body><h2>PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84</h2><table><thead><tr><th>Data de Recebimento</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Total Recebido</th><th>Estoque</th><th>Total</th></tr></thead><tbody>'+
-      recebimentos.map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><b>'+escR(r.codigo)+'</b></td><td>'+escR(r.nome||'-')+'</td><td>'+num(r.qtd)+'</td><td>'+num(r.antes)+'</td><td><b>'+num(r.depois)+'</b></td></tr>'}).join('')+
+      lista.map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><b>'+escR(r.codigo)+'</b></td><td>'+escR(r.nome||'-')+'</td><td>'+num(r.qtd)+'</td><td>'+num(r.antes)+'</td><td><b>'+num(r.depois)+'</b></td></tr>'}).join('')+
       '</tbody></table></body></html>');
       w.document.close();setTimeout(function(){w.print()},300);
     };
-    document.getElementById('rc-excel').onclick=async function(){
+    window.rcExcel=async function(lista){lista=lista||recebimentos;
       if(!window.ExcelJS){await new Promise(function(ok,er){var e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';e.onload=ok;e.onerror=er;document.head.appendChild(e)})}
       var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Recebidos');
       ws.mergeCells('A1:G1');var t=ws.getCell('A1');t.value='PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84';t.font={bold:true,size:16,color:{argb:'FF00428A'}};
       var cab=['Data de Recebimento','Fornecedor','Código','Produto','Total Recebido','Estoque','Total'];
       var hr=ws.addRow([]);hr=ws.addRow(cab);
       hr.eachCell(function(c){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF00428A'}};c.font={bold:true,color:{argb:'FFFFFFFF'}};c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}});
-      recebimentos.forEach(function(r){var row=ws.addRow([r.data||'',r.fornecedor||'',r.codigo,r.nome||'',+r.qtd||0,+r.antes||0,+r.depois||0]);
+      lista.forEach(function(r){var row=ws.addRow([r.data||'',r.fornecedor||'',r.codigo,r.nome||'',+r.qtd||0,+r.antes||0,+r.depois||0]);
         row.eachCell(function(c){c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}});
         row.getCell(3).font={bold:true};row.getCell(7).font={bold:true};});
       ws.columns=[{width:20},{width:28},{width:12},{width:58},{width:16},{width:12},{width:12}];
       var buf=await wb.xlsx.writeBuffer();
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='produtos-recebidos-cd84.xlsx';a.click();
     };
+    document.getElementById('rc-pdf').onclick=function(){window.rcPdf()};
+    document.getElementById('rc-excel').onclick=function(){window.rcExcel()};
     el.querySelectorAll('[data-rc-del]').forEach(function(b){b.onclick=function(){desfazer(b.dataset.rcDel)}});
   }
   async function lancar(){
