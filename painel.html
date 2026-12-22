@@ -524,6 +524,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
     <div class="tabs">
         <button type="button" class="tab-btn active" id="btn-tab-dia" onclick="mudarAbaPainel('dia')">📊 Painel do Dia</button>
+        <button type="button" class="tab-btn" id="btn-tab-recebimento" onclick="mudarAbaPainel('recebimento')">📦 Recebimento</button>
         <button type="button" class="tab-btn" id="btn-tab-operacao" onclick="mudarAbaPainel('operacao')">Operação</button>
         <button type="button" class="tab-btn" id="btn-tab-doca" onclick="mudarAbaPainel('doca')">Doca</button>
         <button type="button" class="tab-btn" id="btn-tab-estatisticas" onclick="mudarAbaPainel('estatisticas')">Estatísticas</button>
@@ -536,6 +537,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     <div id="ua-aviso" class="ua-aviso hidden" role="alert"></div>
 
     <div id="tab-dia" class="tab-conteudo ativo"><div id="cd84-dia-conteudo">Carregando…</div></div>
+    <div id="tab-recebimento" class="tab-conteudo"><div id="cd84-rec-conteudo">Carregando…</div></div>
     <div id="tab-operacao" class="tab-conteudo">
         <section class="card">
             <div class="card-header-flex">
@@ -773,7 +775,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     window.cd84Esc = escHTML;
 
     function mudarAbaPainel(nomeAba) {
-        const abas = ['dia', 'operacao', 'doca', 'estatisticas', 'financeiro', 'usuarios'];
+        const abas = ['dia', 'recebimento', 'operacao', 'doca', 'estatisticas', 'financeiro', 'usuarios'];
         if (nomeAba === 'usuarios' && !window.cd84Autorizado) return; // USUÁRIOS AUTORIZADOS
         abas.forEach(a => {
             document.getElementById('tab-' + a).classList.toggle('ativo', a === nomeAba);
@@ -4460,6 +4462,111 @@ bg.onload=()=>requestAnimationFrame(frame);
     db.collection('docas_carregamentos').onSnapshot(agenda,function(){});
     db.collection('docas_historico').onSnapshot(agenda,function(){});
   }catch(e){}
+})();
+</script>
+<script>
+(function(){
+  function escR(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function brl(v){return 'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}
+  function num(v){return (+v||0).toLocaleString('pt-BR')}
+  var css=document.createElement('style');css.textContent=
+  '#tab-recebimento{background:radial-gradient(900px 500px at 15% 0,rgba(56,189,248,.35),transparent 60%),linear-gradient(160deg,#0b1e3f,#04102e);border-radius:16px;padding:18px;color:#e6f2ff}'+
+  '.rc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}'+
+  '.rc-card,.rc-box{background:rgba(255,255,255,.10);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.30);border-radius:14px;padding:16px;animation:pdUp .5s both}'+
+  '.rc-num{font-size:2.4rem;font-weight:900}.rc-lab{color:#7dd3fc;font-weight:800;font-size:.82rem}'+
+  '.rc-grid{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:12px;margin-top:12px}@media(max-width:1000px){.rc-grid{grid-template-columns:1fr}}'+
+  '.rc-bar{height:16px;border-radius:6px;background:linear-gradient(90deg,#0369a1,#22b8ff);margin:4px 0 10px}'+
+  '.rc-inp{width:100%;padding:10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(4,16,46,.7);color:#fff;margin:4px 0 10px;box-sizing:border-box}'+
+  '.rc-cod{border:2px solid #38bdf8;border-radius:9px;padding:3px 12px;font-weight:900;font-size:1.05rem;display:inline-block}'+
+  '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}';
+  document.head.appendChild(css);
+  var produtos=[],recebimentos=[];
+  function desenha(){
+    var el=document.getElementById('cd84-rec-conteudo');if(!el)return;
+    var tot=produtos.reduce(function(t,p){return t+(+p.total||0)},0);
+    var disp=produtos.reduce(function(t,p){return t+(+p.disp||0)},0);
+    var res=produtos.reduce(function(t,p){return t+(+p.res||0)},0);
+    var valor=produtos.reduce(function(t,p){return t+(+p.custoTotal||0)},0);
+    var hoje=new Date().toISOString().slice(0,10);
+    var recHoje=recebimentos.filter(function(r){return String(r.data||'').slice(0,10)===hoje}).reduce(function(t,r){return t+(+r.qtd||0)},0);
+    var secoes={};produtos.forEach(function(p){var k=(p.secao||'-').replace(/^\d+\s*-\s*/,'').trim();secoes[k]=(secoes[k]||0)+(+p.custoTotal||0)});
+    var topSec=Object.entries(secoes).sort(function(a,b){return b[1]-a[1]}).slice(0,6);
+    var maxSec=topSec.length?topSec[0][1]:1;
+    var pctDisp=tot?disp/tot*100:0;
+    el.innerHTML=
+    '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR')+'</b></div>'+
+    '<div class="rc-cards">'+
+    '<div class="rc-card"><div style="font-size:2rem">📦</div><div class="rc-lab">Produtos</div><div class="rc-num">'+num(produtos.length)+'</div></div>'+
+    '<div class="rc-card"><div style="font-size:2rem">🏭</div><div class="rc-lab">Total em estoque</div><div class="rc-num">'+num(tot)+' <small>un</small></div></div>'+
+    '<div class="rc-card"><div style="font-size:2rem">💰</div><div class="rc-lab">Valor em estoque</div><div class="rc-num" style="font-size:1.9rem">'+brl(valor)+'</div></div>'+
+    '<div class="rc-card"><div style="font-size:2rem">🚚</div><div class="rc-lab">Recebido hoje</div><div class="rc-num">'+num(recHoje)+' <small>un</small></div></div></div>'+
+    '<div class="rc-grid"><div class="rc-box"><h3>📊 ESTOQUE POR SEÇÃO</h3>'+topSec.map(function(x){return '<div>'+escR(x[0])+' <b style="float:right">'+brl(x[1])+'</b><div class="rc-bar" style="width:'+Math.max(4,x[1]/maxSec*100)+'%"></div></div>'}).join('')+'</div>'+
+    '<div class="rc-box" style="text-align:center"><h3>◉ DISPONÍVEL × RESERVADO</h3><div style="width:180px;height:180px;border-radius:50%;margin:14px auto;background:conic-gradient(#22b8ff 0 '+pctDisp+'%,#64748b '+pctDisp+'% 100%);display:flex;align-items:center;justify-content:center"><div style="width:124px;height:124px;border-radius:50%;background:#071228;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:1.5rem">'+num(tot)+'</b><small>un em estoque</small></div></div>'+
+    '<div>🔵 Disponível <b>'+num(disp)+'</b> '+pctDisp.toFixed(1)+'%</div><div>⚪ Reservado <b>'+num(res)+'</b> '+(100-pctDisp).toFixed(1)+'%</div></div>'+
+    '<div class="rc-box"><h3>⊕ LANÇAR RECEBIMENTO</h3><small>Registre a entrada de produtos</small>'+
+    '<label>Data<input type="date" id="rc-data" class="rc-inp" value="'+hoje+'"></label>'+
+    '<label>Fornecedor / Placa<input id="rc-forn" class="rc-inp" placeholder="Ex.: Samsung / BRA2E19"></label>'+
+    '<label>Código reduzido<input id="rc-cod" class="rc-inp" placeholder="Ex.: 501421" list="rc-lista"><datalist id="rc-lista">'+produtos.slice(0,425).map(function(p){return '<option value="'+escR(p.codigo)+'">'+escR(p.nome)+'</option>'}).join('')+'</datalist></label>'+
+    '<div id="rc-produto" style="min-height:24px;font-weight:800"></div>'+
+    '<label>Quantidade recebida<input type="number" id="rc-qtd" class="rc-inp" min="1"></label>'+
+    '<button type="button" id="rc-lancar" style="width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(90deg,#0369a1,#22b8ff);color:#fff;font-weight:900;cursor:pointer">Lançar recebimento</button>'+
+    '<div style="margin-top:14px"><label>Importar base de estoque (Excel do sistema)<input type="file" id="rc-arquivo" accept=".xlsx,.xls" class="rc-inp"></label></div></div></div>'+
+    '<div class="rc-box" style="margin-top:12px"><h3>☰ ÚLTIMOS RECEBIMENTOS</h3><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th><th></th></tr></thead><tbody>'+
+    recebimentos.slice(0,15).map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><span class="rc-cod">'+escR(r.codigo)+'</span></td><td>'+escR(r.nome||'-')+'</td><td style="color:#38bdf8"><b>'+num(r.qtd)+' un</b></td><td>'+num(r.antes)+' un</td><td><span style="background:rgba(22,163,74,.25);border:1px solid #22c55e;border-radius:8px;padding:4px 10px">↑ '+num(r.depois)+' un</span></td><td><button type="button" data-rc-del="'+escR(r._id)+'" style="cursor:pointer">🗑</button></td></tr>'}).join('')+
+    '</tbody></table>'+(produtos.length?'':'<p>Nenhuma base importada ainda. Importe o Excel do sistema no formulário acima.</p>')+'</div>';
+    var cod=document.getElementById('rc-cod');
+    cod.oninput=function(){var p=produtos.find(function(x){return String(x.codigo)===cod.value.trim()});
+      document.getElementById('rc-produto').textContent=p?p.nome+' · estoque atual '+num(p.total)+' un':'Produto não encontrado na base';};
+    document.getElementById('rc-lancar').onclick=lancar;
+    document.getElementById('rc-arquivo').onchange=importar;
+    el.querySelectorAll('[data-rc-del]').forEach(function(b){b.onclick=function(){desfazer(b.dataset.rcDel)}});
+  }
+  async function lancar(){
+    if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado())return;
+    var codigo=document.getElementById('rc-cod').value.trim();
+    var qtd=parseInt(document.getElementById('rc-qtd').value,10);
+    var p=produtos.find(function(x){return String(x.codigo)===codigo});
+    if(!p||!qtd||qtd<1){alert('Informe código válido da base e quantidade.');return}
+    var antes=+p.total||0,depois=antes+qtd;
+    if(window.cd84Confirm&&!await window.cd84Confirm('Lançar '+qtd+' un de '+p.nome+'? Estoque '+antes+' → '+depois,'Lançar recebimento'))return;
+    var doc={data:document.getElementById('rc-data').value,fornecedor:document.getElementById('rc-forn').value.trim(),codigo:codigo,nome:p.nome,qtd:qtd,antes:antes,depois:depois,em:Date.now()};
+    try{await db.collection('recebimentos_cd84').add(doc);
+      await db.collection('estoque_cd84').doc(codigo).update({total:depois,disp:(+p.disp||0)+qtd});
+    }catch(e){alert('Erro: '+e.message)}
+  }
+  async function desfazer(id){
+    if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado())return;
+    var r=recebimentos.find(function(x){return x._id===id});if(!r)return;
+    if(window.cd84Confirm&&!await window.cd84Confirm('Desfazer recebimento de '+r.qtd+' un ('+r.codigo+')? Estoque volta para '+r.antes,'Desfazer',true))return;
+    try{await db.collection('recebimentos_cd84').doc(id).delete();
+      var p=produtos.find(function(x){return String(x.codigo)===String(r.codigo)});
+      if(p)await db.collection('estoque_cd84').doc(String(r.codigo)).update({total:r.antes,disp:Math.max(0,(+p.disp||0)-(+r.qtd||0))});
+    }catch(e){alert('Erro: '+e.message)}
+  }
+  async function importar(ev){
+    if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado())return;
+    var f=ev.target.files[0];if(!f)return;
+    if(!window.XLSX){await new Promise(function(ok,er){var e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';e.onload=ok;e.onerror=er;document.head.appendChild(e)})}
+    var buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+    var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+    var lista=[];
+    rows.slice(1).forEach(function(r){
+      var prod=String(r[4]||''),m=prod.match(/^(\d+)\s*-\s*(.+)$/);if(!m)return;
+      lista.push({codigo:m[1],nome:m[2].trim(),departamento:String(r[2]||'').trim(),secao:String(r[3]||'').trim(),disp:+r[5]||0,res:+r[6]||0,total:+r[7]||0,custoMedio:+r[8]||0,custoTotal:+r[11]||0,atualizadoEm:Date.now()});
+    });
+    if(!lista.length){alert('Nenhum produto reconhecido nesse formato.');return}
+    if(window.cd84Confirm&&!await window.cd84Confirm('Importar '+lista.length+' produtos como nova base de estoque?','Importar base'))return;
+    try{for(var i=0;i<lista.length;i+=400){var b=db.batch();lista.slice(i,i+400).forEach(function(p){b.set(db.collection('estoque_cd84').doc(p.codigo),p)});await b.commit()}
+      alert('Base importada: '+lista.length+' produtos.');
+    }catch(e){alert('Erro ao importar: '+e.message)}
+  }
+  function iniciar(){
+    if(typeof db==='undefined'){setTimeout(iniciar,1000);return}
+    db.collection('estoque_cd84').onSnapshot(function(s){produtos=s.docs.map(function(d){return d.data()});desenha()},function(){desenha()});
+    db.collection('recebimentos_cd84').orderBy('em','desc').limit(50).onSnapshot(function(s){recebimentos=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});desenha()},function(){desenha()});
+    desenha();
+  }
+  setTimeout(iniciar,2500);
 })();
 </script>
 </body>
