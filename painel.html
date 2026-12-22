@@ -4530,13 +4530,27 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     '<label>Quantidade recebida<input type="number" id="rc-qtd" class="rc-inp" min="1"></label>'+
     '<button type="button" id="rc-lancar" style="width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(90deg,#0369a1,#22b8ff);color:#fff;font-weight:900;cursor:pointer">Lançar recebimento</button>'+
     '<div style="margin-top:14px"><label>Importar base de estoque (Excel do sistema)<input type="file" id="rc-arquivo" accept=".xlsx,.xls" class="rc-inp"></label></div></div></div>'+
-    '<div class="rc-box" style="margin-top:12px"><h3>☰ ÚLTIMOS RECEBIMENTOS</h3><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th><th></th></tr></thead><tbody>'+
+    '<div class="rc-box" style="margin-top:12px"><h3>☰ ÚLTIMOS RECEBIMENTOS <button type="button" id="rc-pdf" style="float:right;padding:9px 14px;border-radius:9px;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">🖨️ Imprimir PDF</button> <button type="button" id="rc-excel" style="float:right;margin-right:8px;padding:9px 14px;border-radius:9px;border:0;background:#16a34a;color:#fff;font-weight:800;cursor:pointer">⬇ Baixar Excel</button></h3><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th><th></th></tr></thead><tbody>'+
     recebimentos.slice(0,15).map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><span class="rc-cod">'+escR(r.codigo)+'</span></td><td>'+escR(r.nome||'-')+'</td><td style="color:#38bdf8"><b>'+num(r.qtd)+' un</b></td><td>'+num(r.antes)+' un</td><td><span style="background:rgba(22,163,74,.25);border:1px solid #22c55e;border-radius:8px;padding:4px 10px">↑ '+num(r.depois)+' un</span></td><td><button type="button" data-rc-del="'+escR(r._id)+'" style="cursor:pointer">🗑</button></td></tr>'}).join('')+
     '</tbody></table>'+(produtos.length?'':'<p>Nenhuma base importada ainda. Importe o Excel do sistema no formulário acima.</p>')+'</div>';
     var cod=document.getElementById('rc-cod');
     cod.oninput=function(){var p=produtos.find(function(x){return String(x.codigo)===cod.value.trim()});
       document.getElementById('rc-produto').textContent=p?p.nome+' · estoque atual '+num(p.total)+' un':'Produto não encontrado na base';};
     document.getElementById('rc-lancar').onclick=lancar;
+    document.getElementById('rc-pdf').onclick=function(){
+      var w=window.open('','_blank');
+      w.document.write('<html><head><title>Produtos Recebidos em Estoque — Marabá/PA CD-84</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#00428a;color:#fff}h2{color:#00428a}</style></head><body><h2>PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84</h2><table><thead><tr><th>Data de Recebimento</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Total Recebido</th><th>Estoque</th><th>Total</th></tr></thead><tbody>'+
+      recebimentos.map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><b>'+escR(r.codigo)+'</b></td><td>'+escR(r.nome||'-')+'</td><td>'+num(r.qtd)+'</td><td>'+num(r.antes)+'</td><td><b>'+num(r.depois)+'</b></td></tr>'}).join('')+
+      '</tbody></table></body></html>');
+      w.document.close();setTimeout(function(){w.print()},300);
+    };
+    document.getElementById('rc-excel').onclick=async function(){
+      if(!window.XLSX){await new Promise(function(ok,er){var e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';e.onload=ok;e.onerror=er;document.head.appendChild(e)})}
+      var dados=[['PRODUTOS RECEBIDOS EM ESTOQUE — MARABÁ/PA CD-84'],[],['Data de Recebimento','Fornecedor','Código','Produto','Total Recebido','Estoque','Total']].concat(recebimentos.map(function(r){return[r.data||'',r.fornecedor||'',r.codigo,r.nome||'',+r.qtd||0,+r.antes||0,+r.depois||0]}));
+      var ws=XLSX.utils.aoa_to_sheet(dados);ws['!cols']=[{wch:18},{wch:28},{wch:12},{wch:55},{wch:15},{wch:12},{wch:12}];
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Recebidos');
+      XLSX.writeFile(wb,'produtos-recebidos-cd84.xlsx');
+    };
     document.getElementById('rc-arquivo').onchange=importar;
     el.querySelectorAll('[data-rc-del]').forEach(function(b){b.onclick=function(){desfazer(b.dataset.rcDel)}});
   }
