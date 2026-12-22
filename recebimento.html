@@ -1,10 +1,13 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CD84 — Recebimento</title>
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22CD84%20Recebimento%22,%22short_name%22:%22Recebimento%22,%22start_url%22:%22recebimento.html%22,%22display%22:%22standalone%22,%22background_color%22:%22%23071228%22,%22theme_color%22:%22%230284c7%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E📦%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]}">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>body{margin:0;font-family:Arial;background:#071228;color:#fff}#tab-recebimento{padding:18px;max-width:1500px;margin:auto}</style></head>
-<body><div id="tab-recebimento"><div id="cd84-rec-conteudo">Carregando...</div></div>
+<body><button id="instalar" style="display:none;position:fixed;right:14px;bottom:14px;z-index:99;padding:14px 20px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;cursor:pointer">⬇ Instalar app</button>
+<script>let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('instalar').style.display='block'});
+document.getElementById('instalar').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('instalar').style.display='none'}};</script><div id="tab-recebimento"><div id="cd84-rec-conteudo">Carregando...</div></div>
 <script>
 const firebaseConfig = {
         apiKey: "AIzaSyCDv9K7VtXwe81eAzQteQb83IYkebPasgE",
@@ -33,7 +36,7 @@ window.cd84Confirm=function(m){return Promise.resolve(confirm(m))};
   '.rc-bar{height:16px;border-radius:6px;background:linear-gradient(90deg,#0369a1,#22b8ff);margin:4px 0 10px}'+
   '.rc-inp{width:100%;padding:10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(4,16,46,.7);color:#fff;margin:4px 0 10px;box-sizing:border-box}'+
   '.rc-cod{border:2px solid #38bdf8;border-radius:9px;padding:3px 12px;font-weight:900;font-size:1.05rem;display:inline-block}'+
-  '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}'+'@media(max-width:700px){#tab-recebimento{padding:10px}.rc-num{font-size:1.8rem}#tab-recebimento table{display:block;overflow-x:auto;white-space:nowrap}}';
+  '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}'+'@media(max-width:700px){#tab-recebimento{padding:10px}.rc-num{font-size:1.8rem}#tab-recebimento table,#tab-recebimento thead,#tab-recebimento tbody,#tab-recebimento tr,#tab-recebimento td{display:block;width:100%}#tab-recebimento thead{display:none}#tab-recebimento tr{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;margin-bottom:10px;box-sizing:border-box}#tab-recebimento td{border:0;padding:4px 0;white-space:normal;word-break:break-word}}';
   document.head.appendChild(css);
   var produtos=[],recebimentos=[],rcSub='atual',rcModo='blocos',rcBusca={blocos:'',calendario:'',lista:''},rcDia='';
 
