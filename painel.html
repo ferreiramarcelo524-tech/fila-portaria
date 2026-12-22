@@ -2270,6 +2270,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     };
     impBack.classList.add("on");desenhaOrdem();
   }
+  window.cd84ImprimirPlaca=function(placa){const x=ativos.find(a=>[...veicAtivos(a),...(a.saiu||[])].some(p=>norm(p)===norm(placa)));if(x)abrirOrdem(x,placa);else alert('Sem carregamento para imprimir nessa placa.')};
   function iniciarImpressao(id) {
     const x = ativos.find(a => a.id === id);
     if (!x) return;
@@ -4459,13 +4460,15 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
         '<button type="button" data-pd-acao="liberar" style="flex:1;padding:12px;border-radius:10px;border:0;background:#16a34a;color:#fff;font-weight:800;cursor:pointer">Liberar para viagem</button>'+
         '<button type="button" data-pd-acao="devolver" style="flex:1;padding:12px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:800;cursor:pointer">Devolver para fila</button>'+
         '<button type="button" data-pd-acao="concluir" style="flex:1;padding:12px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:800;cursor:pointer">Concluir</button>'+
-        '<button type="button" data-pd-acao="cancelar" style="flex:1;padding:12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">Cancelar veículo</button></div>');
+        '<button type="button" data-pd-acao="cancelar" style="flex:1;padding:12px;border-radius:10px;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">Cancelar veículo</button>'+
+        '<button type="button" data-pd-acao="imprimir" style="flex:1;padding:12px;border-radius:10px;border:0;background:#0ea5e9;color:#fff;font-weight:800;cursor:pointer">🖨️ Imprimir</button></div>');
         document.querySelectorAll('[data-pd-acao]').forEach(function(btn){btn.onclick=function(){
           var m=document.getElementById('pd-modal');if(m)m.remove();
           if(btn.dataset.pdAcao==='liberar'&&window.liberar)window.liberar(v._id);
           if(btn.dataset.pdAcao==='devolver'&&window.devolverParaFila)window.devolverParaFila(v._id,v.placa);
           if(btn.dataset.pdAcao==='concluir'&&window.concluirViagem)window.concluirViagem(v._id,v.placa);
           if(btn.dataset.pdAcao==='cancelar'&&window.cancelarChegada)window.cancelarChegada(v._id,v.placa);
+          if(btn.dataset.pdAcao==='imprimir'&&window.cd84ImprimirPlaca)window.cd84ImprimirPlaca(v.placa);
         }});
       }});
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
