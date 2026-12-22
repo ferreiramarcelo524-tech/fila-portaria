@@ -4,7 +4,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>body{margin:0;font-family:Arial;background:#071228;color:#fff}#tab-recebimento{padding:18px;max-width:1500px;margin:auto}</style></head>
-<body><div id="tab-recebimento"><div id="cd84-rec-conteudo">Carregando...</div></div>
+<body><button id="instalar" style="display:none;position:fixed;right:14px;bottom:14px;z-index:99;padding:14px 20px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;cursor:pointer">⬇ Instalar app</button>
+<script>let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('instalar').style.display='block'});
+document.getElementById('instalar').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('instalar').style.display='none'}};</script><div id="tab-recebimento"><div id="cd84-rec-conteudo">Carregando...</div></div>
 <script>
 const firebaseConfig = {
         apiKey: "AIzaSyCDv9K7VtXwe81eAzQteQb83IYkebPasgE",
