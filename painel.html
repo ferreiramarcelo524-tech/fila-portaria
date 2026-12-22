@@ -4405,16 +4405,16 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
           cods.forEach(function(k){var val=mapaF[k+'_'+tipo];if(val!=null&&(melhor===null||val>melhor))melhor=val});
           if(melhor===null)freteSem++;else freteDia+=melhor;});
       }catch(e){}
-      var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n)docas[n]=v});
+      var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n){docas[n]=docas[n]||[];docas[n].push(v)}});
       var maxDoca=Math.max(26,...Object.keys(docas).map(Number)),livres=0,grade='';
-      for(var i=1;i<=maxDoca;i++){var v=docas[i];
-        if(!v){livres++;grade+='<div class="pd-doca pd-livre">Doca '+i+'<div><svg width="52" height="40" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="40" height="26" rx="2"/><line x1="6" y1="10" x2="46" y2="10"/><line x1="6" y1="16" x2="46" y2="16"/><line x1="6" y1="22" x2="46" y2="22"/><rect x="2" y="30" width="48" height="4"/><circle cx="14" cy="36" r="2"/><circle cx="38" cy="36" r="2"/></svg></div><b>LIVRE</b><br><small>disponível</small></div>'}
-        else{var td=v.timestampChamada?agora-v.timestampChamada:0;
+      for(var i=1;i<=maxDoca;i++){var listaD=docas[i];
+        if(!listaD){livres++;grade+='<div class="pd-doca pd-livre">Doca '+i+'<div><svg width="52" height="40" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="40" height="26" rx="2"/><line x1="6" y1="10" x2="46" y2="10"/><line x1="6" y1="16" x2="46" y2="16"/><line x1="6" y1="22" x2="46" y2="22"/><rect x="2" y="30" width="48" height="4"/><circle cx="14" cy="36" r="2"/><circle cx="38" cy="36" r="2"/></svg></div><b>LIVRE</b><br><small>disponível</small></div>'}
+        else listaD.forEach(function(v){var td=v.timestampChamada?agora-v.timestampChamada:0;
           var limD=window.cd84LimitesDoca((window.cd84TiposVeiculo||{})[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||v.tipoVeiculo);
           var cls=td>=limD.vermelho*3600e3?'pd-vermelho':td>=limD.amarelo*3600e3?'pd-amarelo':td>=limD.verde*3600e3?'pd-verde':'pd-azul';
           var rot=(limD.nome?limD.nome+' · ':'')+(td>=limD.vermelho*3600e3?'verificar':td>=limD.amarelo*3600e3?'atenção':'dentro do prazo');
           var pct=Math.min(100,td/(3*3600e3)*100);
-          grade+='<div class="pd-doca '+cls+'" data-pd-placa="'+escD(v.placa)+'" style="cursor:pointer" title="Clique para detalhes">Doca '+i+'<div style="font-size:1.8rem">🚛</div><div class="pd-placa">'+escD(v.placa)+'</div><small>Filial: '+escD(v.filial||'-')+'</small><br>🕐 <b>'+fmtD(td)+'</b><br><small>'+rot+'</small><div class="pd-bar"><i style="width:'+pct+'%;background:currentColor"></i></div></div>'}}
+          grade+='<div class="pd-doca '+cls+'" data-pd-placa="'+escD(v.placa)+'" style="cursor:pointer" title="Clique para detalhes">Doca '+i+'<div style="font-size:1.8rem">🚛</div><div class="pd-placa">'+escD(v.placa)+'</div><small>Filial: '+escD(v.filial||'-')+'</small><br>🕐 <b>'+fmtD(td)+'</b><br><small>'+rot+'</small><div class="pd-bar"><i style="width:'+pct+'%;background:currentColor"></i></div></div>'});}
       var top=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada}).slice(0,3);
       function card(ico,lab,n,sub,tipo){return '<div class="pd-card" data-pd-card="'+tipo+'" style="cursor:pointer" title="Clique para ver"><div class="pd-ico">'+ico+'</div><div class="pd-lab">'+lab+'</div><div class="pd-num">'+n+'</div><small>'+sub+'</small></div>'}
       function linha(ico,lab,n,cor){return '<div class="pd-linha"><span>'+ico+' '+lab+'</span><b style="color:'+cor+'">'+n+'</b></div><div class="pd-bar"><i style="width:'+Math.min(100,n*12)+'%;background:'+cor+'"></i></div>'}
