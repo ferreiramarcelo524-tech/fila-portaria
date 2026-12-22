@@ -4499,7 +4499,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   '.rc-cod{border:2px solid #38bdf8;border-radius:9px;padding:3px 12px;font-weight:900;font-size:1.05rem;display:inline-block}'+
   '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}'+'@media(max-width:700px){#tab-recebimento{padding:10px}.rc-num{font-size:1.8rem}#tab-recebimento table{display:block;overflow-x:auto;white-space:nowrap}}';
   document.head.appendChild(css);
-  var produtos=[],recebimentos=[];
+  var produtos=[],recebimentos=[],rcSub='atual';
   function desenha(){
     var el=document.getElementById('cd84-rec-conteudo');if(!el)return;
     var tot=produtos.reduce(function(t,p){return t+(+p.total||0)},0);
@@ -4513,7 +4513,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     var maxSec=topSec.length?topSec[0][1]:1;
     var pctDisp=tot?disp/tot*100:0;
     el.innerHTML=
-    '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR')+'</b></div>'+
+    '<div style="display:flex;gap:10px;margin-bottom:12px"><button type="button" id="rc-sub-atual" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='atual'?'#0284c7':'#334155')+'">📦 Recebimento</button><button type="button" id="rc-sub-hist" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='hist'?'#0284c7':'#334155')+'">🕘 Histórico (30 dias)</button></div>'+(rcSub==='hist'?'<div class="rc-box"><h3>🕘 HISTÓRICO DE RECEBIMENTOS — últimos 30 dias</h3><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th></tr></thead><tbody>'+recebimentos.map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><span class="rc-cod">'+escR(r.codigo)+'</span></td><td>'+escR(r.nome||'-')+'</td><td><b>'+num(r.qtd)+' un</b></td><td>'+num(r.antes)+' un</td><td>'+num(r.depois)+' un</td></tr>'}).join('')+'</tbody></table></div>':'<div>'+'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR')+'</b></div>'+
     '<div class="rc-cards">'+
     '<div class="rc-card"><div style="font-size:2rem">📦</div><div class="rc-lab">Produtos</div><div class="rc-num">'+num(produtos.length)+'</div></div>'+
     '<div class="rc-card"><div style="font-size:2rem">🏭</div><div class="rc-lab">Total em estoque</div><div class="rc-num">'+num(tot)+' <small>un</small></div></div>'+
@@ -4532,7 +4532,10 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     '<div style="margin-top:14px"><label>Importar base de estoque (Excel do sistema)<input type="file" id="rc-arquivo" accept=".xlsx,.xls" class="rc-inp"></label></div></div></div>'+
     '<div class="rc-box" style="margin-top:12px"><h3>☰ ÚLTIMOS RECEBIMENTOS <button type="button" id="rc-pdf" style="float:right;padding:9px 14px;border-radius:9px;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">🖨️ Imprimir PDF</button> <button type="button" id="rc-excel" style="float:right;margin-right:8px;padding:9px 14px;border-radius:9px;border:0;background:#16a34a;color:#fff;font-weight:800;cursor:pointer">⬇ Baixar Excel</button></h3><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th><th></th></tr></thead><tbody>'+
     recebimentos.slice(0,15).map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><span class="rc-cod">'+escR(r.codigo)+'</span></td><td>'+escR(r.nome||'-')+'</td><td style="color:#38bdf8"><b>'+num(r.qtd)+' un</b></td><td>'+num(r.antes)+' un</td><td><span style="background:rgba(22,163,74,.25);border:1px solid #22c55e;border-radius:8px;padding:4px 10px">↑ '+num(r.depois)+' un</span></td><td><button type="button" data-rc-del="'+escR(r._id)+'" style="cursor:pointer">🗑</button></td></tr>'}).join('')+
-    '</tbody></table>'+(produtos.length?'':'<p>Nenhuma base importada ainda. Importe o Excel do sistema no formulário acima.</p>')+'</div>';
+    '</tbody></table>'+(produtos.length?'':'<p>Nenhuma base importada ainda. Importe o Excel do sistema no formulário acima.</p>')+'</div></div>');
+    document.getElementById('rc-sub-atual').onclick=function(){rcSub='atual';desenha()};
+    document.getElementById('rc-sub-hist').onclick=function(){rcSub='hist';desenha()};
+    if(rcSub==='hist')return;
     var cod=document.getElementById('rc-cod');
     cod.oninput=function(){var p=produtos.find(function(x){return String(x.codigo)===cod.value.trim()});
       document.getElementById('rc-produto').textContent=p?p.nome+' · estoque atual '+num(p.total)+' un':'Produto não encontrado na base';};
@@ -4602,7 +4605,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   function iniciar(){
     if(typeof db==='undefined'){setTimeout(iniciar,1000);return}
     db.collection('estoque_cd84').onSnapshot(function(s){produtos=s.docs.map(function(d){return d.data()});desenha()},function(){desenha()});
-    db.collection('recebimentos_cd84').orderBy('em','desc').limit(50).onSnapshot(function(s){recebimentos=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});desenha()},function(){desenha()});
+    db.collection('recebimentos_cd84').where('em','>=',Date.now()-30*24*60*60*1000).orderBy('em','desc').limit(500).onSnapshot(function(s){recebimentos=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});desenha()},function(){desenha()});
     desenha();
   }
   setTimeout(iniciar,2500);
