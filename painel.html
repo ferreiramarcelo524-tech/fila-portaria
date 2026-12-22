@@ -4499,7 +4499,30 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   '.rc-cod{border:2px solid #38bdf8;border-radius:9px;padding:3px 12px;font-weight:900;font-size:1.05rem;display:inline-block}'+
   '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}'+'@media(max-width:700px){#tab-recebimento{padding:10px}.rc-num{font-size:1.8rem}#tab-recebimento table{display:block;overflow-x:auto;white-space:nowrap}}';
   document.head.appendChild(css);
-  var produtos=[],recebimentos=[],rcSub='atual';
+  var produtos=[],recebimentos=[],rcSub='atual',rcModo='blocos',rcBusca='',rcDia='';
+
+  function rcLinha(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><span class="rc-cod">'+escR(r.codigo)+'</span></td><td>'+escR(r.nome||'-')+'</td><td><b>'+num(r.qtd)+' un</b></td><td>'+num(r.antes)+' un</td><td>'+num(r.depois)+' un</td></tr>'}
+  function rcTabela(lista){return '<table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th></tr></thead><tbody>'+lista.map(rcLinha).join('')+'</tbody></table>'}
+  function rcHistoricoHtml(){
+    var q=rcBusca.toLowerCase();
+    var lista=recebimentos.filter(function(r){return !q||[r.data,r.fornecedor,r.codigo,r.nome].join(' ').toLowerCase().includes(q)});
+    if(rcDia)lista=lista.filter(function(r){return String(r.data||'').slice(0,10)===rcDia});
+    var btn=function(m,n){return '<button type="button" data-rc-modo="'+m+'" style="padding:10px 16px;border-radius:9px;border:0;font-weight:800;cursor:pointer;color:#fff;background:'+(rcModo===m?'#0284c7':'#334155')+'">'+n+'</button>'};
+    var h='<div class="rc-box"><h3>🕘 HISTÓRICO DE RECEBIMENTOS — últimos 30 dias</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+btn('blocos','▦ Blocos por dia')+btn('calendario','📅 Calendário')+btn('lista','☰ Lista')+'</div>'+
+    '<input id="rc-busca" class="rc-inp" placeholder="🔎 Buscar por produto, fornecedor, código ou dia..." value="'+escR(rcBusca)+'">';
+    if(rcModo==='calendario'){
+      var dias={};recebimentos.forEach(function(r){var d=String(r.data||'').slice(0,10);dias[d]=(dias[d]||0)+(+r.qtd||0)});
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+Object.keys(dias).sort().reverse().map(function(d){return '<button type="button" data-rc-dia="'+d+'" style="padding:12px;border-radius:10px;border:1px solid #38bdf8;cursor:pointer;color:#fff;background:'+(rcDia===d?'#0284c7':'rgba(4,16,46,.7)')+'"><b>'+d.split('-').reverse().join('/')+'</b><br><small>'+num(dias[d])+' un</small></button>'}).join('')+(rcDia?'<button type="button" data-rc-dia="" style="padding:12px;border-radius:10px;border:0;cursor:pointer">Limpar dia</button>':'')+'</div>';
+    }
+    if(rcModo==='blocos'){
+      var porDia={};lista.forEach(function(r){var d=String(r.data||'-').slice(0,10);(porDia[d]=porDia[d]||[]).push(r)});
+      h+=Object.keys(porDia).sort().reverse().map(function(d){var tot=porDia[d].reduce(function(t,r){return t+(+r.qtd||0)},0);
+        return '<h4 style="margin:16px 0 6px;color:#7dd3fc">📅 '+d.split('-').reverse().join('/')+' — '+num(tot)+' un recebidas</h4>'+rcTabela(porDia[d])}).join('');
+    } else {
+      h+=rcTabela(lista);
+    }
+    return h+'</div>';
+  }
   function desenha(){
     var el=document.getElementById('cd84-rec-conteudo');if(!el)return;
     var tot=produtos.reduce(function(t,p){return t+(+p.total||0)},0);
@@ -4513,7 +4536,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     var maxSec=topSec.length?topSec[0][1]:1;
     var pctDisp=tot?disp/tot*100:0;
     el.innerHTML=
-    '<div style="display:flex;gap:10px;margin-bottom:12px"><button type="button" id="rc-sub-atual" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='atual'?'#0284c7':'#334155')+'">📦 Recebimento</button><button type="button" id="rc-sub-hist" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='hist'?'#0284c7':'#334155')+'">🕘 Histórico (30 dias)</button></div>'+(rcSub==='hist'?'<div class="rc-box"><h3>🕘 HISTÓRICO DE RECEBIMENTOS — últimos 30 dias</h3><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Código</th><th>Produto</th><th>Recebido</th><th>Estoque antes</th><th>Total depois</th></tr></thead><tbody>'+recebimentos.map(function(r){return '<tr><td>'+escR(r.data||'-')+'</td><td>'+escR(r.fornecedor||'-')+'</td><td><span class="rc-cod">'+escR(r.codigo)+'</span></td><td>'+escR(r.nome||'-')+'</td><td><b>'+num(r.qtd)+' un</b></td><td>'+num(r.antes)+' un</td><td>'+num(r.depois)+' un</td></tr>'}).join('')+'</tbody></table></div>':'<div>'+'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR')+'</b></div>'+
+    '<div style="display:flex;gap:10px;margin-bottom:12px"><button type="button" id="rc-sub-atual" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='atual'?'#0284c7':'#334155')+'">📦 Recebimento</button><button type="button" id="rc-sub-hist" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='hist'?'#0284c7':'#334155')+'">🕘 Histórico (30 dias)</button></div>'+(rcSub==='hist'?rcHistoricoHtml():'<div>'+'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR')+'</b></div>'+
     '<div class="rc-cards">'+
     '<div class="rc-card"><div style="font-size:2rem">📦</div><div class="rc-lab">Produtos</div><div class="rc-num">'+num(produtos.length)+'</div></div>'+
     '<div class="rc-card"><div style="font-size:2rem">🏭</div><div class="rc-lab">Total em estoque</div><div class="rc-num">'+num(tot)+' <small>un</small></div></div>'+
@@ -4535,7 +4558,12 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     '</tbody></table>'+(produtos.length?'':'<p>Nenhuma base importada ainda. Importe o Excel do sistema no formulário acima.</p>')+'</div></div>');
     document.getElementById('rc-sub-atual').onclick=function(){rcSub='atual';desenha()};
     document.getElementById('rc-sub-hist').onclick=function(){rcSub='hist';desenha()};
-    if(rcSub==='hist')return;
+    if(rcSub==='hist'){
+      document.querySelectorAll('[data-rc-modo]').forEach(function(x){x.onclick=function(){rcModo=x.dataset.rcModo;desenha()}});
+      document.querySelectorAll('[data-rc-dia]').forEach(function(x){x.onclick=function(){rcDia=x.dataset.rcDia;desenha()}});
+      var bs=document.getElementById('rc-busca');if(bs)bs.oninput=function(){rcBusca=bs.value;var pos=bs.selectionStart;desenha();var n=document.getElementById('rc-busca');n.focus();n.setSelectionRange(pos,pos)};
+      return;
+    }
     var cod=document.getElementById('rc-cod');
     cod.oninput=function(){var p=produtos.find(function(x){return String(x.codigo)===cod.value.trim()});
       document.getElementById('rc-produto').textContent=p?p.nome+' · estoque atual '+num(p.total)+' un':'Produto não encontrado na base';};
