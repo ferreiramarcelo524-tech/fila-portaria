@@ -4294,6 +4294,18 @@ bg.onload=()=>requestAnimationFrame(frame);
 })();
 </script>
 <script>
+window.cd84LimitesDoca=function(tipo){
+  var t=String(tipo||'').toUpperCase();
+  if(t.indexOf('CARRETA')>=0)return{verde:2,amarelo:3,vermelho:4,nome:'Carreta'};
+  if(t.indexOf('TOCO')>=0)return{verde:1,amarelo:1.5,vermelho:2.5,nome:'Toco'};
+  if(t.indexOf('3/4')>=0||t.indexOf('34')>=0)return{verde:.75,amarelo:1.25,vermelho:2,nome:'3/4'};
+  if(t.indexOf('TRUCK')>=0)return{verde:1.5,amarelo:2.5,vermelho:3.5,nome:'Truck'};
+  return{verde:1.5,amarelo:2,vermelho:3,nome:''};
+};
+window.cd84TiposVeiculo={};
+try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_frete').onSnapshot(function(s){var m={};s.docs.forEach(function(d){m[d.id]=d.data().tipoCod||d.data().tipo||''});window.cd84TiposVeiculo=m},function(){})},3000)}catch(e){}
+</script>
+<script>
 (function(){
   // Avisos internos de limite (2026-12-21): aguardando >3h, em doca >2h,
   // carga com valor e sem veiculo >30min (tempo contado neste aparelho
@@ -4313,8 +4325,9 @@ bg.onload=()=>requestAnimationFrame(frame);
       snap.docs.forEach(function(d){var v=d.data();
         if(v.status==='Aguardando'&&v.timestampChegada&&agora-v.timestampChegada<10*60e3)
           avisos.push({id:'ch-'+d.id,txt:'🆕 '+v.placa+' chegou na fila'+(v.motorista?' · '+v.motorista:'')});
-        if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>=1.5*3600e3){
-          var td=agora-v.timestampChamada,cor=td>=3*3600e3?'vermelho':(td>=2*3600e3?'amarelo':'verde');
+        var limA=window.cd84LimitesDoca((window.cd84TiposVeiculo||{})[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||v.tipoVeiculo);
+        if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>=limA.verde*3600e3){
+          var td=agora-v.timestampChamada,cor=td>=limA.vermelho*3600e3?'vermelho':(td>=limA.amarelo*3600e3?'amarelo':'verde');
           avisos.push({id:'dc-'+d.id+'-'+cor,cor:cor,txt:'🚛 '+v.placa+' em doca há '+fmt(td)+' · '+(v.filial||'-')+' · '+(v.doca||'-')+(cor==='vermelho'?' · ⚠️ verificar':cor==='amarelo'?' · atenção':' · dentro do prazo')});
         }
       });
@@ -4334,7 +4347,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     box.innerHTML=vis.slice(0,5).map(function(a){
       var cores={verde:'background:#f0fdf4;color:#14532d;border:1px solid #22c55e',amarelo:'background:#fefce8;color:#713f12;border:1px solid #eab308',vermelho:'background:#fef2f2;color:#7f1d1d;border:1px solid #dc2626'};
       return '<div style="'+(cores[a.cor]||'background:#fff7ed;color:#7c2d12;border:1px solid #f59e0b')+';border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.9rem"><b>'+escA(a.txt)+'</b>'+
-      '<div style="display:flex;gap:6px;margin-top:8px"><button type="button" data-adiar="'+a.id+'" style="flex:1;padding:7px;border-radius:8px;border:1px solid #fdba74;background:#ffedd5;color:#7c2d12;font-weight:700;cursor:pointer">Adiar 30min</button>'+
+      '<div style="display:flex;gap:6px;margin-top:8px">'+
       '<button type="button" data-dispensar="'+a.id+'" style="flex:1;padding:7px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#111827;font-weight:700;cursor:pointer">Dispensar</button></div></div>';
     }).join('')+(vis.length>5?'<div style="background:#fff7ed;border:1px solid #f59e0b;border-radius:12px;padding:8px 12px;color:#7c2d12;font-size:.85rem">+'+(vis.length-5)+' avisos</div>':'');
     box.querySelectorAll('[data-adiar]').forEach(function(b){b.onclick=function(){var e=estado();e.adiado=e.adiado||{};e.adiado[b.dataset.adiar]=Date.now()+30*60e3;salva(e);checa()}});
@@ -4397,8 +4410,9 @@ bg.onload=()=>requestAnimationFrame(frame);
       for(var i=1;i<=maxDoca;i++){var v=docas[i];
         if(!v){livres++;grade+='<div class="pd-doca pd-livre">Doca '+i+'<div><svg width="52" height="40" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="40" height="26" rx="2"/><line x1="6" y1="10" x2="46" y2="10"/><line x1="6" y1="16" x2="46" y2="16"/><line x1="6" y1="22" x2="46" y2="22"/><rect x="2" y="30" width="48" height="4"/><circle cx="14" cy="36" r="2"/><circle cx="38" cy="36" r="2"/></svg></div><b>LIVRE</b><br><small>disponível</small></div>'}
         else{var td=v.timestampChamada?agora-v.timestampChamada:0;
-          var cls=td>=3*3600e3?'pd-vermelho':td>=2*3600e3?'pd-amarelo':td>=1.5*3600e3?'pd-verde':'pd-azul';
-          var rot=td>=3*3600e3?'verificar':td>=2*3600e3?'atenção':'dentro do prazo';
+          var limD=window.cd84LimitesDoca((window.cd84TiposVeiculo||{})[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||v.tipoVeiculo);
+          var cls=td>=limD.vermelho*3600e3?'pd-vermelho':td>=limD.amarelo*3600e3?'pd-amarelo':td>=limD.verde*3600e3?'pd-verde':'pd-azul';
+          var rot=(limD.nome?limD.nome+' · ':'')+(td>=limD.vermelho*3600e3?'verificar':td>=limD.amarelo*3600e3?'atenção':'dentro do prazo');
           var pct=Math.min(100,td/(3*3600e3)*100);
           grade+='<div class="pd-doca '+cls+'" data-pd-placa="'+escD(v.placa)+'" style="cursor:pointer" title="Clique para detalhes">Doca '+i+'<div style="font-size:1.8rem">🚛</div><div class="pd-placa">'+escD(v.placa)+'</div><small>Filial: '+escD(v.filial||'-')+'</small><br>🕐 <b>'+fmtD(td)+'</b><br><small>'+rot+'</small><div class="pd-bar"><i style="width:'+pct+'%;background:currentColor"></i></div></div>'}}
       var top=dc.filter(function(v){return v.timestampChamada}).sort(function(a,b){return a.timestampChamada-b.timestampChamada}).slice(0,3);
