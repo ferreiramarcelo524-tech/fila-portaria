@@ -4455,7 +4455,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
         '<label style="font-weight:800">Loja no pátio (Expedição)</label><select id="pd-loja" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px">'+
         lojas.map(function(x){return '<option value="'+escD(x._id)+'">'+escD(x.tipo||'')+' · '+escD(x.filial)+' · '+brl(x.valor)+(x.veiculo?' · veículo: '+escD(x.veiculo):' · sem veículo')+'</option>'}).join('')+'</select>'+
         '<label style="font-weight:800">Veículo disponível na fila</label><select id="pd-veiculo" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px">'+
-        ag.map(function(v){return '<option value="'+escD(v._id)+'">'+escD(v.placa)+' · '+escD(v.motorista||'-')+'</option>'}).join('')+'</select>'+
+        ag.map(function(v){return '<option value="'+escD(v._id)+'">'+(v.viagemRapidaAtiva?'⚡ VIAGEM RÁPIDA · ':'')+escD(v.placa)+' · '+escD(v.motorista||'-')+'</option>'}).join('')+'</select>'+
         '<label style="font-weight:800">Conferente</label><input id="pd-conf" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px;box-sizing:border-box">'+
         '<button type="button" id="pd-definir" style="width:100%;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer">Definir e chamar para a doca '+doca+'</button>');
         document.getElementById('pd-definir').onclick=async function(){
@@ -4463,6 +4463,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
           var v=ag.find(function(x){return x._id===document.getElementById('pd-veiculo').value});
           var conf=document.getElementById('pd-conf').value.trim();
           if(!loja||!v||!conf){alert('Selecione loja, veículo e informe o conferente.');return}
+          if(v.viagemRapidaAtiva&&window.cd84Confirm&&!await window.cd84Confirm('O veículo '+v.placa+' está em viagem rápida. Definir mesmo assim para a doca '+doca+'?','Viagem rápida'))return;
           try{
             var lista=(loja.veiculo||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
             if(!lista.includes(v.placa))lista.push(v.placa);
