@@ -4478,7 +4478,7 @@ bg.onload=()=>requestAnimationFrame(frame);
   '.rc-bar{height:16px;border-radius:6px;background:linear-gradient(90deg,#0369a1,#22b8ff);margin:4px 0 10px}'+
   '.rc-inp{width:100%;padding:10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(4,16,46,.7);color:#fff;margin:4px 0 10px;box-sizing:border-box}'+
   '.rc-cod{border:2px solid #38bdf8;border-radius:9px;padding:3px 12px;font-weight:900;font-size:1.05rem;display:inline-block}'+
-  '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}';
+  '#tab-recebimento table{width:100%;border-collapse:collapse}#tab-recebimento td,#tab-recebimento th{padding:9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}'+'@media(max-width:700px){#tab-recebimento{padding:10px}.rc-num{font-size:1.8rem}#tab-recebimento table{display:block;overflow-x:auto;white-space:nowrap}}';
   document.head.appendChild(css);
   var produtos=[],recebimentos=[];
   function desenha(){
