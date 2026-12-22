@@ -2017,7 +2017,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (bloq()) return; // USUÁRIOS AUTORIZADOS
     const x = ativos.find(a => a.id === id), v = filaMap[norm(placa)]; if (!x) return;
     if (v && v.status === "Aguardando" && !(v.viagemRapidaAtiva && v.vrChamadaEm && Date.now() - v.vrChamadaEm < 12*60*60*1000)) {
-      const r = await window.cd84Form({ title: "Chamar " + placa + " para a doca", sub: "Mesmo processo do Chamar Doca da aba Operação", fields: [{ id: "f", label: "Filial destino", value: x.filial || "", list: "dl-f", required: 1 }, { id: "d", label: "Doca do caminhão", value: "", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
+      const r = await window.cd84Form({ title: "Chamar " + placa + " para a doca", sub: "Mesmo processo do Chamar Doca da aba Operação", fields: [{ id: "f", label: "Filial destino", value: (String(x.tipo||"").toUpperCase()==="ELETRO" ? ((ativos.find(a=>String(a.tipo||"").toUpperCase()==="ABASTECIMENTO"&&String(a.veiculo||"").includes(placa))||{}).filial||x.filial||"") : x.filial||""), list: "dl-f", required: 1 }, { id: "d", label: "Doca do caminhão", value: "", list: "dl-d", required: 1 }, { id: "c", label: "Conferente", required: 1 }], ok: "Chamar" });
       if (!r) return;
       try {
         if (window.cd84RetornoRapido && window.cd84RetornoRapido(r.f)) await db.collection("fila_patio").doc(v.id).update({ viagemRapidaAtiva: true, vrFilial: r.f, vrDoca: r.d, vrConferente: r.c, vrChamadaEm: Date.now(), vrConfirmadaEm: F.delete(), vrRecusadaEm: F.delete() });
