@@ -4407,7 +4407,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
           if(melhor===null)freteSem++;else freteDia+=melhor;});
       }catch(e){}
       var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n){docas[n]=docas[n]||[];docas[n].push(v)}});
-      ag.filter(function(v){return v.viagemRapidaAtiva&&v.vrDoca}).forEach(function(v){var n=parseInt(String(v.vrDoca).replace(/\D/g,''),10);if(n){var vv=Object.assign({},v,{doca:v.vrDoca,filial:v.vrFilial,timestampChamada:v.vrChamadaEm,vr:true});docas[n]=docas[n]||[];docas[n].push(vv)}});
+      ag.filter(function(v){return v.viagemRapidaAtiva&&v.vrDoca}).forEach(function(v){var n=parseInt(String(v.vrDoca).replace(/\D/g,''),10);if(n){var vv=Object.assign({},v,{doca:v.vrDoca,filial:v.vrFilial,timestampChamada:v.vrChamadaEm,vr:true});docas[n]=docas[n]||[];docas[n].push(vv);dc.push(vv)}});
       var maxDoca=8,livres=0,grade='';
       for(var i=1;i<=maxDoca;i++){var listaD=docas[i];
         if(!listaD){livres++;grade+='<div class="pd-doca pd-livre" data-pd-livre="'+i+'" style="cursor:pointer" title="Clique para definir loja e veículo">Doca '+i+'<div><svg width="52" height="40" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="40" height="26" rx="2"/><line x1="6" y1="10" x2="46" y2="10"/><line x1="6" y1="16" x2="46" y2="16"/><line x1="6" y1="22" x2="46" y2="22"/><rect x="2" y="30" width="48" height="4"/><circle cx="14" cy="36" r="2"/><circle cx="38" cy="36" r="2"/></svg></div><b>LIVRE</b><br><small>clique para definir</small></div>'}
