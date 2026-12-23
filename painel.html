@@ -4483,7 +4483,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
             for(var i=0;i<escolhidas.length;i++){var loja=escolhidas[i];
               var lista=(loja.veiculo||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
               if(!lista.includes(v.placa))lista.push(v.placa);
-              await db.collection('docas_carregamentos').doc(loja._id).update({veiculo:lista.join(', '),doca:'DOCA '+doca});
+              await db.collection('docas_carregamentos').doc(loja._id).update({veiculo:lista.join(', ')});
             }
             var filial=escolhidas.map(function(x){return x.filial}).join(' + ');
             if(window.cd84RetornoRapido&&window.cd84RetornoRapido(filial)){
