@@ -4471,6 +4471,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
           var v=ag.find(function(x){return x._id===document.getElementById('pd-veiculo').value});
           var conf=document.getElementById('pd-conf').value.trim();
           if(!escolhidas.length||!v||!conf){alert('Selecione ao menos uma loja, o veículo e informe o conferente.');return}
+          if(window.cd84Confirm&&!await window.cd84Confirm('Chamar '+v.placa+' para a doca '+doca+' com '+escolhidas.length+' loja(s): '+escolhidas.map(function(x){return x.filial}).join(' + ')+'? A notificação para o motorista só é disparada agora, ao confirmar.','Confirmar e notificar'))return;
           if(v.viagemRapidaAtiva&&window.cd84Confirm&&!await window.cd84Confirm('O veículo '+v.placa+' está em viagem rápida. Definir mesmo assim para a doca '+doca+'?','Viagem rápida'))return;
           try{
             for(var i=0;i<escolhidas.length;i++){var loja=escolhidas[i];
