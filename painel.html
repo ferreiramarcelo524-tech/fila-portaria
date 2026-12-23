@@ -3687,7 +3687,7 @@ bg.onload=()=>requestAnimationFrame(frame);
   if(new URLSearchParams(location.search).has("tv")){
     var tvSt=document.createElement("style");
     tvSt.textContent="body>*:not(.container){display:none!important}.container>*:not(#tab-dia){display:none!important}#tab-dia{display:block!important}html,body{margin:0!important;padding:0!important;overflow:hidden!important;width:100vw;height:100vh}.container{width:100vw!important;max-width:none!important;margin:0!important;padding:0!important}";
-    setInterval(function(){var el=document.getElementById("cd84-dia-conteudo");if(!el)return;el.style.width="1280px";el.style.transformOrigin="top left";el.style.transform="none";var r=el.getBoundingClientRect();if(r.width&&r.height){var k=Math.min(innerWidth/r.width,innerHeight/r.height);el.style.transform="scale("+k+")"}},500);
+    setInterval(function(){var el=document.getElementById("cd84-dia-conteudo");if(!el)return;el.style.width="1920px";el.style.transformOrigin="top left";el.style.transform="none";var r=el.getBoundingClientRect();if(r.width&&r.height){var k=Math.min(innerWidth/r.width,innerHeight/r.height)*0.98;el.style.transform="scale("+k+")"}},500);
     document.head.appendChild(tvSt);
   }
   if (saved) aplicar(saved);
