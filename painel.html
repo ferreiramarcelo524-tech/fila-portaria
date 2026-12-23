@@ -4453,26 +4453,36 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
         if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado())return;
         var lojas=cargas.docs.map(function(d){var x=d.data();x._id=d.id;return x}).filter(function(x){return x.filial});
         mostra('🏭 Definir Doca '+doca,
-        '<label style="font-weight:800">Loja no pátio (Expedição)</label><select id="pd-loja" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px">'+
-        lojas.map(function(x){return '<option value="'+escD(x._id)+'">'+escD(x.tipo||'')+' · '+escD(x.filial)+' · '+brl(x.valor)+(x.veiculo?' · veículo: '+escD(x.veiculo):' · sem veículo')+'</option>'}).join('')+'</select>'+
+        '<label style="font-weight:800">Lojas no pátio (Expedição) — toque para selecionar, pode mais de uma</label>'+
+        '<div id="pd-lojas" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 14px">'+
+        lojas.map(function(x){return '<button type="button" data-pd-loja="'+escD(x._id)+'" style="text-align:left;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer"><b>'+escD(x.filial)+'</b><br><small>'+escD(x.tipo||'')+' · '+brl(x.valor)+'</small><br><small>'+(x.veiculo?'veículo: '+escD(x.veiculo):'sem veículo')+'</small></button>'}).join('')+'</div>'+
         '<label style="font-weight:800">Veículo disponível na fila</label><select id="pd-veiculo" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px">'+
         ag.map(function(v){return '<option value="'+escD(v._id)+'">'+(v.viagemRapidaAtiva?'⚡ VIAGEM RÁPIDA · ':'')+escD(v.placa)+' · '+escD(v.motorista||'-')+'</option>'}).join('')+'</select>'+
         '<label style="font-weight:800">Conferente</label><input id="pd-conf" style="width:100%;padding:12px;border-radius:10px;margin:6px 0 14px;box-sizing:border-box">'+
         '<button type="button" id="pd-definir" style="width:100%;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer">Definir e chamar para a doca '+doca+'</button>');
+        var selecionadas={};
+        document.querySelectorAll('[data-pd-loja]').forEach(function(b){b.onclick=function(){
+          var id=b.dataset.pdLoja;
+          if(selecionadas[id]){delete selecionadas[id];b.style.borderColor='rgba(255,255,255,.3)';b.style.background='rgba(255,255,255,.08)'}
+          else{selecionadas[id]=1;b.style.borderColor='#22c55e';b.style.background='rgba(34,197,94,.25)'}
+        }});
         document.getElementById('pd-definir').onclick=async function(){
-          var loja=lojas.find(function(x){return x._id===document.getElementById('pd-loja').value});
+          var escolhidas=lojas.filter(function(x){return selecionadas[x._id]});
           var v=ag.find(function(x){return x._id===document.getElementById('pd-veiculo').value});
           var conf=document.getElementById('pd-conf').value.trim();
-          if(!loja||!v||!conf){alert('Selecione loja, veículo e informe o conferente.');return}
+          if(!escolhidas.length||!v||!conf){alert('Selecione ao menos uma loja, o veículo e informe o conferente.');return}
           if(v.viagemRapidaAtiva&&window.cd84Confirm&&!await window.cd84Confirm('O veículo '+v.placa+' está em viagem rápida. Definir mesmo assim para a doca '+doca+'?','Viagem rápida'))return;
           try{
-            var lista=(loja.veiculo||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
-            if(!lista.includes(v.placa))lista.push(v.placa);
-            await db.collection('docas_carregamentos').doc(loja._id).update({veiculo:lista.join(', '),doca:'DOCA '+doca});
-            if(window.cd84RetornoRapido&&window.cd84RetornoRapido(loja.filial)){
-              await db.collection('fila_patio').doc(v._id).update({viagemRapidaAtiva:true,vrFilial:loja.filial,vrDoca:'DOCA '+doca,vrConferente:conf,vrChamadaEm:Date.now(),vrConfirmadaEm:firebase.firestore.FieldValue.delete(),vrRecusadaEm:firebase.firestore.FieldValue.delete()});
+            for(var i=0;i<escolhidas.length;i++){var loja=escolhidas[i];
+              var lista=(loja.veiculo||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+              if(!lista.includes(v.placa))lista.push(v.placa);
+              await db.collection('docas_carregamentos').doc(loja._id).update({veiculo:lista.join(', '),doca:'DOCA '+doca});
+            }
+            var filial=escolhidas.map(function(x){return x.filial}).join(' + ');
+            if(window.cd84RetornoRapido&&window.cd84RetornoRapido(filial)){
+              await db.collection('fila_patio').doc(v._id).update({viagemRapidaAtiva:true,vrFilial:filial,vrDoca:'DOCA '+doca,vrConferente:conf,vrChamadaEm:Date.now(),vrConfirmadaEm:firebase.firestore.FieldValue.delete(),vrRecusadaEm:firebase.firestore.FieldValue.delete()});
             }else{
-              await db.collection('fila_patio').doc(v._id).update({status:'Em Doca',filial:loja.filial,doca:'DOCA '+doca,conferente:conf,timestampChamada:Date.now(),chamadaConfirmadaEm:firebase.firestore.FieldValue.delete(),chamadaRecusadaEm:firebase.firestore.FieldValue.delete(),alteracaoPendente:firebase.firestore.FieldValue.delete()});
+              await db.collection('fila_patio').doc(v._id).update({status:'Em Doca',filial:filial,doca:'DOCA '+doca,conferente:conf,timestampChamada:Date.now(),chamadaConfirmadaEm:firebase.firestore.FieldValue.delete(),chamadaRecusadaEm:firebase.firestore.FieldValue.delete(),alteracaoPendente:firebase.firestore.FieldValue.delete()});
             }
             var m=document.getElementById('pd-modal');if(m)m.remove();
           }catch(e){alert('Erro ao definir: '+e.message)}
