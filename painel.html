@@ -3685,9 +3685,9 @@ bg.onload=()=>requestAnimationFrame(frame);
   }
   const saved = new URLSearchParams(location.search).has("tv") ? "desktop" : (ls(KEY) || ss(KEY));
   if(new URLSearchParams(location.search).has("tv")){
-    var st=document.createElement("style");
-    st.textContent="body>*:not(.container){display:none!important}.container>*:not(#cd84-dia-conteudo):not(.tab-content){display:none!important}.tab-content{display:none!important}#tab-dia{display:block!important}";
-    document.head.appendChild(st);
+    var tvSt=document.createElement("style");
+    tvSt.textContent="body>*:not(.container){display:none!important}.container>*:not(#cd84-dia-conteudo):not(.tab-content){display:none!important}.tab-content{display:none!important}#tab-dia{display:block!important}";
+    document.head.appendChild(tvSt);
   }
   if (saved) aplicar(saved);
   else {
