@@ -3683,7 +3683,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (window.cd84Rotular) window.cd84Rotular();
     syncStrip();
   }
-  const saved = ls(KEY) || ss(KEY);
+  const saved = new URLSearchParams(location.search).has("tv") ? "desktop" : (ls(KEY) || ss(KEY));
   if (saved) aplicar(saved);
   else {
     const vs = document.createElement("div"); vs.id = "vs-back"; vs.className = "on";
