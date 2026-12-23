@@ -3686,7 +3686,7 @@ bg.onload=()=>requestAnimationFrame(frame);
   const saved = new URLSearchParams(location.search).has("tv") ? "desktop" : (ls(KEY) || ss(KEY));
   if(new URLSearchParams(location.search).has("tv")){
     var tvSt=document.createElement("style");
-    tvSt.textContent="body>*:not(.container){display:none!important}.container>*:not(#cd84-dia-conteudo):not(.tab-content){display:none!important}.tab-content{display:none!important}#tab-dia{display:block!important}";
+    tvSt.textContent="body>*:not(.container){display:none!important}.container>*:not(#tab-dia){display:none!important}#tab-dia{display:block!important}body{margin:0!important}";
     document.head.appendChild(tvSt);
   }
   if (saved) aplicar(saved);
