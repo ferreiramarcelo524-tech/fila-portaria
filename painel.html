@@ -1318,7 +1318,7 @@ bg.onload=()=>requestAnimationFrame(frame);
             });
         }
 
-        const veiculosEmDoca = noPatio.filter(v => v.status === 'Em Doca');
+        const veiculosEmDoca = noPatio.filter(v => v.status === 'Em Doca' || (v.viagemRapidaAtiva && v.vrDoca));
         tabelaDoca.innerHTML = '';
         if (veiculosEmDoca.length === 0) {
             msgDoca.style.display = 'block';
@@ -1331,10 +1331,10 @@ bg.onload=()=>requestAnimationFrame(frame);
 
                 tr.innerHTML = `
                     <td><strong style="color:var(--primary); font-size:1.1rem;">${escHTML(v.placa)}</strong></td>
-                    <td><strong>${escHTML(v.filial || '-')}</strong></td>
+                    <td><strong>${escHTML(v.viagemRapidaAtiva ? (v.vrFilial || '-') + ' ⚡' : (v.filial || '-'))}</strong></td>
                     <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
-                    <td>${escHTML(v.doca || '-')}</td>
-                    <td>${escHTML(v.conferente || '-')}</td>
+                    <td>${escHTML(v.viagemRapidaAtiva ? (v.vrDoca || '-') : (v.doca || '-'))}</td>
+                    <td>${escHTML(v.viagemRapidaAtiva ? (v.vrConferente || '-') : (v.conferente || '-'))}</td>
                     <td>${btnLiberarDoca}${btnDevolver}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}</td>
                 `;
                 tabelaDoca.appendChild(tr);
