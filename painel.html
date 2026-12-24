@@ -1393,7 +1393,14 @@ bg.onload=()=>requestAnimationFrame(frame);
                 alteracaoConfirmadaId: F.delete(),
                 filialAuto: F.delete(),
                 filialBase: F.delete(),
-                filialManual: F.delete()
+                filialManual: F.delete(),
+                viagemRapidaAtiva: F.delete(),
+                vrFilial: F.delete(),
+                vrDoca: F.delete(),
+                vrConferente: F.delete(),
+                vrChamadaEm: F.delete(),
+                vrConfirmadaEm: F.delete(),
+                vrRecusadaEm: F.delete()
             });
             // some da expedição sem deixar vestígio (veiculo, removidos e saiu)
             const rs = await db.collection("docas_carregamentos").get();
