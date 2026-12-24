@@ -4417,7 +4417,9 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       try{var tab=await db.collection('tabela_frete').get(),mapaF={},mv={};
         tab.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
         var vfs=await db.collection('veiculos_frete').get();vfs.docs.forEach(function(d){mv[d.id]=d.data()});
-        vg.forEach(function(v){var cods=String(v.filial||'').match(/\d+/g)||[],tipo=(mv[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||{}).tipoCod||v.tipoVeiculo||'',melhor=null;
+        var concl=await db.collection('fila_patio').where('status','==','Concluido').get();
+        var viagensHoje=vg.concat(concl.docs.map(function(d){return d.data()}).filter(function(v){return v.timestampSaida&&v.timestampSaida>=hoje.getTime()}));
+        viagensHoje.forEach(function(v){var cods=String(v.filial||'').match(/\d+/g)||[],tipo=(mv[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||{}).tipoCod||v.tipoVeiculo||'',melhor=null;
           cods.forEach(function(k){var val=mapaF[k+'_'+tipo];if(val!=null&&(melhor===null||val>melhor))melhor=val});
           if(melhor===null)freteSem++;else freteDia+=melhor;});
       }catch(e){}
