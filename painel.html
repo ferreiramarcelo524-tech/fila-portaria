@@ -1468,7 +1468,9 @@ bg.onload=()=>requestAnimationFrame(frame);
         if(!window.cd84ExigirAutorizado()) return; // USUÁRIOS AUTORIZADOS
         try {
             const s = await db.collection("fila_patio").doc(id).get(); if (!s.exists) return;
-            const f = { id, ...s.data() }, rap = window.cd84RetornoRapido && window.cd84RetornoRapido(f.filial);
+            const f = { id, ...s.data() };
+            if (f.viagemRapidaAtiva) return window.concluirViagemRapida(id);
+            const rap = window.cd84RetornoRapido && window.cd84RetornoRapido(f.filial);
             if (!await window.cd84Confirm(rap ? `Loja de retorno rápido: a viagem de ${f.placa} (${f.filial || "-"}) será registrada (histórico e frete) e o veículo VOLTA para a sua posição na fila.` : `Liberar ${f.placa} (${f.filial || "-"} · ${f.doca || "-"}) para viagem?`, "Liberar para viagem")) return;
             const b = db.batch(); window.cd84Liberar(b, f); await b.commit();
         } catch (err) { alert("Erro ao salvar: " + err.message); }
