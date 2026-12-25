@@ -4644,6 +4644,16 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   document.head.appendChild(css);
 })();
 </script>
+<!-- notificacoes premium -->
+<script>
+(function(){
+  var css=document.createElement('style');
+  css.textContent=
+  '[class*="aviso"],[class*="notif"],[id*="aviso"],[id*="notif"]{border-radius:16px!important}'+
+  '.mov-aviso,.aviso-interno,.alerta-interno{border-radius:18px!important;box-shadow:0 12px 30px rgba(0,0,0,.35)!important;backdrop-filter:blur(8px)}';
+  document.head.appendChild(css);
+})();
+</script>
 </body></html>');
       w.document.close();setTimeout(function(){w.print()},300);
     };
