@@ -1160,5 +1160,16 @@ function iniciarListenerHistorico(){
   document.head.appendChild(css);
 })();
 </script>
+<!-- efeito sino motorista -->
+<script>
+(function(){
+  var css=document.createElement('style');
+  css.textContent='@keyframes cd84Sino{0%,100%{transform:rotate(0)}25%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}75%{transform:rotate(12deg)}}'+
+  '@keyframes cd84Pula{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}'+
+  '[class*="sino"],[id*="sino"]{animation:cd84Sino .76s ease}'+
+  '[class*="badge"],[id*="badge"]{animation:cd84Pula 1s ease}';
+  document.head.appendChild(css);
+})();
+</script>
 </body>
 </html>
