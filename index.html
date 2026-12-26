@@ -1190,6 +1190,13 @@ function iniciarListenerHistorico(){
 .cd84g-placar{display:inline-block;background:rgba(42,33,112,.85);border:1px solid rgba(255,255,255,.25);padding:7px 20px;border-radius:999px;font-size:22px;font-weight:900;margin:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(0,0,0,.35)}
 .cd84g-placar.cd84g-pop{animation:cd84gPop .3s ease}
 .cd84g-msg{color:#c7dcff;min-height:22px;margin:6px 4px;font-weight:600;font-size:15px}
+.cd84g-ativas-titulo{color:#fde68a;font-weight:900;font-size:13px;letter-spacing:.6px;margin:12px 0 4px;text-transform:uppercase}
+.cd84g-ativas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:0 auto}
+.cd84g-ativa{border:2px solid rgba(255,255,255,.35);border-radius:14px;color:#fff;font-weight:900;cursor:pointer;min-height:58px;padding:5px 2px;font-size:11px;line-height:1.25;background:linear-gradient(180deg,#0ea5e9,#1d4ed8);box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s ease}
+.cd84g-ativa:active{transform:translateY(3px)}
+.cd84g-ativa .cd84g-ativa-icone{display:block;font-size:21px}
+.cd84g-ativa.pronta{border-color:#4ade80;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 14px rgba(74,222,128,.65)}
+.cd84g-ativa:disabled{cursor:default;color:#dbeafe}
 .cd84g-rank{max-width:400px;margin:14px auto;background:linear-gradient(160deg,rgba(42,33,112,.92),rgba(10,42,94,.92));border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px;text-align:left;font-size:15px;box-shadow:0 14px 30px rgba(0,0,0,.4);line-height:1.7}
 @media (prefers-reduced-motion:reduce){.cd84g-palco,#cd84g-btn{animation:none}}
 </style>
@@ -1249,6 +1256,7 @@ function iniciar(){
   var nave,tiros,inimigos,tirosInimigos,poderes,particulas,textos,estrelas;
   var pts,fase,abates,meta,vidas,bombas,arma,escudo,rapidoAte,combo,comboAte,mult;
   var habilidade,raios,ondas,proxId,ultimoQuadro,ultimaOnda,ultimoLaser;
+  var ativas,lentoRestante,escudoTempRestante;
   var HABILIDADES={leque:{nome:'Tiro Leque',icone:'🌬️',dur:12000,cor:'#4ade80'},missil:{nome:'Míssil Teleguiado',icone:'🎯',dur:12000,cor:'#fb923c'},laser:{nome:'Laser',icone:'🔦',dur:8000,cor:'#f43f5e'},ricochete:{nome:'Ricochete',icone:'↩️',dur:12000,cor:'#38bdf8'},fragmentacao:{nome:'Fragmentação',icone:'💥',dur:12000,cor:'#facc15'},espiral:{nome:'Espiral',icone:'🌀',dur:10000,cor:'#c084fc'},cadeia:{nome:'Raio em Cadeia',icone:'⚡',dur:10000,cor:'#fde047'},perfurante:{nome:'Perfurante',icone:'🏹',dur:12000,cor:'#34d399'},drones:{nome:'Drones Ajudantes',icone:'🛸',dur:15000,cor:'#60a5fa'},onda:{nome:'Onda de Choque',icone:'🌊',dur:10000,cor:'#22d3ee'}};
   var quadro,ultimoTiro,ultimoSpawn,chefe,shake,flash,invulnAte,banner,bannerAte,tempoInicio;
   var somLigado=true,ac=null,ultimoSomTiro=0;
@@ -1269,10 +1277,57 @@ function iniciar(){
     }catch(e){}
   }
   function jingle(notas){notas.forEach(function(n,i){setTimeout(function(){som(n,0.16,'triangle',0.07)},i*110)})}
+  function ruido(dur,vol,freqIni,freqFim,tipoFiltro){
+    if(!somLigado)return;
+    try{
+      if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended')ac.resume();
+      var t=ac.currentTime,n=Math.max(1,Math.floor(ac.sampleRate*dur));
+      var buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+      var src=ac.createBufferSource();src.buffer=buf;
+      var f=ac.createBiquadFilter();f.type=tipoFiltro||'bandpass';f.Q.value=1.1;
+      f.frequency.setValueAtTime(freqIni,t);
+      if(freqFim)f.frequency.exponentialRampToValueAtTime(Math.max(40,freqFim),t+dur);
+      var g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);
+    }catch(e){}
+  }
+  /* cada modo de disparo tem assinatura sonora propria */
+  function somDisparo(hab){
+    if(hab==='leque'){ /* rajada de ar: 3 assobios descendentes + sopro */
+      ruido(0.14,0.05,3200,900,'bandpass');
+      [1500,1150,820].forEach(function(f,i){setTimeout(function(){som(f,0.07,'triangle',0.028,f*0.55)},i*28)});
+    }else if(hab==='missil'){ /* lancamento: estrondo grave subindo */
+      ruido(0.34,0.09,380,2600,'lowpass');som(150,0.32,'sawtooth',0.045,760);
+    }else if(hab==='laser'){ /* zumbido agudo continuo, chamado em pulsos */
+      som(1850,0.09,'sawtooth',0.02,920);som(925,0.09,'square',0.01,460);
+    }else if(hab==='ricochete'){ /* ping metalico com harmonico */
+      som(1560,0.1,'triangle',0.04,1170);som(2340,0.07,'sine',0.025,1760);
+    }else if(hab==='fragmentacao'){ /* baque oco de morteiro */
+      som(170,0.2,'sine',0.09,55);ruido(0.12,0.05,700,180,'lowpass');
+    }else if(hab==='espiral'){ /* assobio girando, alterna sobe/desce */
+      if(quadro%2===0)som(640,0.14,'sine',0.035,1280);else som(1280,0.14,'sine',0.035,640);
+    }else if(hab==='cadeia'){ /* estalo eletrico */
+      ruido(0.09,0.07,5200,1400,'highpass');som(2300,0.08,'sawtooth',0.028,380);
+    }else if(hab==='perfurante'){ /* zip cortante bem agudo */
+      som(2500,0.07,'sawtooth',0.03,620);
+    }else if(hab==='drones'){ /* dois blips gemeos dos drones + tiro da nave */
+      som(920,0.05,'square',0.016,520);
+      setTimeout(function(){som(1050,0.06,'square',0.026,700)},35);
+      setTimeout(function(){som(1320,0.06,'square',0.026,880)},70);
+    }else if(hab==='onda'){ /* pulso grave que expande */
+      som(88,0.42,'sine',0.11,340);ruido(0.3,0.04,300,1200,'bandpass');
+    }else{ /* basico: pew curto classico */
+      som(920,0.055,'square',0.018,470);
+    }
+  }
   function reset(){
     nave={x:W/2,y:H-56,alvoX:W/2,alvoY:H-56};
     tiros=[];inimigos=[];tirosInimigos=[];poderes=[];particulas=[];textos=[];raios=[];ondas=[];proxId=1;ultimoQuadro=agora();ultimaOnda=0;ultimoLaser=0;
     habilidade={tipo:'basico',restante:0,dur:0};
+    ativas={chuva:{restante:0,total:25000},lento:{restante:0,total:20000},escudoAtivo:{restante:0,total:18000},reparo:{restante:0,total:45000},superbomba:{restante:0,total:40000}};
+    lentoRestante=0;escudoTempRestante=0;
     estrelas=[];for(var i=0;i<80;i++)estrelas.push({x:Math.random()*W,y:Math.random()*H,v:0.4+Math.random()*1.8,s:Math.random()<0.12?2.4:1.3});
     pts=0;fase=1;abates=0;vidas=3;bombas=2;arma=1;escudo=false;rapidoAte=0;
     combo=0;comboAte=0;mult=1;quadro=0;ultimoTiro=0;ultimoSpawn=0;chefe=null;
@@ -1337,7 +1392,8 @@ function iniciar(){
     else if(hab==='perfurante'){[-9,0,9].forEach(function(off){tiros.push({x:nave.x+off,y:nave.y-24,vx:0,vy:-9.6,tipo:'perfurante',atingidos:{}})})}
     else if(hab==='drones'){tiroBasico(nave.x,nave.y);[-44,44].forEach(function(off){tiros.push({x:nave.x+off,y:nave.y-6,vx:0,vy:-8.8,tipo:'normal'})})}
     else tiroBasico(nave.x,nave.y); // basico e onda
-    if(t-ultimoSomTiro>130){ultimoSomTiro=t;som(hab==='missil'?300:880,0.06,'square',0.018,hab==='missil'?900:420)}
+    var esperaSom=hab==='missil'||hab==='fragmentacao'?0:150;
+    if(hab!=='laser'&&hab!=='onda'&&t-ultimoSomTiro>esperaSom){ultimoSomTiro=t;somDisparo(hab)}
   }
   function ganharPontos(base,px,py){
     var ganho=base*mult;pontos(pts+ganho);textoFlut(px,py,'+'+ganho,mult>1?'#f0abfc':'#fde68a');
@@ -1353,7 +1409,9 @@ function iniciar(){
     soltarPoder(en.x,en.y);abates++;
   }
   function danoNave(){
-    if(agora()<invulnAte||estado!=='jogando')return;
+    if(estado!=='jogando')return;
+    if(escudoTempRestante>0){explodir(nave.x,nave.y,'#38bdf8',10,2.4);som(700,0.12,'triangle',0.05,1050);return}
+    if(agora()<invulnAte)return;
     if(escudo){escudo=false;invulnAte=agora()+1400;explodir(nave.x,nave.y,'#38bdf8',26,3);textoFlut(nave.x,nave.y-34,'ESCUDO SALVOU!','#7dd3fc');som(520,0.25,'triangle',0.08,260);return}
     vidas--;combo=0;mult=1;arma=Math.max(1,arma-1);shake=14;flash=0.55;invulnAte=agora()+2200;
     explodir(nave.x,nave.y,'#fb7185',34,3.6);som(180,0.45,'sawtooth',0.1,40);
@@ -1366,6 +1424,37 @@ function iniciar(){
     inimigos=[];tirosInimigos=[];
     if(chefe&&chefe.y>0){chefe.hp-=60;explodir(chefe.x,chefe.y,'#facc15',46,4);if(chefe.hp<=0)matarChefe()}
     textoFlut(W/2,H/2,'💣 BOMBA!','#fde68a');atualizarBotoes();
+  }
+  /* ===== habilidades ATIVAS: o jogador usa quando quer, com recarga ===== */
+  var ATIVAS_INFO={chuva:{icone:'🚀',nome:'Chuva'},lento:{icone:'🐌',nome:'Lento'},escudoAtivo:{icone:'🛡️',nome:'Escudo'},reparo:{icone:'🔧',nome:'Reparo'},superbomba:{icone:'☢️',nome:'Super'}};
+  function usarAtiva(chave){
+    if(estado!=='jogando'||!ativas||ativas[chave].restante>0)return;
+    ativas[chave].restante=ativas[chave].total;
+    if(chave==='chuva'){
+      for(var i=0;i<14;i++)tiros.push({x:24+Math.random()*(W-48),y:-14-Math.random()*150,vx:0,vy:4.6,tipo:'missil'});
+      textoFlut(W/2,120,'🚀 CHUVA DE MÍSSEIS!','#fb923c');msg('Chuva de mísseis lançada!');
+      ruido(0.5,0.09,400,2800,'lowpass');som(140,0.45,'sawtooth',0.05,820);
+      setTimeout(function(){som(180,0.4,'sawtooth',0.04,900)},180);
+    }else if(chave==='lento'){
+      lentoRestante=5000;textoFlut(nave.x,nave.y-46,'🐌 CÂMERA LENTA 5s','#a5b4fc');msg('Inimigos em câmera lenta!');
+      som(880,0.55,'sine',0.07,220);ruido(0.5,0.04,2400,500,'bandpass');
+    }else if(chave==='escudoAtivo'){
+      escudo=true;escudoTempRestante=6000;
+      textoFlut(nave.x,nave.y-46,'🛡️ ESCUDO 6s','#7dd3fc');msg('Escudo temporário ativo!');
+      som(392,0.3,'triangle',0.07,784);setTimeout(function(){som(784,0.3,'triangle',0.06,1175)},140);
+    }else if(chave==='reparo'){
+      if(vidas<6){vidas++;textoFlut(nave.x,nave.y-46,'🔧 REPARO! ❤️ ×'+vidas,'#4ade80');msg('Nave reparada! Vidas: '+vidas)}
+      else{ganharPontos(200,nave.x,nave.y-40);textoFlut(nave.x,nave.y-64,'🔧 VIDA CHEIA: +200','#4ade80')}
+      explodir(nave.x,nave.y,'#4ade80',24,2.6);jingle([523,659,784]);
+    }else if(chave==='superbomba'){
+      flash=1;shake=22;
+      ruido(0.9,0.14,2400,90,'lowpass');som(70,0.9,'sawtooth',0.13,28);
+      inimigos.forEach(function(en){explodir(en.x,en.y,en.cor,26,3.6);ganharPontos(en.pts,en.x,en.y);abates++});
+      inimigos=[];tirosInimigos=[];
+      if(chefe&&chefe.y>0){chefe.hp-=150;explodir(chefe.x,chefe.y,'#facc15',70,4.6);if(chefe.hp<=0)matarChefe()}
+      textoFlut(W/2,H/2,'☢️ SUPER BOMBA!','#fde68a');msg('Super bomba detonada!');
+    }
+    atualizarBotoes();atualizarAtivas();
   }
   function matarChefe(){
     explodir(chefe.x,chefe.y,'#facc15',90,5);explodir(chefe.x,chefe.y,'#fb7185',60,4);
@@ -1407,7 +1496,7 @@ function iniciar(){
     atualizarBotoes();
   }
   function fragmentar(t){
-    explodir(t.x,t.y,'#facc15',16,3);som(320,0.16,'square',0.05,90);
+    explodir(t.x,t.y,'#facc15',16,3);ruido(0.22,0.08,1600,240,'bandpass');som(240,0.2,'triangle',0.06,70);
     for(var i=0;i<7;i++){var a=-Math.PI/2+(i-3)*0.42;
       tiros.push({x:t.x,y:t.y,vx:Math.cos(a)*5.4,vy:Math.sin(a)*5.4,tipo:'normal'})}
   }
@@ -1421,7 +1510,7 @@ function iniciar(){
       if(en.hp<=0&&!en.morto){en.morto=true;matarInimigo(en)}
       de=en;
     });
-    if(perto.length)som(1500,0.12,'sawtooth',0.04,500);
+    if(perto.length){ruido(0.1,0.06,5600,1600,'highpass');som(1900,0.1,'sawtooth',0.03,420)}
   }
   function atualizar(){
     quadro++;
@@ -1434,6 +1523,11 @@ function iniciar(){
     ondas.forEach(function(o){o.r+=7;o.vid--});ondas=ondas.filter(function(o){return o.vid>0});
     if(estado!=='jogando'){ultimoQuadro=agora();return}
     var dt=Math.min(60,agora()-ultimoQuadro);ultimoQuadro=agora();
+    Object.keys(ativas).forEach(function(k){if(ativas[k].restante>0)ativas[k].restante=Math.max(0,ativas[k].restante-dt)});
+    if(lentoRestante>0)lentoRestante=Math.max(0,lentoRestante-dt);
+    if(escudoTempRestante>0){escudoTempRestante=Math.max(0,escudoTempRestante-dt);
+      if(escudoTempRestante===0){escudo=false;textoFlut(nave.x,nave.y-40,'🛡️ ESCUDO ACABOU','#7dd3fc');som(784,0.22,'triangle',0.06,392)}}
+    if(quadro%6===0)atualizarAtivas();
     if(habilidade.tipo!=='basico'){
       habilidade.restante-=dt;
       if(habilidade.restante<=0){
@@ -1452,11 +1546,11 @@ function iniciar(){
       inimigos.forEach(function(en){if(!en.morto&&Math.abs(en.x-nave.x)<30&&en.y<nave.y-16){en.hp-=1;explodir(en.x,en.y,'#f43f5e',5,2);if(en.hp<=0){en.morto=true;matarInimigo(en)}}});
       inimigos=inimigos.filter(function(en){return !en.morto});
       if(chefe&&chefe.y>10&&Math.abs(chefe.x-nave.x)<chefe.r+14){chefe.hp-=1;explodir(chefe.x,chefe.y,'#f43f5e',6,2.2);if(chefe.hp<=0)matarChefe()}
-      if(quadro%9===0)som(1200,0.07,'sawtooth',0.016,700);
+      if(quadro%7===0)somDisparo('laser');
     }
     if(habilidade.tipo==='onda'&&agora()-ultimaOnda>2200){
       ultimaOnda=agora();ondas.push({x:nave.x,y:nave.y,r:24,vid:22});
-      som(140,0.4,'sine',0.09,420);
+      somDisparo('onda');
       inimigos.forEach(function(en){var d=Math.hypot(en.x-nave.x,en.y-nave.y);
         if(d<150){en.hp-=2;en.y-=34;explodir(en.x,en.y,'#22d3ee',10,2.6);if(en.hp<=0&&!en.morto){en.morto=true;matarInimigo(en)}}});
       inimigos=inimigos.filter(function(en){return !en.morto});
@@ -1476,22 +1570,23 @@ function iniciar(){
       }
       if(t.tipo==='espiral'){var ca=Math.cos(t.giro),sa=Math.sin(t.giro),nvx=t.vx*ca-t.vy*sa;t.vy=t.vx*sa+t.vy*ca;t.vx=nvx}
       t.x+=t.vx;t.y+=t.vy;
-      if(t.tipo==='ricochete'&&(t.x<7||t.x>W-7)&&t.ric>0){t.vx*=-1;t.x=Math.max(7,Math.min(W-7,t.x));t.ric--;explodir(t.x,t.y,'#38bdf8',4,1.4)}
+      if(t.tipo==='ricochete'&&(t.x<7||t.x>W-7)&&t.ric>0){t.vx*=-1;t.x=Math.max(7,Math.min(W-7,t.x));t.ric--;explodir(t.x,t.y,'#38bdf8',4,1.4);som(1900,0.05,'triangle',0.014,1400)}
       if(t.tipo==='frag'){t.fuse--;if(t.fuse<=0&&!t.morto){t.morto=true;fragmentar(t)}}
     });
     tiros=tiros.filter(function(t){return !t.morto&&t.y>-20&&t.y<H+20&&t.x>-20&&t.x<W+20});
+    var velF=lentoRestante>0?0.35:1;
     inimigos.forEach(function(en){
-      en.t++;
-      if(en.tipo==='zigue'){en.x+=Math.sin(en.t/13)*2.3;en.y+=en.vel}
-      else if(en.tipo==='kamikaze'){var dx=nave.x-en.x;en.x+=Math.max(-1.9,Math.min(1.9,dx*0.022));en.y+=en.vel+Math.max(0,(en.y-40))*0.006}
-      else if(en.tipo==='atirador'){en.y+=en.vel;if(en.y>86&&en.y<190&&agora()-en.ultimoTiro>2100-fase*60){en.ultimoTiro=agora();
+      en.t+=velF;
+      if(en.tipo==='zigue'){en.x+=Math.sin(en.t/13)*2.3*velF;en.y+=en.vel*velF}
+      else if(en.tipo==='kamikaze'){var dx=nave.x-en.x;en.x+=Math.max(-1.9,Math.min(1.9,dx*0.022))*velF;en.y+=(en.vel+Math.max(0,(en.y-40))*0.006)*velF}
+      else if(en.tipo==='atirador'){en.y+=en.vel*velF;if(en.y>86&&en.y<190&&agora()-en.ultimoTiro>2100-fase*60){en.ultimoTiro=agora();
         var ang=Math.atan2(nave.y-en.y,nave.x-en.x);tirosInimigos.push({x:en.x,y:en.y+16,vx:Math.cos(ang)*3.1,vy:Math.sin(ang)*3.1})}}
-      else en.y+=en.vel;
+      else en.y+=en.vel*velF;
       if(en.y>H+34){en.morto=true;combo=0;mult=1;textoFlut(en.x,H-26,'Invadiu o pátio!','#fb7185')}
       if(Math.hypot(en.x-nave.x,en.y-nave.y)<en.r+19){en.morto=true;explodir(en.x,en.y,en.cor,22);danoNave()}
     });
     inimigos=inimigos.filter(function(en){return !en.morto});
-    tirosInimigos.forEach(function(t){t.x+=t.vx;t.y+=t.vy;
+    tirosInimigos.forEach(function(t){t.x+=t.vx*velF;t.y+=t.vy*velF;
       if(Math.hypot(t.x-nave.x,t.y-nave.y)<19){t.morto=true;danoNave()}});
     tirosInimigos=tirosInimigos.filter(function(t){return !t.morto&&t.y<H+16&&t.y>-16&&t.x>-16&&t.x<W+16});
     poderes.forEach(function(p){p.t++;p.y+=p.vy;p.x+=Math.sin(p.t/12)*0.7;
@@ -1544,7 +1639,7 @@ function iniciar(){
   }
   function desenharNave(){
     if(estado==='fim')return;
-    if(agora()<invulnAte&&Math.floor(quadro/4)%2===0&&estado==='jogando')return;
+    if(escudoTempRestante<=0&&agora()<invulnAte&&Math.floor(quadro/4)%2===0&&estado==='jogando')return;
     x.save();x.translate(nave.x,nave.y);
     var chama=14+Math.sin(quadro*0.9)*5;
     var grad=x.createLinearGradient(0,16,0,16+chama+12);
@@ -1661,6 +1756,11 @@ function iniciar(){
         x.fillRect(bx,by+4,bw*Math.max(0,habilidade.restante/habilidade.dur),6);
       }
     }
+    if(lentoRestante>0&&estado==='jogando'){
+      x.fillStyle='rgba(99,102,241,.16)';x.fillRect(-24,-24,W+48,H+48);
+      x.fillStyle='#c7d2fe';x.font='bold 13px Arial';x.textAlign='center';
+      x.fillText('🐌 CÂMERA LENTA · '+Math.ceil(lentoRestante/1000)+'s',W/2,H-52);
+    }
     if(banner&&agora()<bannerAte){
       x.fillStyle='rgba(5,8,22,.55)';x.fillRect(0,H/2-52,W,92);
       x.fillStyle='#fde68a';x.font='900 24px Arial';x.textAlign='center';
@@ -1677,7 +1777,9 @@ function iniciar(){
       x.fillText('🎯 Habilidades de tiro têm tempo: acabou, volta ao básico!',W/2,276);
       x.fillText('🔥 Abates seguidos aumentam o combo',W/2,304);
       x.fillText('👹 Chefão a cada 5 fases!',W/2,332);
-      if(recorde>0){x.fillStyle='#f0abfc';x.font='bold 16px Arial';x.fillText('🏆 Seu recorde: '+recorde+' pts',W/2,372)}
+      x.fillStyle='#fde68a';x.font='bold 14px Arial';
+      x.fillText('⭐ Habilidades ativas nos botões: use quando quiser!',W/2,358);
+      if(recorde>0){x.fillStyle='#f0abfc';x.font='bold 16px Arial';x.fillText('🏆 Seu recorde: '+recorde+' pts',W/2,392)}
       x.fillStyle='#4ade80';x.font='900 21px Arial';x.fillText('▶ TOQUE PARA JOGAR',W/2,428);
     }
     if(estado==='pausado'){
@@ -1728,6 +1830,7 @@ function iniciar(){
     else if(e.key==='ArrowDown')nave.alvoY+=passo;
     else if(e.key===' '||e.key==='b'||e.key==='B')usarBomba();
     else if(e.key==='p'||e.key==='P')alternarPausa();
+    else if(e.key>='1'&&e.key<='5')usarAtiva(Object.keys(ATIVAS_INFO)[+e.key-1]);
     else return;
     e.preventDefault();
   };
@@ -1743,11 +1846,35 @@ function iniciar(){
     if(btnPausa)btnPausa.textContent=estado==='pausado'?'▶ Continuar':'⏸️ Pausa';
     if(btnBomba){btnBomba.textContent='💣 Bomba ×'+(bombas||0);btnBomba.disabled=!(estado==='jogando'&&bombas>0)}
     if(btnSom)btnSom.textContent=somLigado?'🔊 Som':'🔇 Som';
+    if(typeof atualizarAtivas==='function')atualizarAtivas();
   }
   function botao(rotulo,fn){var b=document.createElement('button');b.className='cd84g-acao';b.textContent=rotulo;b.onclick=fn;controles.appendChild(b);return b}
   btnPausa=botao('⏸️ Pausa',alternarPausa);
   btnBomba=botao('💣 Bomba ×2',usarBomba);
   btnSom=botao('🔊 Som',function(){somLigado=!somLigado;atualizarBotoes();if(somLigado)som(660,0.12,'triangle',0.06)});
+  var tituloAtivas=document.createElement('div');tituloAtivas.className='cd84g-ativas-titulo';
+  tituloAtivas.textContent='⭐ Habilidades ativas — use quando quiser';controles.appendChild(tituloAtivas);
+  var gradeAtivas=document.createElement('div');gradeAtivas.className='cd84g-ativas';controles.appendChild(gradeAtivas);
+  var botoesAtivas={};
+  Object.keys(ATIVAS_INFO).forEach(function(chave){
+    var b=document.createElement('button');b.className='cd84g-ativa';
+    b.onclick=function(){usarAtiva(chave)};gradeAtivas.appendChild(b);botoesAtivas[chave]=b;
+  });
+  function atualizarAtivas(){
+    if(!ativas)return;
+    Object.keys(ATIVAS_INFO).forEach(function(chave){
+      var b=botoesAtivas[chave];if(!b)return;
+      var a=ativas[chave],info=ATIVAS_INFO[chave];
+      var pronto=a.restante<=0&&estado==='jogando';
+      var pct=a.total?Math.round(100*(1-a.restante/a.total)):100;
+      b.disabled=!pronto;
+      b.className='cd84g-ativa'+(pronto?' pronta':'');
+      b.style.background=pronto?'linear-gradient(180deg,#22c55e,#15803d)':
+        'linear-gradient(to top,rgba(14,165,233,.95) '+pct+'%,rgba(30,41,59,.92) '+pct+'%)';
+      b.innerHTML='<span class="cd84g-ativa-icone">'+info.icone+'</span>'+info.nome+'<br>'+
+        (a.restante>0?Math.ceil(a.restante/1000)+'s':'PRONTO');
+    });
+  }
   var onVis=function(){if(document.hidden&&estado==='jogando'){estado='pausado';atualizarBotoes()}};
   if(window.__cd84DefesaVis)document.removeEventListener('visibilitychange',window.__cd84DefesaVis);
   window.__cd84DefesaVis=onVis;document.addEventListener('visibilitychange',onVis);
