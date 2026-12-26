@@ -4734,5 +4734,28 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   document.head.appendChild(css);
 })();
 </script>
+
+<style>
+/* layout 2026-12-26: só visual — variáveis, breakpoint único, toque, fonte mínima, contraste */
+:root{--cd84-mut:#4d5f7d;--cd84-premium-a:#2b1055;--cd84-premium-b:#4a5fc0;--cd84-chip-wait-bg:#fff0b8;--cd84-chip-wait:#7a4a00;--cd84-chip-dock-bg:#cfe6ff;--cd84-chip-dock:#065a9e;--cd84-chip-trip-bg:#ffe8d6;--cd84-chip-trip:#9a4a08}
+thead th,.stat-label,.vi-tit,.ed-l,.bar-label,.vi-sub,.vi-item small{color:var(--cd84-mut)!important}
+thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
+.badge{font-size:.78rem}
+.status-aguardando{background:var(--cd84-chip-wait-bg);color:var(--cd84-chip-wait)}
+.status-em-doca{background:var(--cd84-chip-dock-bg);color:var(--cd84-chip-dock)}
+.status-em-viagem{background:var(--cd84-chip-trip-bg);color:var(--cd84-chip-trip)}
+@media screen and (max-width:820px){
+  table{min-width:0!important;width:100%}
+  th,td{padding:10px 8px;white-space:normal;word-break:break-word}
+  .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--cd84-premium-b))!important}
+  .tabs .tab-btn{min-height:44px;font-size:.78rem!important}
+  button,.btn-action,.periodo-btn,.input-data-especifica{min-height:44px}
+  .btn-action{padding:10px 14px}
+  html.mobile .container>.tabs .tab-btn{font-size:.75rem!important;min-height:48px}
+  html.mobile table:not(.nocard) td:before{font-size:.75rem;color:var(--cd84-mut)}
+  #mb-strip small{font-size:.68rem;color:var(--cd84-mut)}
+  .input-busca{min-width:0;width:100%}
+}
+</style>
 </body>
 </html>
