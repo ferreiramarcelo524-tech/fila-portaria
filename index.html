@@ -1172,23 +1172,567 @@ function iniciarListenerHistorico(){
 })();
 </script>
 
-<div id="cd84-jogos" style="position:fixed;inset:0;background:#071228;color:#fff;z-index:9999;overflow:auto;padding:18px;display:none">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2>🎮 Jogos CD84</h2><button onclick="document.getElementById('cd84-jogos').style.display='none'" style="background:#e5324b;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:900">Fechar</button></div>
-<p style="color:#9fc3e8">Ranking entre motoristas logados</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Snake da Carreta</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Flappy Caminhão</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">2048 da Carga</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Memória das Placas</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Quiz CD84</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Reflexo do Sinal</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Empilha a Carga</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Estaciona na Doca</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Caça-Palavras</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Labirinto do Pátio</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Freio no Ponto</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Troca de Marcha</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Pega a Carga</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Adivinha a Filial</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Roleta Diária</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Tiro ao Cone</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Snake Clássico</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Breakout</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Tetris</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Pong</b></div><div style="background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:14px;text-align:center">🎮<br><b onclick="cd84Jogo(this.textContent)" style="cursor:pointer">Forca</b></div></div>
+<!-- jogos CD84 (teste, so Marcelo) -->
+<style>
+#cd84g-btn{position:fixed;right:14px;bottom:86px;z-index:9998;background:linear-gradient(90deg,#2b1055,#7597de);color:#fff;border:0;border-radius:50%;width:56px;height:56px;font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.4);display:none}
+.cd84g-tela{position:fixed;inset:0;background:#071228;color:#fff;z-index:9999;overflow:auto;padding:16px;display:none;font-family:Arial,sans-serif}
+.cd84g-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.cd84g-card{background:#0a2a5e;border:1px solid #155e9c;border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;font-weight:700}
+.cd84g-card span{font-size:30px;display:block;margin-bottom:6px}
+.cd84g-fechar{background:#e5324b;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:900}
+.cd84g-acao{background:linear-gradient(90deg,#2b1055,#7597de);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:900;margin:4px;font-size:16px}
+.cd84g-palco{max-width:380px;margin:10px auto;text-align:center}
+.cd84g-palco canvas{background:#0a2a5e;border-radius:12px;width:100%;max-width:340px;touch-action:none}
+.cd84g-placar{font-size:22px;font-weight:900;margin:6px}
+.cd84g-msg{color:#9fc3e8;min-height:20px;margin:6px}
+.cd84g-rank{max-width:380px;margin:12px auto;background:#0a2a5e;border-radius:12px;padding:10px;text-align:left;font-size:14px}
+.cd84g-cel{background:#0a2a5e;border:1px solid #155e9c;border-radius:10px;color:#fff;font-weight:900;cursor:pointer}
+</style>
+<button id="cd84g-btn" title="Jogos CD84">🎮</button>
+<div id="cd84g-menu" class="cd84g-tela">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>🎮 Jogos CD84</h2><button class="cd84g-fechar" id="cd84g-menu-fechar">Fechar</button></div>
+<p style="color:#9fc3e8">Em teste — liberado só para você por enquanto. Ranking entre motoristas logados quando liberar.</p>
+<div class="cd84g-grade" id="cd84g-grade"></div>
 </div>
-<button onclick="document.getElementById('cd84-jogos').style.display='block'" style="position:fixed;right:14px;bottom:86px;z-index:9998;background:linear-gradient(90deg,#2b1055,#7597de);color:#fff;border:0;border-radius:50%;width:56px;height:56px;font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.4)">🎮</button>
-
+<div id="cd84g-jogo" class="cd84g-tela">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="cd84g-titulo">Jogo</h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
+<div class="cd84g-palco">
+<div class="cd84g-placar" id="cd84g-placar">Pontos: 0</div>
+<div class="cd84g-msg" id="cd84g-msg"></div>
+<div id="cd84g-palco"></div>
+<div id="cd84g-controles" style="margin-top:10px"></div>
+<button class="cd84g-acao" id="cd84g-reiniciar">↻ Jogar de novo</button>
+</div>
+<div class="cd84g-rank" id="cd84g-rank">🏆 Ranking…</div>
+</div>
 <script>
-window.cd84Jogo=function(nome){
-  var d=document.createElement('div');
-  d.style.cssText='position:fixed;inset:0;background:#071228;color:#fff;z-index:10000;padding:18px;text-align:center';
-  d.innerHTML='<h2>🎮 '+nome+'</h2><p style="color:#9fc3e8">Toque nos alvos para pontuar</p><div id="cd84-pts" style="font-size:28px;font-weight:900">0</div><div id="cd84-area" style="position:relative;height:55vh;background:#0a2a5e;border-radius:16px;margin:14px 0"></div><button onclick="this.parentNode.remove()" style="background:#e5324b;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:900">Fechar</button>';
-  document.body.appendChild(d);
-  var pts=0,area=d.querySelector('#cd84-area');
-  function alvo(){area.innerHTML='';var b=document.createElement('button');b.textContent='📦';b.style.cssText='position:absolute;font-size:34px;background:transparent;border:0;left:'+(Math.random()*80)+'%;top:'+(Math.random()*80)+'%';b.onclick=function(){pts+=10;d.querySelector('#cd84-pts').textContent=pts;alvo()};area.appendChild(b)}
-  alvo();
+(function(){
+'use strict';
+var EMAIL_OK='ferreiramarcelo524@gmail.com';
+var btn=document.getElementById('cd84g-btn'),menu=document.getElementById('cd84g-menu'),tela=document.getElementById('cd84g-jogo');
+var palco=document.getElementById('cd84g-palco'),controles=document.getElementById('cd84g-controles');
+var placarEl=document.getElementById('cd84g-placar'),msgEl=document.getElementById('cd84g-msg'),rankEl=document.getElementById('cd84g-rank');
+var timers=[],rafId=null,jogoAtual=null,pontos=0,melhorLocal={};
+function limpar(){timers.forEach(function(t){clearInterval(t);clearTimeout(t)});timers=[];if(rafId)cancelAnimationFrame(rafId);rafId=null}
+function cada(ms,fn){var t=setInterval(fn,ms);timers.push(t);return t}
+function depois(ms,fn){var t=setTimeout(fn,ms);timers.push(t);return t}
+function loop(fn){var passo=function(t){fn(t);rafId=requestAnimationFrame(passo)};rafId=requestAnimationFrame(passo)}
+function usuario(){try{return (typeof auth!=='undefined'&&auth.currentUser)?auth.currentUser:null}catch(e){return null}}
+function liberado(){var u=usuario();return !!(u&&u.email&&u.email.toLowerCase()===EMAIL_OK)}
+function atualizarBotao(){btn.style.display=liberado()?'block':'none';if(!liberado()){menu.style.display='none';tela.style.display='none';limpar()}}
+try{if(typeof auth!=='undefined')auth.onAuthStateChanged(atualizarBotao)}catch(e){}
+setInterval(atualizarBotao,3000);atualizarBotao();
+btn.onclick=function(){if(liberado())menu.style.display='block'};
+document.getElementById('cd84g-menu-fechar').onclick=function(){menu.style.display='none'};
+document.getElementById('cd84g-jogo-fechar').onclick=function(){limpar();tela.style.display='none';menu.style.display='block'};
+document.getElementById('cd84g-reiniciar').onclick=function(){if(jogoAtual)abrir(jogoAtual)};
+function salvarRanking(id,pts){
+  var u=usuario();if(!u||pts<=0)return;
+  if((melhorLocal[id]||0)>=pts)return;melhorLocal[id]=pts;
+  try{
+    var ref=db.collection('jogos_ranking').doc(id+'_'+u.email.toLowerCase().replace(/[^a-z0-9]/g,'_'));
+    ref.get().then(function(s){if(!s.exists||(s.data().pontos||0)<pts)return ref.set({jogo:id,nome:u.displayName||u.email,email:u.email.toLowerCase(),pontos:pts,em:Date.now()})}).then(function(){mostrarRanking(id)}).catch(function(){});
+  }catch(e){}
+}
+function mostrarRanking(id){
+  rankEl.innerHTML='🏆 Ranking…';
+  try{
+    db.collection('jogos_ranking').where('jogo','==',id).limit(50).get().then(function(s){
+      var lista=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.pontos-a.pontos}).slice(0,5);
+      rankEl.innerHTML='<b>🏆 Ranking</b>'+(lista.length?lista.map(function(r,i){return '<div>'+(i+1)+'º '+String(r.nome||r.email).replace(/</g,'&lt;')+' — '+r.pontos+' pts</div>'}).join(''):'<div>Sem pontuações ainda.</div>');
+    }).catch(function(){rankEl.innerHTML='🏆 Ranking indisponível no momento.'});
+  }catch(e){rankEl.innerHTML='🏆 Ranking indisponível no momento.'}
+}
+var api={
+  pontos:function(n){pontos=n;placarEl.textContent='Pontos: '+n},
+  msg:function(t){msgEl.textContent=t||''},
+  fim:function(n,t){api.pontos(n);msgEl.textContent=t||('Fim de jogo! '+n+' pts');salvarRanking(jogoAtual.id,n)},
+  registrar:function(n){salvarRanking(jogoAtual.id,n)},
+  canvas:function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;palco.appendChild(c);return c},
+  botao:function(rotulo,fn){var b=document.createElement('button');b.className='cd84g-acao';b.textContent=rotulo;b.onclick=fn;controles.appendChild(b);return b},
+  dpad:function(fn){
+    var g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:64px 64px 64px;gap:6px;justify-content:center';
+    [['',null],['⬆️',[0,-1]],['',null],['⬅️',[-1,0]],['⬇️',[0,1]],['➡️',[1,0]]].forEach(function(p){
+      if(!p[1]){g.appendChild(document.createElement('span'));return}
+      var b=document.createElement('button');b.className='cd84g-acao';b.textContent=p[0];b.style.margin='0';
+      b.onclick=function(){fn(p[1][0],p[1][1])};g.appendChild(b);
+    });controles.appendChild(g);
+  },
+  swipe:function(el,fn){
+    var x0,y0;
+    el.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+    el.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+      if(Math.abs(dx)<24&&Math.abs(dy)<24){fn(0,0);return}
+      if(Math.abs(dx)>Math.abs(dy))fn(dx>0?1:-1,0);else fn(0,dy>0?1:-1)},{passive:true});
+  },
+  grade:function(cols,tam){
+    var g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat('+cols+','+tam+'px);gap:4px;justify-content:center';
+    palco.appendChild(g);return g;
+  },
+  celula:function(g,txt,tam){
+    var b=document.createElement('button');b.className='cd84g-cel';b.textContent=txt||'';
+    b.style.cssText='width:'+tam+'px;height:'+tam+'px;font-size:'+Math.round(tam*0.45)+'px';g.appendChild(b);return b;
+  }
 };
+function abrir(jogo){
+  if(!liberado())return;
+  jogoAtual=jogo;limpar();pontos=0;
+  document.getElementById('cd84g-titulo').textContent=jogo.emoji+' '+jogo.nome;
+  palco.innerHTML='';controles.innerHTML='';placarEl.textContent='Pontos: 0';msgEl.textContent=jogo.dica||'';
+  menu.style.display='none';tela.style.display='block';
+  mostrarRanking(jogo.id);
+  jogo.iniciar(api);
+}
+var JOGOS=[];
+function def(id,nome,emoji,dica,iniciar){JOGOS.push({id:id,nome:nome,emoji:emoji,dica:dica,iniciar:iniciar})}
+// 1 Snake da Carreta
+def('snake','Snake da Carreta','🚛','Pegue os baús 📦 e aumente a carreta. Deslize ou use as setas.',function(api){
+  var c=api.canvas(320,320),x=c.getContext('2d'),cobra,dir,prox,bau,pts,vivo;
+  function novoBau(){do{bau={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(cobra.some(function(s){return s.x===bau.x&&s.y===bau.y}))}
+  cobra=[{x:8,y:8}];dir={x:1,y:0};prox=dir;pts=0;vivo=true;novoBau();
+  function mudar(dx,dy){if(dx===-dir.x&&dy===-dir.y)return;prox={x:dx,y:dy}}
+  api.dpad(mudar);api.swipe(c,function(dx,dy){if(dx||dy)mudar(dx,dy)});
+  cada(150,function(){if(!vivo)return;dir=prox;
+    var h={x:cobra[0].x+dir.x,y:cobra[0].y+dir.y};
+    if(h.x<0||h.y<0||h.x>15||h.y>15||cobra.some(function(s){return s.x===h.x&&s.y===h.y})){vivo=false;api.fim(pts,'Bateu! '+pts+' pts');return}
+    cobra.unshift(h);
+    if(h.x===bau.x&&h.y===bau.y){pts+=10;api.pontos(pts);novoBau()}else cobra.pop();
+    x.clearRect(0,0,320,320);x.font='18px Arial';x.fillText('📦',bau.x*20+1,bau.y*20+16);
+    cobra.forEach(function(s,i){x.fillText(i?'▭':'🚛',s.x*20,s.y*20+16)});
+  });
+});
+// 2 Jogo da Velha
+def('velha','Jogo da Velha','❌','Você é o ❌ contra o computador.',function(api){
+  var g=api.grade(3,84),tab=Array(9).fill(''),fim=false,vitorias=0;
+  var cels=[];for(var i=0;i<9;i++)(function(i){var b=api.celula(g,'',84);cels.push(b);b.onclick=function(){jogar(i)}})(i);
+  var linhas=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function venceu(p){return linhas.some(function(l){return l.every(function(i){return tab[i]===p})})}
+  function desenha(){cels.forEach(function(b,i){b.textContent=tab[i]})}
+  function jogar(i){if(fim||tab[i])return;tab[i]='❌';desenha();
+    if(venceu('❌')){fim=true;vitorias+=100;api.fim(vitorias,'Você venceu! 🏆');return}
+    if(tab.every(function(v){return v})){fim=true;api.fim(vitorias+30,'Empate!');return}
+    depois(350,function(){var livres=tab.map(function(v,i){return v?'':i}).filter(function(v){return v!==''});
+      function achar(p){for(var k=0;k<livres.length;k++){tab[livres[k]]=p;var ok=venceu(p);tab[livres[k]]='';if(ok)return livres[k]}return -1}
+      var esc=achar('⭕');if(esc<0)esc=achar('❌');if(esc<0)esc=livres[Math.floor(Math.random()*livres.length)];
+      tab[esc]='⭕';desenha();
+      if(venceu('⭕')){fim=true;api.fim(vitorias,'Computador venceu.')}
+      else if(tab.every(function(v){return v})){fim=true;api.fim(vitorias+30,'Empate!')}
+    });
+  }
+});
+// 3 Maze Muncher
+def('maze','Maze Muncher','🟡','Coma todos os pontos e fuja dos fantasmas.',function(api){
+  var mapa=['###############','#.....#.......#','#.###.#.#####.#','#...#...#...#.#','###.#.#####.#.#','#...#.....#...#','#.#####.#####.#','#.....#.#.....#','#.###.#.#.###.#','#...#.....#...#','#.###.#####.#.#','#.#...#...#.#.#','#.#.#####.#.#.#','#.....#.......#','###############'];
+  var c=api.canvas(300,300),x=c.getContext('2d'),pts=0,vivo=true;
+  var pontosMapa={};mapa.forEach(function(l,j){l.split('').forEach(function(ch,i){if(ch==='.')pontosMapa[i+','+j]=1})});
+  var total=Object.keys(pontosMapa).length;
+  var eu={x:1,y:1},dir={x:1,y:0},fantasmas=[{x:13,y:13},{x:13,y:1}];
+  function livre(px,py){return mapa[py]&&mapa[py][px]!=='#'}
+  function mudar(dx,dy){dir={x:dx,y:dy}}
+  api.dpad(mudar);api.swipe(c,function(dx,dy){if(dx||dy)mudar(dx,dy)});
+  var tick=0;
+  cada(220,function(){if(!vivo)return;tick++;
+    if(livre(eu.x+dir.x,eu.y+dir.y)){eu.x+=dir.x;eu.y+=dir.y}
+    var chave=eu.x+','+eu.y;
+    if(pontosMapa[chave]){delete pontosMapa[chave];pts+=10;api.pontos(pts);
+      if(Object.keys(pontosMapa).length===0){vivo=false;api.fim(pts+200,'Limpou o pátio! 🏆');return}}
+    if(tick%2===0)fantasmas.forEach(function(f){
+      var ops=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){return livre(f.x+d[0],f.y+d[1])});
+      ops.sort(function(a,b){return (Math.abs(f.x+a[0]-eu.x)+Math.abs(f.y+a[1]-eu.y))-(Math.abs(f.x+b[0]-eu.x)+Math.abs(f.y+b[1]-eu.y))});
+      var esc=Math.random()<0.7?ops[0]:ops[Math.floor(Math.random()*ops.length)];
+      if(esc){f.x+=esc[0];f.y+=esc[1]}
+    });
+    if(fantasmas.some(function(f){return f.x===eu.x&&f.y===eu.y})){vivo=false;api.fim(pts,'Fantasma te pegou!');return}
+    x.clearRect(0,0,300,300);
+    mapa.forEach(function(l,j){l.split('').forEach(function(ch,i){if(ch==='#'){x.fillStyle='#155e9c';x.fillRect(i*20,j*20,20,20)}})});
+    x.fillStyle='#fff';Object.keys(pontosMapa).forEach(function(k){var p=k.split(',');x.beginPath();x.arc(p[0]*20+10,p[1]*20+10,3,0,7);x.fill()});
+    x.font='17px Arial';x.fillText('🟡',eu.x*20+1,eu.y*20+16);
+    fantasmas.forEach(function(f){x.fillText('👻',f.x*20+1,f.y*20+16)});
+  });
+});
+// 4 Flappy Caminhão
+def('flappy','Flappy Caminhão','🚚','Toque na tela para voar entre os cones.',function(api){
+  var c=api.canvas(320,400),x=c.getContext('2d'),y=180,v=0,canos=[],pts=0,vivo=true,quadro=0;
+  function pular(){v=-7}
+  c.addEventListener('touchstart',function(e){e.preventDefault();pular()},{passive:false});
+  c.onclick=pular;
+  loop(function(){if(!vivo)return;quadro++;v+=0.45;y+=v;
+    if(quadro%95===0)canos.push({x:330,vao:70+Math.random()*220,passou:false});
+    canos.forEach(function(p){p.x-=2.6;
+      if(!p.passou&&p.x<50){p.passou=true;pts+=10;api.pontos(pts)}
+      if(p.x<78&&p.x+52>40&&(y<p.vao||y+26>p.vao+120))vivo=false;
+    });
+    canos=canos.filter(function(p){return p.x>-60});
+    if(y<0||y>374)vivo=false;
+    x.clearRect(0,0,320,400);x.fillStyle='#f59e0b';
+    canos.forEach(function(p){x.fillRect(p.x,0,52,p.vao);x.fillRect(p.x,p.vao+120,52,400-p.vao-120)});
+    x.font='30px Arial';x.fillText('🚚',40,y+26);
+    if(!vivo)api.fim(pts,'Bateu nos cones! '+pts+' pts');
+  });
+});
+// 5 Tetris
+def('tetris','Tetris da Carga','🟪','Empilhe os blocos e complete linhas.',function(api){
+  var c=api.canvas(200,320),x=c.getContext('2d'),W=10,H=16,pts=0,vivo=true;
+  var grade=Array.from({length:H},function(){return Array(W).fill(0)});
+  var pecas=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
+  var cores=['#38bdf8','#facc15','#c084fc','#fb923c','#60a5fa','#4ade80','#f87171'];
+  var atual,px,py,cor;
+  function nova(){var i=Math.floor(Math.random()*pecas.length);atual=pecas[i].map(function(l){return l.slice()});cor=i+1;px=3;py=0;
+    if(colide(px,py,atual)){vivo=false;api.fim(pts,'Pilha cheia! '+pts+' pts')}}
+  function colide(nx,ny,p){return p.some(function(l,j){return l.some(function(v,i){return v&&(nx+i<0||nx+i>=W||ny+j>=H||(ny+j>=0&&grade[ny+j][nx+i]))})})}
+  function fixar(){atual.forEach(function(l,j){l.forEach(function(v,i){if(v&&py+j>=0)grade[py+j][px+i]=cor})});
+    var linhas=0;grade=grade.filter(function(l){if(l.every(function(v){return v})){linhas++;return false}return true});
+    while(grade.length<H)grade.unshift(Array(W).fill(0));
+    if(linhas){pts+=linhas*linhas*100;api.pontos(pts)}
+    nova()}
+  function descer(){if(!vivo)return;if(!colide(px,py+1,atual))py++;else fixar();desenha()}
+  function desenha(){x.clearRect(0,0,200,320);
+    grade.forEach(function(l,j){l.forEach(function(v,i){if(v){x.fillStyle=cores[v-1];x.fillRect(i*20+1,j*20+1,18,18)}})});
+    if(atual)atual.forEach(function(l,j){l.forEach(function(v,i){if(v){x.fillStyle=cores[cor-1];x.fillRect((px+i)*20+1,(py+j)*20+1,18,18)}})});
+  }
+  api.botao('⬅️',function(){if(!colide(px-1,py,atual))px--;desenha()});
+  api.botao('🔄',function(){var r=atual[0].map(function(_,i){return atual.map(function(l){return l[i]}).reverse()});if(!colide(px,py,r))atual=r;desenha()});
+  api.botao('➡️',function(){if(!colide(px+1,py,atual))px++;desenha()});
+  api.botao('⬇️',descer);
+  api.botao('⏬',function(){while(!colide(px,py+1,atual))py++;fixar();desenha()});
+  api.swipe(c,function(dx,dy){if(dx&&!colide(px+dx,py,atual))px+=dx;if(dy>0)descer();desenha()});
+  nova();desenha();cada(550,descer);
+});
+// 6 2048
+def('2048','2048 da Carga','🔢','Deslize para juntar caixas iguais.',function(api){
+  var g=api.grade(4,72),tab=Array(16).fill(0),pts=0,cels=[];
+  for(var i=0;i<16;i++)cels.push(api.celula(g,'',72));
+  function novo(){var livres=tab.map(function(v,i){return v?'':i}).filter(function(v){return v!==''});
+    if(livres.length)tab[livres[Math.floor(Math.random()*livres.length)]]=Math.random()<0.9?2:4}
+  function desenha(){cels.forEach(function(b,i){b.textContent=tab[i]||'';
+    b.style.background=tab[i]?('hsl('+(210-Math.log2(tab[i])*18)+',80%,45%)'):'#0a2a5e'})}
+  function mover(dx,dy){
+    var antes=tab.join(',');
+    var idx=[];for(var i=0;i<16;i++)idx.push(i);
+    idx.sort(function(a,b){return (dx?(b%4-a%4)*dx:0)+(dy?(Math.floor(b/4)-Math.floor(a/4))*dy:0)});
+    idx.forEach(function(i){if(!tab[i])return;var cx=i%4,cy=Math.floor(i/4),nx=cx,ny=cy;
+      while(true){var tx=nx+dx,ty=ny+dy;if(tx<0||tx>3||ty<0||ty>3)break;
+        var alvo=tab[ty*4+tx];
+        if(!alvo){nx=tx;ny=ty}
+        else if(alvo===tab[i]){nx=tx;ny=ty;tab[ny*4+nx]*=2;pts+=tab[ny*4+nx];tab[i]=0;api.pontos(pts);return}
+        else break}
+      if(nx!==cx||ny!==cy){tab[ny*4+nx]=tab[i];tab[i]=0}
+    });
+    if(tab.join(',')!==antes){novo();desenha();
+      var temMov=tab.some(function(v,i){return !v||(i%4<3&&tab[i+1]===v)||(i<12&&tab[i+4]===v)});
+      if(!temMov)api.fim(pts,'Sem movimentos! '+pts+' pts');
+      else api.registrar(pts);
+    }
+  }
+  api.dpad(mover);api.swipe(palco,function(dx,dy){if(dx||dy)mover(dx,dy)});
+  novo();novo();desenha();
+});
+// 7 Memória
+def('memoria','Memória das Placas','🃏','Ache os pares com poucos movimentos.',function(api){
+  var icones=['🚛','📦','🏭','🛣️','⛽','🔧'];
+  var cartas=icones.concat(icones).sort(function(){return Math.random()-0.5});
+  var g=api.grade(4,72),abertas=[],achadas=0,mov=0,travado=false;
+  cartas.forEach(function(icone){
+    var b=api.celula(g,'❓',72);
+    b.onclick=function(){if(travado||b.dataset.ok||b.textContent===icone)return;
+      b.textContent=icone;abertas.push({b:b,icone:icone});
+      if(abertas.length===2){mov++;api.pontos(Math.max(0,600-mov*20));
+        if(abertas[0].icone===abertas[1].icone){abertas.forEach(function(a){a.b.dataset.ok=1});abertas=[];achadas++;
+          if(achadas===6)api.fim(Math.max(100,600-mov*20),'Todos os pares em '+mov+' movimentos! 🏆')}
+        else{travado=true;var par=abertas.slice();abertas=[];
+          depois(700,function(){par.forEach(function(a){a.b.textContent='❓'});travado=false})}
+      }
+    };
+  });
+});
+// 8 Breakout
+def('breakout','Breakout','🧱','Arraste para mover a plataforma e quebrar os tijolos.',function(api){
+  var c=api.canvas(320,400),x=c.getContext('2d'),pts=0,vivo=true;
+  var pad={x:120,w:80},bola={x:160,y:300,vx:2.6,vy:-3.4},tijolos=[];
+  for(var j=0;j<5;j++)for(var i=0;i<8;i++)tijolos.push({x:i*40+2,y:j*22+30,vivo:true,cor:['#f87171','#fb923c','#facc15','#4ade80','#38bdf8'][j]});
+  function mover(e){var r=c.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX);
+    pad.x=Math.max(0,Math.min(320-pad.w,(cx-r.left)/r.width*320-pad.w/2))}
+  c.addEventListener('touchmove',function(e){e.preventDefault();mover(e)},{passive:false});
+  c.addEventListener('mousemove',mover);
+  loop(function(){if(!vivo)return;
+    bola.x+=bola.vx;bola.y+=bola.vy;
+    if(bola.x<8||bola.x>312)bola.vx*=-1;
+    if(bola.y<8)bola.vy*=-1;
+    if(bola.y>372&&bola.y<388&&bola.x>pad.x&&bola.x<pad.x+pad.w){bola.vy=-Math.abs(bola.vy);bola.vx+=((bola.x-(pad.x+pad.w/2))/40)}
+    tijolos.forEach(function(t){if(t.vivo&&bola.x>t.x&&bola.x<t.x+36&&bola.y>t.y&&bola.y<t.y+18){t.vivo=false;bola.vy*=-1;pts+=10;api.pontos(pts)}});
+    if(tijolos.every(function(t){return !t.vivo})){vivo=false;api.fim(pts+200,'Quebrou tudo! 🏆')}
+    if(bola.y>410){vivo=false;api.fim(pts,'A bola caiu! '+pts+' pts')}
+    x.clearRect(0,0,320,400);
+    tijolos.forEach(function(t){if(t.vivo){x.fillStyle=t.cor;x.fillRect(t.x,t.y,36,18)}});
+    x.fillStyle='#fff';x.fillRect(pad.x,380,pad.w,10);
+    x.beginPath();x.arc(bola.x,bola.y,8,0,7);x.fill();
+  });
+});
+// 9 Pong
+def('pong','Pong','🏓','Arraste sua raquete embaixo. Primeiro a 5.',function(api){
+  var c=api.canvas(320,400),x=c.getContext('2d'),vivo=true;
+  var eu=120,cpu=120,bola={x:160,y:200,vx:2.4,vy:3.4},meus=0,dele=0;
+  function mover(e){var r=c.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX);
+    eu=Math.max(0,Math.min(240,(cx-r.left)/r.width*320-40))}
+  c.addEventListener('touchmove',function(e){e.preventDefault();mover(e)},{passive:false});
+  c.addEventListener('mousemove',mover);
+  function saque(dir){bola={x:160,y:200,vx:(Math.random()*3-1.5),vy:3.4*dir}}
+  loop(function(){if(!vivo)return;
+    bola.x+=bola.vx;bola.y+=bola.vy;
+    if(bola.x<8||bola.x>312)bola.vx*=-1;
+    cpu+=Math.max(-3,Math.min(3,(bola.x-40)-cpu));
+    if(bola.y>368&&bola.x>eu&&bola.x<eu+80){bola.vy=-Math.abs(bola.vy)*1.03;bola.vx+=((bola.x-(eu+40))/30)}
+    if(bola.y<32&&bola.x>cpu&&bola.x<cpu+80){bola.vy=Math.abs(bola.vy)*1.03;bola.vx+=((bola.x-(cpu+40))/30)}
+    if(bola.y>412){dele++;api.msg('Você '+meus+' × '+dele+' CPU');saque(-1)}
+    if(bola.y<-12){meus++;api.pontos(meus*100);api.msg('Você '+meus+' × '+dele+' CPU');saque(1)}
+    if(meus>=5||dele>=5){vivo=false;api.fim(meus*100+(meus>=5?200:0),meus>=5?'Você venceu! 🏆':'CPU venceu.')}
+    x.clearRect(0,0,320,400);x.fillStyle='#fff';
+    x.fillRect(eu,380,80,10);x.fillRect(cpu,10,80,10);
+    x.beginPath();x.arc(bola.x,bola.y,8,0,7);x.fill();
+    x.font='24px Arial';x.fillText(meus+' × '+dele,140,210);
+  });
+});
+// 10 Dino / Caminhão Runner
+def('runner','Corrida do Caminhão','🦖','Toque para pular os cones.',function(api){
+  var c=api.canvas(340,220),x=c.getContext('2d'),y=160,v=0,chao=160,obs=[],pts=0,vivo=true,quadro=0,vel=4;
+  function pular(){if(y>=chao)v=-11}
+  c.addEventListener('touchstart',function(e){e.preventDefault();pular()},{passive:false});
+  c.onclick=pular;
+  loop(function(){if(!vivo)return;quadro++;
+    v+=0.7;y+=v;if(y>chao){y=chao;v=0}
+    if(quadro%80===0)obs.push({x:350});
+    vel=4+quadro/900;
+    obs.forEach(function(o){o.x-=vel;if(o.x>52&&o.x<88&&y>chao-34)vivo=false});
+    obs=obs.filter(function(o){return o.x>-30});
+    if(quadro%6===0){pts+=1;api.pontos(pts)}
+    x.clearRect(0,0,340,220);
+    x.strokeStyle='#7597de';x.beginPath();x.moveTo(0,196);x.lineTo(340,196);x.stroke();
+    x.font='36px Arial';x.fillText('🚛',50,y+34);
+    obs.forEach(function(o){x.fillText('🚧',o.x,196)});
+    if(!vivo)api.fim(pts,'Bateu no cone! '+pts+' pts');
+  });
+});
+// 11 Space Shooter
+def('shooter','Defesa do Pátio','🚀','Arraste a nave; o tiro é automático.',function(api){
+  var c=api.canvas(320,400),x=c.getContext('2d'),nave=160,tiros=[],inimigos=[],pts=0,vivo=true,quadro=0;
+  function mover(e){var r=c.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX);
+    nave=Math.max(20,Math.min(300,(cx-r.left)/r.width*320))}
+  c.addEventListener('touchmove',function(e){e.preventDefault();mover(e)},{passive:false});
+  c.addEventListener('mousemove',mover);
+  loop(function(){if(!vivo)return;quadro++;
+    if(quadro%14===0)tiros.push({x:nave,y:350});
+    if(quadro%45===0)inimigos.push({x:30+Math.random()*260,y:-20});
+    tiros.forEach(function(t){t.y-=7});tiros=tiros.filter(function(t){return t.y>-10});
+    inimigos.forEach(function(en){en.y+=2.2;if(en.y>400)vivo=false;
+      if(Math.abs(en.x-nave)<26&&en.y>340)vivo=false});
+    tiros.forEach(function(t){inimigos.forEach(function(en){if(Math.abs(t.x-en.x)<22&&Math.abs(t.y-en.y)<22){en.y=999;t.y=-99;pts+=20;api.pontos(pts)}})});
+    inimigos=inimigos.filter(function(en){return en.y<900});
+    x.clearRect(0,0,320,400);x.font='34px Arial';x.fillText('🚀',nave-17,382);
+    x.fillStyle='#facc15';tiros.forEach(function(t){x.fillRect(t.x-2,t.y,4,12)});
+    inimigos.forEach(function(en){x.fillText('👾',en.x-16,en.y+16)});
+    if(!vivo)api.fim(pts,'A nave caiu! '+pts+' pts');
+  });
+});
+// 12 Car Racing
+def('corrida','Corrida na Rodovia','🏎️','Deslize ou toque nas laterais para trocar de faixa.',function(api){
+  var c=api.canvas(300,400),x=c.getContext('2d'),faixa=1,carros=[],pts=0,vivo=true,quadro=0,vel=4;
+  function mudar(d){faixa=Math.max(0,Math.min(2,faixa+d))}
+  api.botao('⬅️',function(){mudar(-1)});api.botao('➡️',function(){mudar(1)});
+  api.swipe(c,function(dx){if(dx)mudar(dx)});
+  loop(function(){if(!vivo)return;quadro++;vel=4+quadro/700;
+    if(quadro%55===0)carros.push({faixa:Math.floor(Math.random()*3),y:-60});
+    carros.forEach(function(o){o.y+=vel;if(o.faixa===faixa&&o.y>300&&o.y<380)vivo=false});
+    carros=carros.filter(function(o){return o.y<460});
+    if(quadro%6===0){pts++;api.pontos(pts)}
+    x.clearRect(0,0,300,400);x.fillStyle='#1f2937';x.fillRect(30,0,240,400);
+    x.fillStyle='#facc15';[108,188].forEach(function(lx){for(var yy=(quadro*vel)%60-60;yy<400;yy+=60)x.fillRect(lx,yy,6,34)});
+    x.font='44px Arial';
+    carros.forEach(function(o){x.fillText('🚗',48+o.faixa*80,o.y+44)});
+    x.fillText('🚛',48+faixa*80,372);
+    if(!vivo)api.fim(pts,'Colisão! '+pts+' pts');
+  });
+});
+// 13 Sliding Puzzle
+def('puzzle','Quebra-Cabeça da Carga','🔲','Deslize os números para a ordem 1 a 15.',function(api){
+  var tab=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0],mov=0;
+  for(var k=0;k<120;k++){var z=tab.indexOf(0),ops=[];
+    if(z%4>0)ops.push(z-1);if(z%4<3)ops.push(z+1);if(z>3)ops.push(z-4);if(z<12)ops.push(z+4);
+    var esc=ops[Math.floor(Math.random()*ops.length)];tab[z]=tab[esc];tab[esc]=0}
+  var g=api.grade(4,72),cels=[];
+  function desenha(){cels.forEach(function(b,i){b.textContent=tab[i]||'';b.style.opacity=tab[i]?1:0.25})}
+  for(var i=0;i<16;i++)(function(i){var b=api.celula(g,'',72);cels.push(b);
+    b.onclick=function(){var z=tab.indexOf(0);
+      if(Math.abs(z%4-i%4)+Math.abs(Math.floor(z/4)-Math.floor(i/4))===1){
+        tab[z]=tab[i];tab[i]=0;mov++;api.pontos(Math.max(0,800-mov*5));desenha();
+        if(tab.every(function(v,j){return v===(j+1)%16}))api.fim(Math.max(100,800-mov*5),'Montado em '+mov+' movimentos! 🏆');
+      }}})(i);
+  desenha();
+});
+// 14 Whack-a-Mole
+def('mole','Pega a Carga','🐹','Toque nas caixas 📦 em 30s. Fuja da bomba 💣!',function(api){
+  var g=api.grade(3,84),cels=[],pts=0,tempo=30,ativo=true,atual=-1;
+  for(var i=0;i<9;i++)(function(i){var b=api.celula(g,'🕳️',84);cels.push(b);
+    b.onclick=function(){if(!ativo||i!==atual)return;
+      if(b.textContent==='💣'){pts=Math.max(0,pts-30);api.msg('Bomba! -30')}
+      else pts+=10;
+      api.pontos(pts);atual=-1;b.textContent='🕳️'}})(i);
+  api.msg('Tempo: 30s');
+  cada(650,function(){if(!ativo)return;
+    cels.forEach(function(b){b.textContent='🕳️'});
+    atual=Math.floor(Math.random()*9);
+    cels[atual].textContent=Math.random()<0.18?'💣':'📦';
+  });
+  cada(1000,function(){if(!ativo)return;tempo--;api.msg('Tempo: '+tempo+'s');
+    if(tempo<=0){ativo=false;api.fim(pts,'Tempo esgotado! '+pts+' pts')}});
+});
+// 15 Simon Says
+def('simon','Simon das Docas','🔴','Repita a sequência de cores.',function(api){
+  var cores=['#ef4444','#3b82f6','#22c55e','#facc15'],seq=[],pos=0,mostrando=false,pts=0;
+  var g=api.grade(2,110),cels=[];
+  cores.forEach(function(cor,i){var b=api.celula(g,'',110);b.style.background=cor;b.style.opacity=0.45;cels.push(b);
+    b.onclick=function(){if(mostrando||!seq.length)return;piscar(i);
+      if(i===seq[pos]){pos++;if(pos===seq.length){pts+=seq.length*20;api.pontos(pts);api.msg('Acertou! Próxima rodada…');depois(800,novaRodada)}}
+      else api.fim(pts,'Errou na sequência de '+seq.length+'!');
+    }});
+  function piscar(i){cels[i].style.opacity=1;depois(320,function(){cels[i].style.opacity=0.45})}
+  function novaRodada(){seq.push(Math.floor(Math.random()*4));pos=0;mostrando=true;api.msg('Observe… ('+seq.length+')');
+    seq.forEach(function(v,i){depois(500+i*550,function(){piscar(v);
+      if(i===seq.length-1)depois(450,function(){mostrando=false;api.msg('Sua vez!')})})});
+  }
+  api.botao('▶ Começar',function(){seq=[];pts=0;api.pontos(0);novaRodada()});
+});
+// 16 Minesweeper
+def('minas','Campo Minado','💣','Abra os quadrados sem pisar nas minas. Use 🚩 para marcar.',function(api){
+  var N=8,MINAS=10,minas={},abertas={},marcadas={},bandeira=false,fim=false,pts=0;
+  while(Object.keys(minas).length<MINAS)minas[Math.floor(Math.random()*N*N)]=1;
+  function viz(i){var r=[],cx=i%N,cy=Math.floor(i/N);
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var nx=cx+dx,ny=cy+dy;
+      if(nx>=0&&nx<N&&ny>=0&&ny<N&&!(dx===0&&dy===0))r.push(ny*N+nx)}return r}
+  var g=api.grade(N,40),cels=[];
+  var btnFlag=api.botao('🚩 Marcar: desligado',function(){bandeira=!bandeira;btnFlag.textContent='🚩 Marcar: '+(bandeira?'ligado':'desligado')});
+  function desenha(){cels.forEach(function(b,i){
+    if(abertas[i]){var n=viz(i).filter(function(v){return minas[v]}).length;
+      b.textContent=minas[i]?'💣':(n||'');b.style.background='#14532d'}
+    else b.textContent=marcadas[i]?'🚩':'';
+  })}
+  function abrir(i){if(abertas[i]||marcadas[i])return;abertas[i]=1;pts+=5;
+    if(!minas[i]&&viz(i).every(function(v){return !minas[v]}))viz(i).forEach(abrir)}
+  for(var i=0;i<N*N;i++)(function(i){var b=api.celula(g,'',40);cels.push(b);
+    b.onclick=function(){if(fim||abertas[i])return;
+      if(bandeira){marcadas[i]=!marcadas[i];desenha();return}
+      if(minas[i]){fim=true;Object.keys(minas).forEach(function(m){abertas[m]=1});desenha();api.fim(pts,'💥 Pisou numa mina!');return}
+      abrir(i);api.pontos(pts);desenha();
+      if(Object.keys(abertas).length===N*N-MINAS){fim=true;api.fim(pts+300,'Campo limpo! 🏆')}
+    }})(i);
+  desenha();
+});
+// 17 Connect Four
+def('liga4','Liga 4','🟡','Você é o 🟡. Faça 4 em linha.',function(api){
+  var W=7,H=6,tab=Array(W*H).fill(0),fim=false;
+  var g=api.grade(W,46),cels=[];
+  function desenha(){cels.forEach(function(b,i){b.textContent=tab[i]===1?'🟡':tab[i]===2?'🔴':'⚪'})}
+  function venceu(p){var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var y=0;y<H;y++)for(var x=0;x<W;x++)for(var d=0;d<4;d++){
+      var ok=true;for(var k=0;k<4;k++){var nx=x+dirs[d][0]*k,ny=y+dirs[d][1]*k;
+        if(nx<0||nx>=W||ny<0||ny>=H||tab[ny*W+nx]!==p){ok=false;break}}
+      if(ok)return true}return false}
+  function cair(col,p){for(var y=H-1;y>=0;y--)if(!tab[y*W+col]){tab[y*W+col]=p;return y}return -1}
+  function jogar(col){if(fim)return;if(cair(col,1)<0)return;desenha();
+    if(venceu(1)){fim=true;api.fim(300,'Você venceu! 🏆');return}
+    if(tab.every(function(v){return v})){fim=true;api.fim(100,'Empate!');return}
+    depois(400,function(){
+      function tenta(p){for(var col2=0;col2<W;col2++){var y=cair(col2,p);if(y<0)continue;
+        var ok=venceu(p);tab[y*W+col2]=0;if(ok)return col2}return -1}
+      var esc=tenta(2);if(esc<0)esc=tenta(1);
+      if(esc<0){var livres=[0,1,2,3,4,5,6].filter(function(col2){return !tab[col2]});
+        esc=livres[Math.floor(Math.random()*livres.length)]}
+      cair(esc,2);desenha();
+      if(venceu(2)){fim=true;api.fim(0,'Computador venceu.')}
+      else if(tab.every(function(v){return v})){fim=true;api.fim(100,'Empate!')}
+    });
+  }
+  for(var i=0;i<W*H;i++)(function(i){var b=api.celula(g,'⚪',46);cels.push(b);
+    b.onclick=function(){jogar(i%W)}})(i);
+  desenha();
+});
+// 18 Hangman
+def('forca','Forca da Operação','🔤','Adivinhe a palavra da operação.',function(api){
+  var palavras=['CARRETA','DOCA','FRETE','CARGA','MOTORISTA','EXPEDICAO','FILIAL','BAU','PATIO','CONFERENTE','PLACA','VIAGEM'];
+  var palavra=palavras[Math.floor(Math.random()*palavras.length)],usadas={},erros=0,fim=false;
+  var desenho=document.createElement('div');desenho.style.fontSize='44px';palco.appendChild(desenho);
+  var mostra=document.createElement('div');mostra.style.cssText='font-size:30px;font-weight:900;letter-spacing:6px;margin:10px';palco.appendChild(mostra);
+  var g=api.grade(7,46);
+  function atualiza(){
+    desenho.textContent=['😀','😐','😟','😨','😱','💀','☠️'][erros];
+    mostra.textContent=palavra.split('').map(function(l){return usadas[l]?l:'_'}).join(' ');
+  }
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(l){
+    var b=api.celula(g,l,46);
+    b.onclick=function(){if(fim||usadas[l])return;usadas[l]=1;b.disabled=true;b.style.opacity=0.35;
+      if(palavra.indexOf(l)<0)erros++;
+      atualiza();
+      if(palavra.split('').every(function(x){return usadas[x]})){fim=true;api.fim(300-erros*40,'Acertou: '+palavra+' 🏆')}
+      else if(erros>=6){fim=true;mostra.textContent=palavra;api.fim(0,'Enforcado! Era '+palavra)}
+    };
+  });
+  atualiza();
+});
+// 19 Rock Paper Scissors
+def('ppt','Pedra Papel Tesoura','✊','Melhor de 5 contra o computador.',function(api){
+  var opcoes=[['✊ Pedra',0],['✋ Papel',1],['✌️ Tesoura',2]],meus=0,dele=0,fim=false;
+  var mostra=document.createElement('div');mostra.style.cssText='font-size:54px;margin:14px';mostra.textContent='✊ × ✊';palco.appendChild(mostra);
+  opcoes.forEach(function(op){
+    api.botao(op[0],function(){if(fim)return;
+      var cpu=Math.floor(Math.random()*3);
+      mostra.textContent=op[0].split(' ')[0]+' × '+opcoes[cpu][0].split(' ')[0];
+      if(op[1]===cpu)api.msg('Empate na rodada. Você '+meus+' × '+dele+' CPU');
+      else if((op[1]-cpu+3)%3===1){meus++;api.pontos(meus*100);api.msg('Ponto seu! Você '+meus+' × '+dele+' CPU')}
+      else{dele++;api.msg('Ponto da CPU. Você '+meus+' × '+dele+' CPU')}
+      if(meus>=3||dele>=3){fim=true;api.fim(meus*100+(meus>=3?200:0),meus>=3?'Você venceu! 🏆':'CPU venceu.')}
+    });
+  });
+});
+// 20 Number Guessing
+def('numero','Adivinhe o Número','🎯','Número de 1 a 100, você tem 7 tentativas.',function(api){
+  var segredo=1+Math.floor(Math.random()*100),tent=0,fim=false;
+  var inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=100;inp.placeholder='Seu chute';
+  inp.style.cssText='font-size:24px;padding:12px;border-radius:12px;border:0;width:180px;text-align:center';
+  palco.appendChild(inp);
+  api.botao('Chutar',function(){if(fim)return;
+    var v=parseInt(inp.value,10);if(!v||v<1||v>100){api.msg('Digite um número de 1 a 100.');return}
+    tent++;
+    if(v===segredo){fim=true;api.fim((8-tent)*100,'🎉 Acertou em '+tent+' tentativa(s)!')}
+    else if(tent>=7){fim=true;api.fim(0,'Acabaram as tentativas. Era '+segredo)}
+    else api.msg((v<segredo?'⬆️ Maior! ':'⬇️ Menor! ')+'Restam '+(7-tent)+' tentativas.');
+    inp.value='';
+  });
+});
+// 21 Typing Speed
+def('digitacao','Digitação Rápida','⌨️','Digite as palavras em 30 segundos.',function(api){
+  var banco=['carreta','doca','frete','carga','motorista','filial','expedicao','placa','patio','viagem','bau','conferente'];
+  var atual='',acertos=0,tempo=30,ativo=false;
+  var mostra=document.createElement('div');mostra.style.cssText='font-size:36px;font-weight:900;margin:12px';palco.appendChild(mostra);
+  var inp=document.createElement('input');inp.placeholder='Digite aqui';
+  inp.style.cssText='font-size:24px;padding:12px;border-radius:12px;border:0;width:240px;text-align:center';
+  palco.appendChild(inp);
+  function nova(){atual=banco[Math.floor(Math.random()*banco.length)];mostra.textContent=atual;inp.value=''}
+  inp.addEventListener('input',function(){if(!ativo)return;
+    if(inp.value.trim().toLowerCase()===atual){acertos++;api.pontos(acertos*50);nova()}});
+  api.botao('▶ Começar (30s)',function(){if(ativo)return;ativo=true;acertos=0;tempo=30;api.pontos(0);nova();inp.focus();
+    cada(1000,function(){if(!ativo)return;tempo--;api.msg('Tempo: '+tempo+'s · Palavras: '+acertos);
+      if(tempo<=0){ativo=false;api.fim(acertos*50,'Fim! '+acertos+' palavras em 30s')}});
+  });
+  mostra.textContent='Pronto?';
+});
+// monta a grade do menu
+var gradeEl=document.getElementById('cd84g-grade');
+JOGOS.forEach(function(jogo){
+  var d=document.createElement('div');d.className='cd84g-card';
+  d.innerHTML='<span>'+jogo.emoji+'</span>'+jogo.nome;
+  d.onclick=function(){abrir(jogo)};
+  gradeEl.appendChild(d);
+});
+})();
 </script>
 </body>
 </html>
