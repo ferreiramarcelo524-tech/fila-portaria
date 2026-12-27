@@ -1203,7 +1203,7 @@ function iniciarListenerHistorico(){
 </style>
 <button id="cd84g-btn" title="Defesa do Pátio">🎮</button>
 <div id="cd84g-jogo" class="cd84g-tela">
-<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.3</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.4</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
 <div class="cd84g-palco">
 <div class="cd84g-placar" id="cd84g-placar">Pontos: 0</div>
 <div class="cd84g-msg" id="cd84g-msg">Defenda o CD84!</div>
@@ -1249,6 +1249,7 @@ document.getElementById('cd84g-reiniciar').onclick=function(){if(liberado())inic
 
 /* ===== Defesa do Pátio ===== */
 var W=360,H=520;
+var NAVE_Y_MAX=H-112; /* limite inferior da nave: acima da fileira de habilidades especiais no fim da tela */
 function iniciar(){
   limpar();palco.innerHTML='';controles.innerHTML='';
   var c=document.createElement('canvas');c.width=W;c.height=H;palco.appendChild(c);
@@ -1325,7 +1326,7 @@ function iniciar(){
     }
   }
   function reset(){
-    nave={x:W/2,y:H-56,alvoX:W/2,alvoY:H-56};
+    nave={x:W/2,y:NAVE_Y_MAX,alvoX:W/2,alvoY:NAVE_Y_MAX};
     tiros=[];inimigos=[];tirosInimigos=[];poderes=[];particulas=[];textos=[];raios=[];ondas=[];proxId=1;ultimoQuadro=agora();ultimaOnda=0;ultimoLaser=0;ultimoRaio=0;
     habilidade={tipo:'basico',restante:0,dur:0};
     ativas={chuva:{restante:0,total:25000},lento:{restante:0,total:20000},escudoAtivo:{restante:0,total:18000},reparo:{restante:0,total:45000},superbomba:{restante:0,total:40000}};
@@ -1607,8 +1608,9 @@ function iniciar(){
       }
     }
     if(agora()>comboAte&&combo>0){combo=0;mult=1}
+    nave.alvoY=Math.min(NAVE_Y_MAX,nave.alvoY);
     nave.x+=(nave.alvoX-nave.x)*0.34;nave.y+=(nave.alvoY-nave.y)*0.34;
-    nave.x=Math.max(22,Math.min(W-22,nave.x));nave.y=Math.max(H*0.42,Math.min(H-34,nave.y));
+    nave.x=Math.max(22,Math.min(W-22,nave.x));nave.y=Math.max(H*0.42,Math.min(NAVE_Y_MAX,nave.y));
     atirar();
     if(habilidade.tipo==='laser'&&agora()-ultimoLaser>95){
       ultimoLaser=agora();
