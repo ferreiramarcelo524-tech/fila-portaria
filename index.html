@@ -1192,7 +1192,7 @@ function iniciarListenerHistorico(){
 .cd84g-placar.cd84g-pop{animation:cd84gPop .3s ease}
 .cd84g-msg{color:#c7dcff;min-height:22px;margin:6px 4px;font-weight:600;font-size:15px}
 .cd84g-ativas-titulo{color:#fde68a;font-weight:900;font-size:13px;letter-spacing:.6px;margin:12px 0 4px;text-transform:uppercase}
-.cd84g-ativas{position:absolute;right:6px;top:54%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:6px;margin:0;pointer-events:none}
+.cd84g-ativas{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:row;gap:6px;margin:0;pointer-events:none}
 .cd84g-ativa{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;width:54px;height:54px;border:2px solid rgba(255,255,255,.45);border-radius:16px;color:#fff;font-weight:900;cursor:pointer;padding:3px 1px;font-size:9px;line-height:1.2;background:rgba(14,116,233,.82);box-shadow:0 4px 10px rgba(0,0,0,.5);text-shadow:0 1px 3px rgba(0,0,0,.8);transition:transform .08s ease;opacity:.94}
 .cd84g-ativa:active{transform:translateY(3px)}
 .cd84g-ativa .cd84g-ativa-icone{display:block;font-size:19px;line-height:1.15}
@@ -1203,7 +1203,7 @@ function iniciarListenerHistorico(){
 </style>
 <button id="cd84g-btn" title="Defesa do Pátio">🎮</button>
 <div id="cd84g-jogo" class="cd84g-tela">
-<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.2</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.3</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
 <div class="cd84g-palco">
 <div class="cd84g-placar" id="cd84g-placar">Pontos: 0</div>
 <div class="cd84g-msg" id="cd84g-msg">Defenda o CD84!</div>
@@ -2289,7 +2289,7 @@ function iniciar(){
       x.fillText('Abates seguidos aumentam o combo',W/2,304);
       x.fillText('Um chefão diferente a cada 5 fases!',W/2,332);
       x.fillStyle='#fde68a';x.font='bold 14px Arial';
-      x.fillText('Habilidades ativas na lateral: toque pra usar!',W/2,358);
+      x.fillText('Habilidades ativas embaixo: toque pra usar!',W/2,358);
       x.fillStyle='#a3e635';x.font='bold 14px Arial';
       x.fillText('Centopeia espacial se divide: acerte a cabeça!',W/2,384);
       if(recorde>0){x.fillStyle='#f0abfc';x.font='bold 16px Arial';x.fillText('Seu recorde: '+recorde+' pts',W/2,412)}
