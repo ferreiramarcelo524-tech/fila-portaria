@@ -1278,30 +1278,35 @@ function iniciarListenerHistorico(){
 <script>
 (function(){
 'use strict';
-var EMAIL_OK='ferreiramarcelo524@gmail.com';
 var btn=document.getElementById('cd84g-btn'),tela=document.getElementById('cd84g-jogo');
 var palco=document.getElementById('cd84g-palco'),controles=document.getElementById('cd84g-controles');
 var placarEl=document.getElementById('cd84g-placar'),msgEl=document.getElementById('cd84g-msg'),rankEl=document.getElementById('cd84g-rank');
-var rafId=null,melhorLocal=0;
+var rafId=null,melhorLocal=0,melhorEmail='';
 function limpar(){if(rafId)cancelAnimationFrame(rafId);rafId=null}
 function usuario(){try{return (typeof auth!=='undefined'&&auth.currentUser)?auth.currentUser:null}catch(e){return null}}
-function liberado(){var u=usuario();return !!(u&&u.email&&u.email.toLowerCase()===EMAIL_OK)}
+function liberado(){var u=usuario();return !!(u&&u.email)}
 function atualizarBotao(){btn.style.display=liberado()?'block':'none';if(!liberado()){tela.style.display='none';limpar()}}
 try{if(typeof auth!=='undefined')auth.onAuthStateChanged(atualizarBotao)}catch(e){}
 setInterval(atualizarBotao,3000);atualizarBotao();
 function salvarRanking(pts){
-  var u=usuario();if(!u||pts<=0||melhorLocal>=pts)return;melhorLocal=pts;
+  var u=usuario();if(!u||!u.email||pts<=0)return;
+  var email=u.email.toLowerCase();
+  if(melhorEmail!==email){melhorEmail=email;melhorLocal=0}
+  if(melhorLocal>=pts)return;
   try{
-    var ref=db.collection('jogos_ranking').doc('shooter_'+u.email.toLowerCase().replace(/[^a-z0-9]/g,'_'));
-    ref.get().then(function(s){if(!s.exists||(s.data().pontos||0)<pts)return ref.set({jogo:'shooter',nome:u.displayName||u.email,email:u.email.toLowerCase(),pontos:pts,em:Date.now()})}).then(mostrarRanking).catch(function(){});
-  }catch(e){}
+    var ref=db.collection('jogos_ranking').doc('shooter_'+email.replace(/[^a-z0-9]/g,'_'));
+    ref.get().then(function(s){
+      if(s.exists&&(s.data().pontos||0)>=pts){melhorLocal=Math.max(melhorLocal,s.data().pontos||0);return null}
+      return ref.set({jogo:'shooter',nome:u.displayName||email,email:email,pontos:pts,em:Date.now()}).then(function(){melhorLocal=pts});
+    }).then(mostrarRanking).catch(function(){rankEl.innerHTML='🏆 Ranking indisponível no momento — sua pontuação não foi salva.'});
+  }catch(e){rankEl.innerHTML='🏆 Ranking indisponível no momento — sua pontuação não foi salva.'}
 }
 function mostrarRanking(){
   rankEl.innerHTML='🏆 Ranking…';
   try{
-    db.collection('jogos_ranking').where('jogo','==','shooter').limit(50).get().then(function(s){
-      var lista=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.pontos-a.pontos}).slice(0,5);
-      rankEl.innerHTML='<b>🏆 Ranking — Defesa do Pátio</b>'+(lista.length?lista.map(function(r,i){return '<div>'+(['🥇','🥈','🥉'][i]||((i+1)+'º'))+' '+String(r.nome||r.email).replace(/</g,'&lt;')+' — '+r.pontos+' pts</div>'}).join(''):'<div>Sem pontuações ainda.</div>');
+    db.collection('jogos_ranking').orderBy('pontos','desc').limit(50).get().then(function(s){
+      var lista=s.docs.map(function(d){return d.data()}).filter(function(r){return r.jogo==='shooter'}).slice(0,5);
+      rankEl.innerHTML='<b>🏆 Ranking — Defesa do Pátio</b>'+(lista.length?lista.map(function(r,i){return '<div>'+(['🥇','🥈','🥉'][i]||((i+1)+'º'))+' '+String(r.nome||r.email||'Motorista').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' — '+(+r.pontos||0)+' pts</div>'}).join(''):'<div>Sem pontuações ainda.</div>');
     }).catch(function(){rankEl.innerHTML='🏆 Ranking indisponível no momento.'});
   }catch(e){rankEl.innerHTML='🏆 Ranking indisponível no momento.'}
 }
