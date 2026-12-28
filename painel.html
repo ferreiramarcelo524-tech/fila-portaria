@@ -3338,25 +3338,42 @@ bg.onload=()=>requestAnimationFrame(frame);
   }
 
   async function processarPedidos() {
+    /* Tela de carregamento (2026-12-28): só marcos de progresso entre as
+       etapas existentes, com pausa curta pra tela pintar. Lógica intacta. */
+    const cd84plEtapa = async (pct, titulo, detalhe) => { if (window.cd84PedLoad) await window.cd84PedLoad.etapa(pct, titulo, detalhe); };
+    let cd84plErroExcel = false;
+    await cd84plEtapa(8, 'Preparando a conversão', 'Organizando os dados de entrada…');
     let allItems = [];
     const textVal = document.getElementById('emailInput').value;
     if(textVal.trim()) {
+      await cd84plEtapa(18, 'Lendo o texto colado', 'Identificando códigos e quantidades…');
       allItems = allItems.concat(parseEmailText(textVal));
+      await cd84plEtapa(32, 'Texto lido', allItems.length + (allItems.length === 1 ? ' item encontrado.' : ' itens encontrados.'));
     }
     if(excelBuffer) {
       try {
+        await cd84plEtapa(38, 'Carregando o leitor de planilhas', (fileNameDisplay.textContent || 'Planilha selecionada'));
         await xlsx();
+        await cd84plEtapa(52, 'Lendo a planilha e processando os itens', 'Planilhas grandes podem levar alguns segundos…');
+        const cd84plAntes = allItems.length;
         allItems = allItems.concat(parseExcelData(excelBuffer));
+        const cd84plLidos = allItems.length - cd84plAntes;
+        await cd84plEtapa(68, 'Planilha processada', cd84plLidos + (cd84plLidos === 1 ? ' item encontrado na planilha.' : ' itens encontrados na planilha.'));
       } catch(err) {
+        cd84plErroExcel = true;
         alert("Erro ao ler arquivo Excel. Verifique o formato.");
       }
     }
     currentItems = allItems;
-    
+
+    await cd84plEtapa(76, 'Conferindo itens casados', 'Aplicando as correções automáticas dos pares…');
     let notificacoesCorrecao = aplicarCorrecaoItensCasados();
+    await cd84plEtapa(84, 'Verificando pedidos repetidos', histCarregado ? 'Comparando com o histórico…' : 'Carregando o histórico de pedidos…');
     if (!histCarregado) await carregarHistorico();
     verificarDuplicidade(true);
+    await cd84plEtapa(93, 'Gerando os códigos', currentItems.length + (currentItems.length === 1 ? ' item para montar na tabela…' : ' itens para montar na tabela…'));
     renderTable();
+    await cd84plEtapa(100, cd84plErroExcel ? 'Conversão finalizada' : 'Conversão concluída', cd84plErroExcel ? 'A planilha não pôde ser lida; confira o formato do arquivo.' : currentItems.length + (currentItems.length === 1 ? ' item pronto para copiar.' : ' itens prontos para copiar.'));
 
     if(notificacoesCorrecao.length > 0) {
       const pairAlertBox = document.getElementById('pairAlertBox');
@@ -4757,5 +4774,149 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
   .input-busca{min-width:0;width:100%}
 }
 </style>
+
+<script>
+/* Tela de carregamento da conversão de Pedidos (2026-12-28).
+   IIFE isolado, nomes prefixados cd84pl: overlay com barra de progresso,
+   etapas e tempo decorrido. Só visual: envolve cv.processarPedidos e
+   recebe os marcos de etapa que a conversão já emite. */
+(function () {
+  if (!window.cv || typeof window.cv.processarPedidos !== 'function' || window.cd84PedLoad) return;
+
+  var cd84plRodando = false;
+  var cd84plInicio = 0;
+  var cd84plRelogio = null;
+  var cd84plEl = null;
+
+  var cd84plCss = document.createElement('style');
+  cd84plCss.textContent =
+    '#cd84pl-back{position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,30,.62);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s}' +
+    '#cd84pl-back.cd84pl-on{display:flex;opacity:1}' +
+    '.cd84pl-card{width:min(440px,100%);background:linear-gradient(160deg,#0a1f4d,#0d2f73);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:26px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5);text-align:center;font-family:inherit}' +
+    '.cd84pl-anel{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;border:6px solid rgba(255,255,255,.18);border-top-color:#5fd0ff;animation:cd84pl-gira .8s linear infinite}' +
+    '@keyframes cd84pl-gira{to{transform:rotate(360deg)}}' +
+    '.cd84pl-tit{font-size:1.18rem;font-weight:900;margin:0 0 4px}' +
+    '.cd84pl-etapa{font-size:.98rem;font-weight:700;color:#bfe3ff;min-height:1.3em}' +
+    '.cd84pl-det{font-size:.82rem;color:#9fc3e8;min-height:1.25em;margin:2px 0 16px;word-break:break-word}' +
+    '.cd84pl-trilho{height:14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}' +
+    '.cd84pl-barra{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2b86ff,#5fd0ff,#22c55e);transition:width .35s ease;position:relative;overflow:hidden}' +
+    '.cd84pl-barra:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:cd84pl-brilho 1.1s linear infinite}' +
+    '@keyframes cd84pl-brilho{from{transform:translateX(-100%)}to{transform:translateX(100%)}}' +
+    '.cd84pl-linha{display:flex;justify-content:space-between;font-size:.8rem;color:#9fc3e8;margin:8px 2px 16px;font-variant-numeric:tabular-nums}' +
+    '.cd84pl-pct{font-weight:900;color:#fff;font-size:.95rem}' +
+    '.cd84pl-passos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}' +
+    '.cd84pl-passo{font-size:.68rem;line-height:1.25;color:#7d97bd;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 3px}' +
+    '.cd84pl-passo.cd84pl-ativo{color:#fff;border-color:#5fd0ff;background:rgba(95,208,255,.16);font-weight:800}' +
+    '.cd84pl-passo.cd84pl-feito{color:#86efac;border-color:rgba(34,197,94,.5)}' +
+    '.cd84pl-aviso{font-size:.72rem;color:#7d97bd;margin-top:14px}' +
+    '@media (prefers-reduced-motion:reduce){.cd84pl-anel,.cd84pl-barra:after{animation:none}.cd84pl-barra{transition:none}}';
+  document.head.appendChild(cd84plCss);
+
+  function cd84plMontar() {
+    if (cd84plEl) return cd84plEl;
+    var back = document.createElement('div');
+    back.id = 'cd84pl-back';
+    back.setAttribute('role', 'dialog');
+    back.setAttribute('aria-modal', 'true');
+    back.setAttribute('aria-label', 'Convertendo pedidos');
+    back.innerHTML =
+      '<div class="cd84pl-card">' +
+        '<div class="cd84pl-anel" aria-hidden="true"></div>' +
+        '<p class="cd84pl-tit">Convertendo pedidos</p>' +
+        '<div class="cd84pl-etapa" aria-live="polite"></div>' +
+        '<div class="cd84pl-det"></div>' +
+        '<div class="cd84pl-trilho"><div class="cd84pl-barra"></div></div>' +
+        '<div class="cd84pl-linha"><span class="cd84pl-tempo">0,0s</span><span class="cd84pl-pct">0%</span></div>' +
+        '<div class="cd84pl-passos">' +
+          '<div class="cd84pl-passo">Lendo dados</div>' +
+          '<div class="cd84pl-passo">Processando itens</div>' +
+          '<div class="cd84pl-passo">Conferindo</div>' +
+          '<div class="cd84pl-passo">Gerando códigos</div>' +
+        '</div>' +
+        '<div class="cd84pl-aviso">Não feche a aba enquanto converte.</div>' +
+      '</div>';
+    document.body.appendChild(back);
+    cd84plEl = {
+      back: back,
+      etapa: back.querySelector('.cd84pl-etapa'),
+      det: back.querySelector('.cd84pl-det'),
+      barra: back.querySelector('.cd84pl-barra'),
+      pct: back.querySelector('.cd84pl-pct'),
+      tempo: back.querySelector('.cd84pl-tempo'),
+      passos: back.querySelectorAll('.cd84pl-passo')
+    };
+    return cd84plEl;
+  }
+
+  function cd84plPintar() {
+    return new Promise(function (ok) {
+      requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(ok, 35); }); });
+    });
+  }
+
+  function cd84plPassoAtual(pct) {
+    if (pct >= 100) return 4;
+    if (pct >= 93) return 3;
+    if (pct >= 76) return 2;
+    if (pct >= 38) return 1;
+    return 0;
+  }
+
+  async function cd84plEtapa(pct, titulo, detalhe) {
+    var el = cd84plMontar();
+    var p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+    el.back.classList.add('cd84pl-on');
+    el.etapa.textContent = titulo || '';
+    el.det.textContent = detalhe || '';
+    el.barra.style.width = p + '%';
+    el.pct.textContent = p + '%';
+    var atual = cd84plPassoAtual(p);
+    el.passos.forEach(function (passo, i) {
+      passo.classList.toggle('cd84pl-feito', i < atual);
+      passo.classList.toggle('cd84pl-ativo', i === atual);
+    });
+    await cd84plPintar();
+  }
+
+  function cd84plMostrar() {
+    var el = cd84plMontar();
+    cd84plInicio = Date.now();
+    el.tempo.textContent = '0,0s';
+    el.back.classList.add('cd84pl-on');
+    clearInterval(cd84plRelogio);
+    cd84plRelogio = setInterval(function () {
+      el.tempo.textContent = ((Date.now() - cd84plInicio) / 1000).toFixed(1).replace('.', ',') + 's';
+    }, 100);
+  }
+
+  function cd84plFechar() {
+    clearInterval(cd84plRelogio);
+    cd84plRelogio = null;
+    if (cd84plEl) cd84plEl.back.classList.remove('cd84pl-on');
+  }
+
+  window.cd84PedLoad = { etapa: cd84plEtapa };
+
+  var cd84plOriginal = window.cv.processarPedidos;
+  window.cv.processarPedidos = async function () {
+    if (cd84plRodando) return;
+    var cd84plTexto = document.getElementById('emailInput');
+    var cd84plArquivo = document.getElementById('fileNameDisplay');
+    var cd84plTemEntrada = !!((cd84plTexto && cd84plTexto.value.trim()) || (cd84plArquivo && cd84plArquivo.textContent.trim()));
+    if (!cd84plTemEntrada) return cd84plOriginal.apply(this, arguments);
+    cd84plRodando = true;
+    cd84plMostrar();
+    try {
+      await cd84plEtapa(4, 'Iniciando a conversão', 'Preparando a tela de acompanhamento…');
+      return await cd84plOriginal.apply(this, arguments);
+    } finally {
+      await new Promise(function (ok) { setTimeout(ok, 380); });
+      cd84plFechar();
+      cd84plRodando = false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
+
