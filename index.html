@@ -199,6 +199,23 @@ input[type=text]{background:#101a30;color:#9cc3ff;border-color:#27365a}label,.lo
 @keyframes spWipe{to{clip-path:inset(0 0 0 0)}}
 @keyframes spRise{from{opacity:0;transform:translateY(8px)}to{opacity:.92;transform:none}}
 @keyframes spShine{0%{transform:translateX(-420px)}100%{transform:translateX(420px)}}
+/* Tema fim de ano da splash (ativo ate 01/01/2027 America/Sao_Paulo) */
+#splash-cd84 .ny{display:none}
+#splash-cd84.cd84-ny .ny{display:block}
+#splash-cd84.cd84-ny .sub{display:none}
+#splash-cd84.cd84-ny .conf{transform:translateY(-16px)}
+#splash-cd84.go.cd84-ny .ny-frame{animation:spNyFrame 1s .55s ease-out both;transform-origin:200px 200px}
+#splash-cd84.go.cd84-ny .ny-fire{animation:spNyFire 1.15s ease-out both;transform-box:fill-box;transform-origin:center}
+#splash-cd84.go.cd84-ny .ny-fire2{animation-delay:1.25s}
+#splash-cd84.go.cd84-ny .ny-confetti{animation:spNyConfetti 2.2s ease-in both;transform-box:fill-box;transform-origin:center}
+#splash-cd84.go.cd84-ny .ny-banner{animation:spNyBanner .7s 2.45s cubic-bezier(.2,1.3,.35,1) both;transform-origin:200px 365px}
+#splash-cd84.go.cd84-ny .ny-spark{animation:spNySpark 1s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes spNyFrame{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes spNyFire{0%{opacity:0;transform:scale(.25) rotate(-12deg)}35%{opacity:1}100%{opacity:.95;transform:scale(1) rotate(8deg)}}
+@keyframes spNyConfetti{0%{opacity:0;transform:translateY(-26px) rotate(0deg)}18%{opacity:1}100%{opacity:.95;transform:translateY(34px) rotate(260deg)}}
+@keyframes spNyBanner{from{opacity:0;transform:translateY(18px) scale(.82)}to{opacity:1;transform:none}}
+@keyframes spNySpark{0%{opacity:0;transform:scale(.2) rotate(0deg)}55%{opacity:1}100%{opacity:.9;transform:scale(1) rotate(45deg)}}
+
 </style>
 </head>
 <body>
@@ -232,8 +249,53 @@ input[type=text]{background:#101a30;color:#9cc3ff;border-color:#27365a}label,.lo
       <text class="sub" x="200" y="352" font-size="19" style="font-weight:500">DE CHEGADA</text>
     </g>
     <g clip-path="url(#sp-c)"><rect class="shine" x="0" y="0" width="70" height="400" fill="#fff" opacity=".22" transform="skewX(-20)"/></g>
+    <g class="ny" clip-path="url(#sp-c)">
+      <circle class="ny-confetti" cx="58" cy="92" r="3.2" fill="#f6c453" style="animation-delay:0.70s"/>
+      <rect class="ny-confetti" x="79" y="127" width="6" height="10" rx="1.5" fill="#ffe29a" style="animation-delay:0.92s"/>
+      <rect class="ny-confetti" x="63" y="200" width="6" height="10" rx="1.5" fill="#fff3c4" style="animation-delay:1.14s"/>
+      <circle class="ny-confetti" cx="92" cy="272" r="3.2" fill="#d99a26" style="animation-delay:1.36s"/>
+      <rect class="ny-confetti" x="115" y="313" width="6" height="10" rx="1.5" fill="#f6c453" style="animation-delay:1.58s"/>
+      <rect class="ny-confetti" x="283" y="313" width="6" height="10" rx="1.5" fill="#ffe29a" style="animation-delay:1.80s"/>
+      <circle class="ny-confetti" cx="312" cy="268" r="3.2" fill="#fff3c4" style="animation-delay:0.70s"/>
+      <rect class="ny-confetti" x="333" y="200" width="6" height="10" rx="1.5" fill="#d99a26" style="animation-delay:0.92s"/>
+      <rect class="ny-confetti" x="317" y="127" width="6" height="10" rx="1.5" fill="#f6c453" style="animation-delay:1.14s"/>
+      <circle class="ny-confetti" cx="344" cy="92" r="3.2" fill="#ffe29a" style="animation-delay:1.36s"/>
+      <rect class="ny-confetti" x="101" y="61" width="6" height="10" rx="1.5" fill="#fff3c4" style="animation-delay:1.58s"/>
+      <rect class="ny-confetti" x="293" y="61" width="6" height="10" rx="1.5" fill="#d99a26" style="animation-delay:1.80s"/>
+      <circle class="ny-confetti" cx="132" cy="150" r="3.2" fill="#f6c453" style="animation-delay:0.70s"/>
+      <rect class="ny-confetti" x="265" y="145" width="6" height="10" rx="1.5" fill="#ffe29a" style="animation-delay:0.92s"/>
+      <rect class="ny-confetti" x="81" y="313" width="6" height="10" rx="1.5" fill="#fff3c4" style="animation-delay:1.14s"/>
+      <circle class="ny-confetti" cx="318" cy="318" r="3.2" fill="#d99a26" style="animation-delay:1.36s"/>
+      <rect class="ny-confetti" x="147" y="53" width="6" height="10" rx="1.5" fill="#f6c453" style="animation-delay:1.58s"/>
+      <rect class="ny-confetti" x="249" y="53" width="6" height="10" rx="1.5" fill="#ffe29a" style="animation-delay:1.80s"/>
+    </g>
+    <rect class="ny ny-frame" x="30" y="30" width="340" height="340" rx="112" fill="none" stroke="#f6c453" stroke-width="4"/>
+    <rect class="ny ny-frame" x="39" y="39" width="322" height="322" rx="104" fill="none" stroke="#ffe29a" stroke-width="1.6" opacity=".75"/>
+    <g class="ny ny-fire"><line x1="62.0" y1="54.0" x2="79.0" y2="54.0" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="79.0" cy="54.0" r="2.2" fill="#f6c453"/><line x1="60.9" y1="58.0" x2="70.5" y2="63.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="70.5" cy="63.5" r="2.2" fill="#fff3c4"/><line x1="58.0" y1="60.9" x2="66.5" y2="75.7" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="66.5" cy="75.7" r="2.2" fill="#f6c453"/><line x1="54.0" y1="62.0" x2="54.0" y2="73.0" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="54.0" cy="73.0" r="2.2" fill="#fff3c4"/><line x1="50.0" y1="60.9" x2="41.5" y2="75.7" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="41.5" cy="75.7" r="2.2" fill="#f6c453"/><line x1="47.1" y1="58.0" x2="37.5" y2="63.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="37.5" cy="63.5" r="2.2" fill="#fff3c4"/><line x1="46.0" y1="54.0" x2="29.0" y2="54.0" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="29.0" cy="54.0" r="2.2" fill="#f6c453"/><line x1="47.1" y1="50.0" x2="37.5" y2="44.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="37.5" cy="44.5" r="2.2" fill="#fff3c4"/><line x1="50.0" y1="47.1" x2="41.5" y2="32.3" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="41.5" cy="32.3" r="2.2" fill="#f6c453"/><line x1="54.0" y1="46.0" x2="54.0" y2="35.0" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="54.0" cy="35.0" r="2.2" fill="#fff3c4"/><line x1="58.0" y1="47.1" x2="66.5" y2="32.3" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="66.5" cy="32.3" r="2.2" fill="#f6c453"/><line x1="60.9" y1="50.0" x2="70.5" y2="44.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="70.5" cy="44.5" r="2.2" fill="#fff3c4"/></g>
+    <g class="ny ny-fire ny-fire2"><line x1="354.0" y1="54.0" x2="371.0" y2="54.0" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="371.0" cy="54.0" r="2.2" fill="#f6c453"/><line x1="352.9" y1="58.0" x2="362.5" y2="63.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="362.5" cy="63.5" r="2.2" fill="#fff3c4"/><line x1="350.0" y1="60.9" x2="358.5" y2="75.7" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="358.5" cy="75.7" r="2.2" fill="#f6c453"/><line x1="346.0" y1="62.0" x2="346.0" y2="73.0" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="346.0" cy="73.0" r="2.2" fill="#fff3c4"/><line x1="342.0" y1="60.9" x2="333.5" y2="75.7" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="333.5" cy="75.7" r="2.2" fill="#f6c453"/><line x1="339.1" y1="58.0" x2="329.5" y2="63.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="329.5" cy="63.5" r="2.2" fill="#fff3c4"/><line x1="338.0" y1="54.0" x2="321.0" y2="54.0" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="321.0" cy="54.0" r="2.2" fill="#f6c453"/><line x1="339.1" y1="50.0" x2="329.5" y2="44.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="329.5" cy="44.5" r="2.2" fill="#fff3c4"/><line x1="342.0" y1="47.1" x2="333.5" y2="32.3" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="333.5" cy="32.3" r="2.2" fill="#f6c453"/><line x1="346.0" y1="46.0" x2="346.0" y2="35.0" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="346.0" cy="35.0" r="2.2" fill="#fff3c4"/><line x1="350.0" y1="47.1" x2="358.5" y2="32.3" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><circle cx="358.5" cy="32.3" r="2.2" fill="#f6c453"/><line x1="352.9" y1="50.0" x2="362.5" y2="44.5" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="362.5" cy="44.5" r="2.2" fill="#fff3c4"/></g>
+    <g class="ny ny-spark" style="animation-delay:1.5s"><path d="M74 150 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z" fill="#ffe29a"/></g>
+    <g class="ny ny-spark" style="animation-delay:1.8s"><path d="M326 150 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z" fill="#ffe29a"/></g>
+    <g class="ny ny-banner">
+      <rect x="58" y="346" width="284" height="38" rx="19" fill="#f6c453"/>
+      <rect x="62" y="350" width="276" height="30" rx="15" fill="none" stroke="#fff3c4" stroke-width="1.4" opacity=".8"/>
+      <text x="200" y="371" font-size="18" letter-spacing="0.5" style="fill:#12356e">FELIZ ANO NOVO • 2027</text>
+    </g>
+
   </svg>
 </div>
+<script>
+(function(){
+  var cd84NyEl=document.getElementById('splash-cd84');
+  if(!cd84NyEl) return;
+  try{
+    var cd84NyPartes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    var cd84NyData={};
+    cd84NyPartes.forEach(function(p){cd84NyData[p.type]=p.value;});
+    var cd84NyHoje=cd84NyData.year+'-'+cd84NyData.month+'-'+cd84NyData.day;
+    if(cd84NyHoje>='2026-12-28' && cd84NyHoje<='2027-01-01') cd84NyEl.classList.add('cd84-ny');
+  }catch(e){}
+})();
+</script>
 <div class="container">
  <img class="celebration" src="banner-checkin.jpg" alt="CD84 - Portaria Eletrônica">
 
