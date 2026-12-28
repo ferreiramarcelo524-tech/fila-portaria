@@ -4787,6 +4787,8 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
   var cd84plInicio = 0;
   var cd84plRelogio = null;
   var cd84plEl = null;
+  var cd84plSeguranca = null;
+  var cd84plFecharTimer = null;
 
   var cd84plCss = document.createElement('style');
   cd84plCss.textContent =
@@ -4876,9 +4878,16 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
       passo.classList.toggle('cd84pl-ativo', i === atual);
     });
     await cd84plPintar();
+    if (p >= 100) {
+      clearTimeout(cd84plFecharTimer);
+      cd84plFecharTimer = setTimeout(cd84plFechar, 2000);
+    }
   }
 
   function cd84plMostrar() {
+    clearTimeout(cd84plFecharTimer);
+    clearTimeout(cd84plSeguranca);
+    cd84plSeguranca = setTimeout(function () { cd84plFechar(); cd84plRodando = false; }, 180000);
     var el = cd84plMontar();
     cd84plInicio = Date.now();
     el.tempo.textContent = '0,0s';
@@ -4890,6 +4899,8 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
   }
 
   function cd84plFechar() {
+    clearTimeout(cd84plSeguranca);
+    clearTimeout(cd84plFecharTimer);
     clearInterval(cd84plRelogio);
     cd84plRelogio = null;
     if (cd84plEl) cd84plEl.back.classList.remove('cd84pl-on');
@@ -4903,17 +4914,25 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
     var cd84plTexto = document.getElementById('emailInput');
     var cd84plArquivo = document.getElementById('fileNameDisplay');
     var cd84plTemEntrada = !!((cd84plTexto && cd84plTexto.value.trim()) || (cd84plArquivo && cd84plArquivo.textContent.trim()));
-    if (!cd84plTemEntrada) return cd84plOriginal.apply(this, arguments);
     cd84plRodando = true;
     cd84plMostrar();
+    var cd84plResultado;
     try {
       await cd84plEtapa(4, 'Iniciando a conversão', 'Preparando a tela de acompanhamento…');
-      return await cd84plOriginal.apply(this, arguments);
+      cd84plResultado = await cd84plOriginal.apply(this, arguments);
     } finally {
       await new Promise(function (ok) { setTimeout(ok, 380); });
       cd84plFechar();
       cd84plRodando = false;
     }
+    var cd84plBadge = document.getElementById('itemCountBadge');
+    var cd84plZeroItens = !cd84plBadge || /^0\s/.test((cd84plBadge.textContent || '').trim());
+    if (!cd84plTemEntrada) {
+      alert('Nada para converter: cole o texto do pedido ou selecione uma planilha.');
+    } else if (cd84plZeroItens) {
+      alert('Nenhum item encontrado para converter. Confira o texto colado ou a planilha selecionada.');
+    }
+    return cd84plResultado;
   };
 })();
 </script>
