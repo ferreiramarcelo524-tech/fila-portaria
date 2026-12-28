@@ -938,7 +938,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         carregamentos.forEach(c => {
             if (!c.timestampSaida) return;
             const dataObj = new Date(c.timestampSaida);
-            const chave = dataObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            const chave = dataObj.toLocaleDateString('pt-BR', {timeZone:'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
             porDia[chave] = (porDia[chave] || 0) + 1;
         });
         renderizarGraficoBarras('graficoPorDia', porDia, true);
@@ -947,7 +947,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         for (let h = 0; h < 24; h++) porHora[String(h).padStart(2, '0') + 'h'] = 0;
         chegadas.forEach(c => {
             if (!c.timestampChegada) return;
-            const hora = new Date(c.timestampChegada).getHours();
+            const hora = parseInt(new Date(c.timestampChegada).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',hour12:false}),10)%24;
             const chave = String(hora).padStart(2, '0') + 'h';
             porHora[chave] = (porHora[chave] || 0) + 1;
         });
@@ -994,10 +994,10 @@ bg.onload=()=>requestAnimationFrame(frame);
             ordenado.forEach((c) => {
                 const tr = document.createElement('tr');
                 const dataChamada = c.timestampChamada
-                    ? (new Date(c.timestampChamada).toLocaleDateString('pt-BR') + ' ' + new Date(c.timestampChamada).toLocaleTimeString('pt-BR'))
+                    ? (new Date(c.timestampChamada).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}) + ' ' + new Date(c.timestampChamada).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}))
                     : '-';
                 const dataSaida = c.timestampSaida
-                    ? (new Date(c.timestampSaida).toLocaleDateString('pt-BR') + ' ' + new Date(c.timestampSaida).toLocaleTimeString('pt-BR'))
+                    ? (new Date(c.timestampSaida).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}) + ' ' + new Date(c.timestampSaida).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}))
                     : '-';
 
                 tr.innerHTML = `
@@ -1147,9 +1147,9 @@ bg.onload=()=>requestAnimationFrame(frame);
             c.filial || '',
             c.doca || '',
             c.conferente || '',
-            c.timestampChegada ? new Date(c.timestampChegada).toLocaleString('pt-BR') : '',
-            c.timestampChamada ? new Date(c.timestampChamada).toLocaleString('pt-BR') : '',
-            c.timestampSaida ? new Date(c.timestampSaida).toLocaleString('pt-BR') : ''
+            c.timestampChegada ? new Date(c.timestampChegada).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '',
+            c.timestampChamada ? new Date(c.timestampChamada).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '',
+            c.timestampSaida ? new Date(c.timestampSaida).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : ''
         ]);
 
         let csv = cabecalho.join(';') + '\n';
@@ -1284,9 +1284,9 @@ bg.onload=()=>requestAnimationFrame(frame);
                     <td><strong style="color:${vrAtiva ? '#7c3aed' : 'var(--primary)'}; font-size:1.1rem;">${escHTML(v.placa)}</strong>${vrAtiva ? '<br><span class="badge status-viagem-rapida">⚡ VIAGEM RÁPIDA — não perde a vez</span>' : ''}</td>
                     <td><strong>${escHTML(vrAtiva ? (v.vrFilial || '-') : (v.filial || '-'))}</strong></td>
                     <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
-                    <td>${new Date(v.timestampChegada).toLocaleDateString('pt-BR')}</td>
-                    <td>${new Date(v.timestampChegada).toLocaleTimeString('pt-BR')}</td>
-                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span>${v.status === 'Em Doca' && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId ? `<br><small style="color:#e67e22;font-weight:700">⏳ Aguardando ciência da alteração</small>` : v.alteracaoConfirmadaEm ? `<br><small style="color:#1d9d60;font-weight:700">✓ Ciência da alteração às ${new Date(v.alteracaoConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}</small>` : ''}${v.status === 'Em Doca' ? `<br><small style="color:${v.chamadaConfirmadaEm ? '#1d9d60' : v.chamadaRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.chamadaConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.chamadaConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : v.chamadaRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.chamadaRecusadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}${vrAtiva ? `<br><small style="color:${v.vrConfirmadaEm ? '#1d9d60' : v.vrRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.vrConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : v.vrRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.vrRecusadaEm).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}</td>
+                    <td>${new Date(v.timestampChegada).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})}</td>
+                    <td>${new Date(v.timestampChegada).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'})}</td>
+                    <td><span class="badge status-${escHTML(v.status.toLowerCase().replace(/ /g, '-'))}">${escHTML(v.status)}</span>${v.status === 'Em Doca' && v.alteracaoPendente && v.alteracaoPendente.id && v.alteracaoPendente.id !== v.alteracaoConfirmadaId ? `<br><small style="color:#e67e22;font-weight:700">⏳ Aguardando ciência da alteração</small>` : v.alteracaoConfirmadaEm ? `<br><small style="color:#1d9d60;font-weight:700">✓ Ciência da alteração às ${new Date(v.alteracaoConfirmadaEm).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})}</small>` : ''}${v.status === 'Em Doca' ? `<br><small style="color:${v.chamadaConfirmadaEm ? '#1d9d60' : v.chamadaRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.chamadaConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.chamadaConfirmadaEm).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}) : v.chamadaRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.chamadaRecusadaEm).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}${vrAtiva ? `<br><small style="color:${v.vrConfirmadaEm ? '#1d9d60' : v.vrRecusadaEm ? '#e5324b' : '#e67e22'};font-weight:700">${v.vrConfirmadaEm ? '✓ Motorista confirmou às ' + new Date(v.vrConfirmadaEm).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}) : v.vrRecusadaEm ? '✖ Motorista recusou às ' + new Date(v.vrRecusadaEm).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}) : '⏳ Aguardando confirmação do motorista'}</small>` : ''}</td>
                     <td>${vrAtiva ? `Doca: ${escHTML(v.vrDoca || '-')} (${escHTML(v.vrConferente || '-')})` : v.status === 'Em Doca' ? `Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})` : '-'}</td>
                     <td>${btnMover}${btnAcao}${btnEditar}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}${btnCancelar}</td>
                 `;
@@ -1308,8 +1308,8 @@ bg.onload=()=>requestAnimationFrame(frame);
                     <td><strong style="color:var(--travel); font-size:1.1rem;">${escHTML(v.placa)}</strong></td>
                     <td><strong>${escHTML(v.filial || '-')}</strong></td>
                     <td>${escHTML(v.motorista)}<br><small style="color:#7f8c8d">${escHTML(v.email)}</small></td>
-                    <td>${v.timestampSaida ? new Date(v.timestampSaida).toLocaleDateString('pt-BR') : '-'}</td>
-                    <td>${v.timestampSaida ? new Date(v.timestampSaida).toLocaleTimeString('pt-BR') : '-'}</td>
+                    <td>${v.timestampSaida ? new Date(v.timestampSaida).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '-'}</td>
+                    <td>${v.timestampSaida ? new Date(v.timestampSaida).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '-'}</td>
                     <td><span class="badge status-em-viagem">Em Viagem</span></td>
                     <td>Doca: ${escHTML(v.doca)} (${escHTML(v.conferente)})</td>
                     <td>${btnRetornar}${window.btnEditarVeiculo ? window.btnEditarVeiculo(v.id) : ""}${btnConcluir}</td>
@@ -1532,7 +1532,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         }
     };
 
-    setInterval(() => { document.getElementById('relogio').innerText = new Date().toLocaleTimeString('pt-BR'); }, 1000);
+    setInterval(() => { document.getElementById('relogio').innerText = new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'}); }, 1000);
 </script>
 <script>
 /* =====================================================================
@@ -1629,7 +1629,7 @@ bg.onload=()=>requestAnimationFrame(frame);
   function fmtData(v) {
     try {
       const d = v && v.toDate ? v.toDate() : (v ? new Date(v) : null);
-      return d && !isNaN(d) ? d.toLocaleString("pt-BR") : "-";
+      return d && !isNaN(d) ? d.toLocaleString("pt-BR",{timeZone:'America/Sao_Paulo'}) : "-";
     } catch (e) { return "-"; }
   }
 
@@ -2355,7 +2355,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         return `<tr data-id="${esc(x.id)}"><td><select data-f="tipo" style="background:${cor};color:${lum(cor)};font-weight:700">${tipos.map(t => `<option${t.nome === x.tipo ? " selected" : ""}>${esc(t.nome)}</option>`).join("")}${tipos.some(t => t.nome === x.tipo) ? "" : `<option selected>${esc(x.tipo)}</option>`}</select></td>
         <td><input data-f="filial" list="dl-f" value="${esc(x.filial)}" style="width:130px"></td><td><input data-f="doca" list="dl-d" value="${esc(x.doca)}" style="width:130px"></td>
         <td><input data-f="valor" value="${x.valor ? BRL(x.valor) : ""}" style="width:130px"></td><td><input data-f="veiculo" value="${esc(x.veiculo)}" style="width:130px"></td>
-        <td><input type="date" data-f="data" value="${esc(x.data)}"></td><td>${new Date(x.finalizadoEm).toLocaleString("pt-BR")}</td>
+        <td><input type="date" data-f="data" value="${esc(x.data)}"></td><td>${new Date(x.finalizadoEm).toLocaleString("pt-BR",{timeZone:'America/Sao_Paulo'})}</td>
         <td><button class="btn-action btn-edit" data-ret="${esc(x.id)}" title="Devolver para Carregamentos">↩ Retornar</button><button class="btn-action btn-cancel" data-delh="${esc(x.id)}">✕</button></td></tr>`;
       }).join("");
     } else if (v === "dia") {
@@ -2567,7 +2567,7 @@ bg.onload=()=>requestAnimationFrame(frame);
   const esc = window.cd84Esc || (t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"));
   const normP = p => String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const RX = /^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/;
-  const fmt = ts => { const d = new Date(ts); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+  const fmt = ts => { const d = new Date(ts); return d.toLocaleDateString("pt-BR", {timeZone:'America/Sao_Paulo', day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("pt-BR", {timeZone:'America/Sao_Paulo', hour: "2-digit", minute: "2-digit" }); };
   let tabP = null, tabT = 0, tok = 0, rect = null;
   const tabela = () => {
     if (tabP && Date.now() - tabT < 600000) return tabP;
@@ -2607,7 +2607,7 @@ bg.onload=()=>requestAnimationFrame(frame);
         const mes = lista.filter(x => x.timestampSaida >= ini), vals = mes.map(frete);
         const soma = vals.reduce((s, v) => s + (v || 0), 0), sem = vals.filter(v => v === null).length;
         pop.innerHTML = cab(placa, mot) +
-          `<div class="vi-mes"><small>Frete em ${n.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</small><b>${BRL(soma)}</b><small>${mes.length} carga(s)${sem ? " · " + sem + " sem frete cadastrado" : ""}${mapa ? "" : " · tabela de frete indisponível"}</small></div>` +
+          `<div class="vi-mes"><small>Frete em ${n.toLocaleDateString("pt-BR", {timeZone:'America/Sao_Paulo', month: "long", year: "numeric" })}</small><b>${BRL(soma)}</b><small>${mes.length} carga(s)${sem ? " · " + sem + " sem frete cadastrado" : ""}${mapa ? "" : " · tabela de frete indisponível"}</small></div>` +
           `<div class="vi-tit">Últimas 3 cargas</div>` +
           (lista.slice(0, 3).map(x => { const f = frete(x); return `<div class="vi-item"><span><b>${esc(x.filial || "-")}</b><small>${fmt(x.timestampSaida)}</small></span><strong>${f === null ? "—" : BRL(f)}</strong></div>`; }).join("") || '<div class="vi-load">Nenhuma carga concluída.</div>');
         posicionar();
@@ -2981,7 +2981,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     const achados = detectarRepetidos();
     const box = caixaDuplicidade();
     if (!achados.length) { box.classList.remove('show'); box.innerHTML = ''; return achados; }
-    const quando = em => new Date(em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    const quando = em => new Date(em).toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
     box.innerHTML = '<strong>🚨 Pedido repetido!</strong> Este pedido está 100% idêntico (' +
       achados.length + (achados.length === 1 ? ' item' : ' itens') + ', mesmos códigos e quantidades) a pedido já feito nos últimos ' + diasHist() + ' dias:' +
       '<ul style="margin:6px 0 0 18px">' + achados.map(a => '<li>' + h(a.code) + ' — ' + h(a.desc || '') + ' × ' + h(a.qty) + ' <small>(pedido de ' + quando(a.em) + ')</small></li>').join('') + '</ul>';
@@ -3018,7 +3018,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       await carregarHistorico();
       let back = document.getElementById('histBack');
       if (!back) { back = document.createElement('div'); back.id = 'histBack'; back.style.cssText = 'position:fixed;inset:0;background:rgba(10,31,92,.45);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px'; document.body.appendChild(back); }
-      const quando = em => new Date(em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      const quando = em => new Date(em).toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
       const desenha = () => {
         back.innerHTML = '<div style="background:#fff;color:#111827;border-radius:14px;max-width:680px;width:94vw;max-height:86vh;overflow:auto;padding:18px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.05rem">🕘 Histórico de pedidos</b><button type="button" data-hx style="border:none;background:none;font-size:1.1rem;cursor:pointer">✕</button></div>' +
@@ -4012,11 +4012,11 @@ bg.onload=()=>requestAnimationFrame(frame);
 
   function hora(ts) {
     var d = new Date(ts), hoje = new Date();
-    var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-    var mesmoDia = d.getFullYear() === hoje.getFullYear() &&
-                   d.getMonth() === hoje.getMonth() && d.getDate() === hoje.getDate();
+    var tz = 'America/Sao_Paulo';
+    var hh = d.toLocaleTimeString('pt-BR', {timeZone:tz, hour:'2-digit', minute:'2-digit'});
+    var mesmoDia = d.toLocaleDateString('pt-BR', {timeZone:tz}) === hoje.toLocaleDateString('pt-BR', {timeZone:tz});
     return mesmoDia ? hh
-      : ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + hh;
+      : d.toLocaleDateString('pt-BR', {timeZone:tz, day:'2-digit', month:'2-digit'}) + " " + hh;
   }
 
   function listaAvisos() {
@@ -4302,7 +4302,7 @@ bg.onload=()=>requestAnimationFrame(frame);
       snap.forEach(function(doc){var d=doc.data(),dt=new Date(d.em);
         var item=document.createElement('div');
         item.style.cssText='border-bottom:1px solid #e2e8f0;padding:12px 2px';
-        item.innerHTML='<b>'+esc(d.titulo)+'</b><div style="color:#64748b;font-size:.8rem">'+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div>'
+        item.innerHTML='<b>'+esc(d.titulo)+'</b><div style="color:#64748b;font-size:.8rem">'+dt.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+' às '+dt.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})+'</div>'
          +'<div style="margin-top:6px;white-space:pre-wrap;line-height:1.5">'+esc(d.mensagem)+'</div>'
          +'<button type="button" style="margin-top:8px;background:#e30613;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer">🗑 Excluir</button>';
         item.querySelector('button').addEventListener('click',async function(){
@@ -4456,7 +4456,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       function linha(ico,lab,n,cor){return '<div class="pd-linha"><span>'+ico+' '+lab+'</span><b style="color:'+cor+'">'+n+'</b></div><div class="pd-bar"><i style="width:'+Math.min(100,n*12)+'%;background:'+cor+'"></i></div>'}
       el.innerHTML=
       '<div class="pd-top"><div class="pd-logo">CD<b>84</b></div><div><div style="font-size:1.5rem;font-weight:900">— PAINEL DO DIA</div><small style="color:#7dd3fc">Centro de Distribuição • Operação em Tempo Real</small></div>'+
-      '<span class="pd-vivo">● AO VIVO</span><span>'+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'</span><b style="font-size:1.4rem">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b></div>'+
+      '<span class="pd-vivo">● AO VIVO</span><span>'+new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'long'})+'</span><b style="font-size:1.4rem">'+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})+'</b></div>'+
       '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila','ag')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa','dc')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje','vg')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora','livres')+'</div>'+
       '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
       '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
@@ -4527,7 +4527,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
         var v=dc.find(function(x){return x.placa===c.dataset.pdPlaca});if(!v)return;
         var linhas=cargas.docs.map(function(d){return d.data()}).filter(function(x){return String(x.veiculo||'').includes(v.placa)});
         var valor=linhas.reduce(function(t,x){return t+(+x.valor||0)},0);
-        var dh=function(ts){return ts?new Date(ts).toLocaleString('pt-BR'):'-'};
+        var dh=function(ts){return ts?new Date(ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'-'};
         mostra('🚛 '+escD(v.placa),
         '<div style="line-height:1.9">Motorista: <b>'+escD(v.motorista||'-')+'</b><br>E-mail: '+escD(v.email||'-')+'<br>Filial: <b>'+escD(v.filial||'-')+'</b> · Doca: <b>'+escD(v.doca||'-')+'</b> · Conferente: '+escD(v.conferente||'-')+
         '<br>Chegada: '+dh(v.timestampChegada)+'<br>Chamada: '+dh(v.timestampChamada)+' · em doca há <b>'+fmtD(agora-(v.timestampChamada||agora))+'</b>'+
@@ -4611,7 +4611,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
     var maxSec=topSec.length?topSec[0][1]:1;
     var pctDisp=tot?disp/tot*100:0;
     el.innerHTML=
-    '<div style="display:flex;gap:10px;margin-bottom:12px"><button type="button" id="rc-sub-atual" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='atual'?'#0284c7':'#334155')+'">📦 Recebimento</button><button type="button" id="rc-sub-hist" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='hist'?'#0284c7':'#334155')+'">🕘 Histórico</button></div>'+(rcSub==='hist'?rcHistoricoHtml():'<div>'+'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR')+'</b></div>'+
+    '<div style="display:flex;gap:10px;margin-bottom:12px"><button type="button" id="rc-sub-atual" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='atual'?'#0284c7':'#334155')+'">📦 Recebimento</button><button type="button" id="rc-sub-hist" style="padding:11px 18px;border-radius:10px;border:0;font-weight:900;cursor:pointer;color:#fff;background:'+(rcSub==='hist'?'#0284c7':'#334155')+'">🕘 Histórico</button></div>'+(rcSub==='hist'?rcHistoricoHtml():'<div>'+'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:2.2rem;font-weight:900">CD<span style="color:#22b8ff">84</span></div><div><div style="font-size:1.5rem;font-weight:900">— RECEBIMENTO</div><small style="color:#7dd3fc">CENTRO DE DISTRIBUIÇÃO • OPERAÇÕES</small></div><span style="margin-left:auto;color:#f87171;border:1px solid #7f1d1d;border-radius:999px;padding:5px 12px;font-weight:800">● AO VIVO</span><b>'+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'})+'</b></div>'+
     '<div class="rc-cards">'+
     '<div class="rc-card"><div style="font-size:2rem">📦</div><div class="rc-lab">Produtos</div><div class="rc-num">'+num(produtos.length)+'</div></div>'+
     '<div class="rc-card"><div style="font-size:2rem">🏭</div><div class="rc-lab">Total em estoque</div><div class="rc-num">'+num(tot)+' <small>un</small></div></div>'+
