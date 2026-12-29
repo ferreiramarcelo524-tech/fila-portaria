@@ -1244,9 +1244,6 @@ function iniciarListenerHistorico(){
 .cd84g-tela h2{font-size:25px;font-weight:900;letter-spacing:.3px;text-shadow:0 3px 14px rgba(0,0,0,.5);margin:4px 0}
 .cd84g-fechar{background:linear-gradient(180deg,#fb7185,#e5324b);color:#fff;border:0;border-radius:14px;padding:11px 18px;font-weight:900;box-shadow:0 4px 0 #9f1239;cursor:pointer;min-height:44px}
 .cd84g-fechar:active{transform:translateY(3px);box-shadow:0 1px 0 #9f1239}
-.cd84g-acao{background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#fff;border:0;border-radius:16px;padding:13px 16px;font-weight:900;margin:4px;font-size:16px;box-shadow:0 5px 0 #2e1065,0 10px 18px rgba(0,0,0,.35);cursor:pointer;transition:transform .08s ease;min-height:48px}
-.cd84g-acao:active{transform:translateY(4px);box-shadow:0 1px 0 #2e1065}
-.cd84g-acao:disabled{opacity:.45}
 .cd84g-palco{max-width:430px;margin:2px auto;text-align:center;animation:cd84gEntra .35s ease both}
 #cd84g-palco{position:relative;max-width:400px;margin:0 auto;line-height:0}
 .cd84g-tools{position:absolute;top:6px;left:6px;right:6px;z-index:6;display:flex;justify-content:space-between;pointer-events:none}
@@ -1254,7 +1251,10 @@ function iniciarListenerHistorico(){
 .cd84g-tool{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:40px;height:40px;padding:0 8px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(10,18,44,.55);color:#fff;font-size:17px;font-weight:900;cursor:pointer;backdrop-filter:blur(3px);box-shadow:0 3px 10px rgba(0,0,0,.45);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .cd84g-tool:active{transform:translateY(2px)}
 .cd84g-tool:disabled{opacity:.4;cursor:default}
-.cd84g-tool .cd84g-tool-n{font-size:12px;vertical-align:2px}
+.cd84g-pausa-menu{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:7;display:none;flex-direction:column;gap:10px;width:210px;line-height:1.2}
+.cd84g-pausa-opcao{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid rgba(255,255,255,.4);border-radius:14px;background:linear-gradient(180deg,rgba(8,124,240,.92),rgba(11,58,143,.92));color:#fff;font-size:17px;font-weight:900;padding:13px 16px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.5);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.cd84g-pausa-opcao:active{transform:translateY(2px)}
+.cd84g-pausa-opcao.sair{background:linear-gradient(180deg,rgba(51,65,85,.92),rgba(15,23,42,.92))}
 .cd84g-palco canvas{background:#020617;border-radius:18px;width:100%;max-width:400px;display:block;touch-action:none;box-shadow:0 0 0 4px rgba(117,151,222,.55),0 20px 42px rgba(0,0,0,.55)}
 .cd84g-placar{display:inline-block;background:rgba(42,33,112,.85);border:1px solid rgba(255,255,255,.25);padding:3px 16px;border-radius:999px;font-size:18px;font-weight:900;margin:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(0,0,0,.35)}
 .cd84g-placar.cd84g-pop{animation:cd84gPop .3s ease}
@@ -1277,7 +1277,7 @@ function iniciarListenerHistorico(){
 </style>
 <button id="cd84g-btn" title="Defesa do Pátio">🎮</button>
 <div id="cd84g-jogo" class="cd84g-tela">
-<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.8</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.9</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
 <div class="cd84g-palco">
 <div class="cd84g-placar" id="cd84g-placar">Pontos: 0</div>
 <div class="cd84g-msg" id="cd84g-msg">Defenda o CD84!</div>
@@ -2779,8 +2779,8 @@ function iniciar(){
 
     if(estado==='pausado'){
       x.fillStyle='rgba(5,8,22,.66)';x.fillRect(0,0,W,H);
-      x.fillStyle='#fff';x.font='900 34px Arial';x.textAlign='center';x.fillText('PAUSADO',W/2,H/2);
-      x.fillStyle='#c7dcff';x.font='16px Arial';x.fillText('Toque em Continuar',W/2,H/2+38);
+      x.fillStyle='#fff';x.font='900 34px Arial';x.textAlign='center';x.fillText('PAUSADO',W/2,196);
+      x.fillStyle='#c7dcff';x.font='16px Arial';x.fillText('Toque em \u25B6 para continuar',W/2,232);
     }
     if(estado==='fim'){
       x.fillStyle='rgba(5,8,22,.72)';x.fillRect(0,0,W,H);
@@ -2835,7 +2835,7 @@ function iniciar(){
   };
   if(window.__cd84DefesaKey)document.removeEventListener('keydown',window.__cd84DefesaKey);
   window.__cd84DefesaKey=onKey;document.addEventListener('keydown',onKey);
-  var btnPausa,btnBomba,btnSom;
+  var btnPausa,btnSom,menuPausa;
   function alternarPausa(){
     if(estado==='jogando'){estado='pausado'}
     else if(estado==='pausado'){estado='jogando'}
@@ -2843,7 +2843,7 @@ function iniciar(){
   }
   function atualizarBotoes(){
     if(btnPausa){btnPausa.textContent=estado==='pausado'?'▶':'⏸';btnPausa.title=estado==='pausado'?'Continuar':'Pausa';btnPausa.setAttribute('aria-label',btnPausa.title)}
-    if(btnBomba){btnBomba.innerHTML='💣<span class="cd84g-tool-n">×'+(bombas||0)+'</span>';btnBomba.disabled=!(estado==='jogando'&&bombas>0)}
+    if(menuPausa)menuPausa.style.display=estado==='pausado'?'flex':'none';
     if(btnSom){btnSom.textContent=somLigado?'🔊':'🔇';btnSom.title=somLigado?'Som ligado':'Som desligado';btnSom.setAttribute('aria-label',btnSom.title)}
     if(typeof atualizarAtivas==='function')atualizarAtivas();
   }
@@ -2853,9 +2853,12 @@ function iniciar(){
   barraTools.appendChild(toolsEsq);barraTools.appendChild(toolsDir);palco.appendChild(barraTools);
   function botao(lado,rotulo,titulo,fn){var b=document.createElement('button');b.type='button';b.className='cd84g-tool';b.innerHTML=rotulo;b.title=titulo;b.setAttribute('aria-label',titulo);b.addEventListener('pointerdown',function(e){e.stopPropagation()});b.onclick=function(e){e.stopPropagation();fn()};lado.appendChild(b);return b}
   btnPausa=botao(toolsEsq,'⏸','Pausa',alternarPausa);
-  botao(toolsEsq,'↻','Jogar de novo',function(){if(liberado())iniciar()});
-  btnBomba=botao(toolsDir,'💣<span class="cd84g-tool-n">×2</span>','Bomba',usarBomba);
   btnSom=botao(toolsDir,'🔊','Som',function(){somLigado=!somLigado;atualizarBotoes();if(somLigado)som(660,0.12,'triangle',0.06)});
+  menuPausa=document.createElement('div');menuPausa.className='cd84g-pausa-menu';menuPausa.setAttribute('aria-label','Opções da pausa');
+  function opcaoPausa(rotulo,classe,fn){var b=document.createElement('button');b.type='button';b.className='cd84g-pausa-opcao'+(classe?' '+classe:'');b.textContent=rotulo;b.addEventListener('pointerdown',function(e){e.stopPropagation()});b.onclick=function(e){e.stopPropagation();fn()};menuPausa.appendChild(b);return b}
+  opcaoPausa('↻ Reiniciar','',function(){if(liberado())comecar()});
+  opcaoPausa('Sair','sair',function(){limpar();tela.style.display='none'});
+  palco.appendChild(menuPausa);
   rankFimEl=document.createElement('div');rankFimEl.className='cd84g-rank-fim';rankFimEl.style.display='none';palco.appendChild(rankFimEl);
   var gradeAtivas=document.createElement('div');gradeAtivas.className='cd84g-ativas';
   gradeAtivas.setAttribute('aria-label','Habilidades ativas');palco.appendChild(gradeAtivas);
