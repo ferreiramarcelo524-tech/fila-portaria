@@ -2916,7 +2916,21 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
 <style>
 .cd84mc-chip{border:1px solid #b9d2f2;background:#eef4fd;color:#12356e;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.82rem;cursor:pointer}
 .cd84mc-chip.on{background:linear-gradient(135deg,#0f52ba,#168cff);color:#fff;border-color:#0f52ba}
-.cd84mc-card{background:#fff;border:1px solid #dbe4f0;border-radius:14px;padding:14px;margin-bottom:10px;text-align:left}
+.cd84mc-card{background:#10294f;color:#eaf2ff;border:1px solid #2f6fb3;border-radius:14px;margin-bottom:10px;text-align:left;overflow:hidden}
+.cd84mc-head{display:block;width:100%;background:transparent;border:0;color:#eaf2ff;text-align:left;padding:14px;margin:0;cursor:pointer;font:inherit}
+.cd84mc-head b{color:#fff}
+.cd84mc-status{color:#c7d6ee}
+.cd84mc-resumo{color:#d7e5f8;font-size:.88rem;margin-top:4px}
+.cd84mc-seta{float:right;color:#9fc3f2;font-weight:800}
+.cd84mc-det{padding:0 14px 14px;color:#eaf2ff}
+.cd84mc-viagem{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #2a4a7d;color:#eaf2ff;font-size:.9rem}
+.cd84mc-viagem small{color:#b9cdea}
+.cd84mc-viagem b{color:#fff;white-space:nowrap}
+.cd84mc-mut{color:#c7d6ee}
+#tab-meuscaminhoes{color:#eaf2ff}
+#tab-meuscaminhoes h3{color:#fff}
+#cd84mc-print,#cd84mc-csv{background:linear-gradient(135deg,#0f52ba,#168cff);color:#fff;border:1px solid #2f6fb3;border-radius:10px;padding:11px;font-weight:700;cursor:pointer}
+#cd84mc-ini,#cd84mc-fim{background:#fff;color:#12356e;border:1px solid #b9d2f2;border-radius:10px;padding:9px}
 .cd84mc-tot{display:flex;gap:8px;margin:12px 0}
 .cd84mc-tot>div{flex:1;background:#0b1e3f;color:#eaf2ff;border-radius:12px;padding:12px;text-align:left}
 .cd84mc-tot small{opacity:.75;display:block;font-size:.75rem}
@@ -2931,7 +2945,7 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   var cd84mcNormP=function(p){return String(p||"").toUpperCase().replace(/[^A-Z0-9]/g,"");};
   var cd84mcFmtP=function(p){var s=cd84mcNormP(p);return s.length===7?s.slice(0,3)+"-"+s.slice(3):String(p||"");};
   var cd84mcFmt=function(ts){var d=new Date(ts);return d.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})+" "+d.toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"});};
-  var cd84mcPlacas=[], cd84mcRegs=[], cd84mcMapaFrete=null, cd84mcTipos={}, cd84mcPeriodo="30dias", cd84mcCarregado=false;
+  var cd84mcPlacas=[], cd84mcRegs=[], cd84mcMapaFrete=null, cd84mcTipos={}, cd84mcPeriodo="30dias", cd84mcCarregado=false, cd84mcAbertas={};
 
   var cd84mcTabs=document.querySelector("#area-logada .tabs");
   var cd84mcArea=document.getElementById("area-logada");
@@ -2945,7 +2959,7 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   cd84mcSec.id="tab-meuscaminhoes"; cd84mcSec.className="tab-conteudo";
   cd84mcSec.innerHTML=
     '<div style="text-align:left"><h3 style="margin:4px 0">🚛 Meus Caminhões</h3>'+
-    '<p style="color:#7f8c8d;font-size:.85rem;margin:0 0 12px">Relatório das suas placas · somente leitura</p>'+
+    '<p style="color:#c7d6ee;font-size:.85rem;margin:0 0 12px">Relatório das suas placas · somente leitura</p>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
     '<button type="button" class="cd84mc-chip on" data-cd84mc-per="30dias">30 dias</button>'+
     '<button type="button" class="cd84mc-chip" data-cd84mc-per="mes">Este mês</button>'+
@@ -2955,7 +2969,7 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
     '<input type="date" id="cd84mc-ini" style="flex:1"><input type="date" id="cd84mc-fim" style="flex:1"></div>'+
     '<div class="cd84mc-tot"><div><small>Frete no período</small><b id="cd84mc-tot-frete">—</b></div>'+
     '<div><small>Viagens</small><b id="cd84mc-tot-viagens">—</b></div></div>'+
-    '<div id="cd84mc-lista"><p style="color:#7f8c8d">Carregando…</p></div>'+
+    '<div id="cd84mc-lista"><p style="color:#c7d6ee">Carregando…</p></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px">'+
     '<button type="button" id="cd84mc-print" style="flex:1;margin:0">🖨 Imprimir / PDF</button>'+
     '<button type="button" id="cd84mc-csv" style="flex:1;margin:0">📄 Planilha</button></div></div>';
@@ -3016,7 +3030,7 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   function cd84mcDesenhar(){
     var lista=document.getElementById("cd84mc-lista"); if(!lista) return;
     if(!cd84mcPlacas.length){
-      lista.innerHTML='<p style="color:#7f8c8d">Nenhuma placa selecionada ainda. Selecione as placas no painel, em Transportadores.</p>';
+      lista.innerHTML='<p style="color:#c7d6ee">Nenhuma placa selecionada ainda. Selecione as placas no painel, em Transportadores.</p>';
       document.getElementById("cd84mc-tot-frete").textContent=cd84mcBRL(0);
       document.getElementById("cd84mc-tot-viagens").textContent="0";
       return;
@@ -3031,14 +3045,20 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
     lista.innerHTML=placas.map(function(p){
       var vs=viagens.filter(function(r){return cd84mcNormP(r.placa)===cd84mcNormP(p);});
       var soma=vs.reduce(function(s,r){return s+(cd84mcFrete(r)||0);},0);
-      return '<div class="cd84mc-card"><b style="font-size:1.05rem">'+cd84mcEsc(cd84mcFmtP(p))+'</b> · '+cd84mcEsc(cd84mcStatusAtual(p))+
-        '<div style="color:#5b6b82;font-size:.88rem;margin-top:4px">'+vs.length+' viagem(ns) no período · frete '+cd84mcBRL(soma)+'</div>'+
-        (vs.length?'<div style="margin-top:8px;font-size:.88rem">'+vs.slice(0,10).map(function(r){
-          var f=cd84mcFrete(r);
-          return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #eef2f8"><span>'+cd84mcEsc(r.filial||"-")+'<br><small style="color:#7f8c8d">'+cd84mcFmt(r.timestampSaida)+'</small></span><b>'+(f===null?"—":cd84mcBRL(f))+'</b></div>';
-        }).join("")+(vs.length>10?'<small style="color:#7f8c8d">… e mais '+(vs.length-10)+' viagem(ns) no período (todas na impressão/planilha)</small>':"")+'</div>'
-        :'<div style="color:#7f8c8d;font-size:.88rem;margin-top:6px">Nenhuma viagem no período.</div>')+'</div>';
-    }).join("")+(sem?'<p style="color:#7f8c8d;font-size:.82rem">'+sem+' viagem(ns) sem frete cadastrado na tabela.</p>':"");
+      var aberta=!!cd84mcAbertas[cd84mcNormP(p)];
+      return '<div class="cd84mc-card">'+
+        '<button type="button" class="cd84mc-head" data-cd84mc-placa-bloco="'+cd84mcEsc(cd84mcNormP(p))+'" aria-expanded="'+(aberta?"true":"false")+'">'+
+        '<span class="cd84mc-seta">'+(aberta?"▾":"▸")+'</span>'+
+        '<b style="font-size:1.05rem">'+cd84mcEsc(cd84mcFmtP(p))+'</b> <span class="cd84mc-status">· '+cd84mcEsc(cd84mcStatusAtual(p))+'</span>'+
+        '<div class="cd84mc-resumo">'+vs.length+' viagem(ns) no período · frete '+cd84mcBRL(soma)+'</div></button>'+
+        (aberta?'<div class="cd84mc-det">'+
+          (vs.length?vs.slice(0,10).map(function(r){
+            var f=cd84mcFrete(r);
+            return '<div class="cd84mc-viagem"><span>'+cd84mcEsc(r.filial||"-")+'<br><small>'+cd84mcFmt(r.timestampSaida)+'</small></span><b>'+(f===null?"—":cd84mcBRL(f))+'</b></div>';
+          }).join("")+(vs.length>10?'<small class="cd84mc-mut">… e mais '+(vs.length-10)+' viagem(ns) no período (todas na impressão/planilha)</small>':"")
+          :'<div class="cd84mc-mut" style="font-size:.88rem">Nenhuma viagem no período.</div>')+'</div>':"")+
+        '</div>';
+    }).join("")+(sem?'<p style="color:#c7d6ee;font-size:.82rem">'+sem+' viagem(ns) sem frete cadastrado na tabela.</p>':"");
   }
   function cd84mcCarregar(){
     cd84mcCarregado=true;
@@ -3066,6 +3086,13 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   }
 
   cd84mcSec.addEventListener("click",function(e){
+    var bloco=e.target.closest&&e.target.closest("[data-cd84mc-placa-bloco]");
+    if(bloco){
+      var chave=bloco.dataset.cd84mcPlacaBloco;
+      cd84mcAbertas[chave]=!cd84mcAbertas[chave];
+      cd84mcDesenhar();
+      return;
+    }
     var chip=e.target.closest&&e.target.closest("[data-cd84mc-per]");
     if(chip){
       cd84mcPeriodo=chip.dataset.cd84mcPer;
