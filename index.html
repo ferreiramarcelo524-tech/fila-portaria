@@ -3049,9 +3049,10 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
       return '<div class="cd84mc-card">'+
         '<button type="button" class="cd84mc-head" data-cd84mc-placa-bloco="'+cd84mcEsc(cd84mcNormP(p))+'" aria-expanded="'+(aberta?"true":"false")+'">'+
         '<span class="cd84mc-seta">'+(aberta?"▾":"▸")+'</span>'+
-        '<b style="font-size:1.05rem">'+cd84mcEsc(cd84mcFmtP(p))+'</b> <span class="cd84mc-status">· '+cd84mcEsc(cd84mcStatusAtual(p))+'</span>'+
+        '<b style="font-size:1.05rem">'+cd84mcEsc(cd84mcFmtP(p))+'</b>'+
         '<div class="cd84mc-resumo">'+vs.length+' viagem(ns) no período · frete '+cd84mcBRL(soma)+'</div></button>'+
         (aberta?'<div class="cd84mc-det">'+
+          '<div class="cd84mc-status" style="font-size:.9rem;padding-bottom:7px">'+cd84mcEsc(cd84mcStatusAtual(p))+'</div>'+
           (vs.length?vs.slice(0,10).map(function(r){
             var f=cd84mcFrete(r);
             return '<div class="cd84mc-viagem"><span>'+cd84mcEsc(r.filial||"-")+'<br><small>'+cd84mcFmt(r.timestampSaida)+'</small></span><b>'+(f===null?"—":cd84mcBRL(f))+'</b></div>';
