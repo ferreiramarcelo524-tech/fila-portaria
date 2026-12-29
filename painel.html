@@ -4948,6 +4948,109 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
   };
 })();
 </script>
+
+<style id="cd84-ajustes-finos-20261229">
+/* Ajustes finos de design — versao ajustada (2026-12-29). SO VISUAL, so tela:
+   impressao, logica, dados, PC/TV (frame financeiro) intactos.
+   Rollback: backup 2026-12-29, commit d4bfec79175f5df6f7e8adbcbf539140d07ad943. */
+@media screen{
+:root{
+  --cd84fx-r-card:22px; --cd84fx-r-tabs:18px; --cd84fx-r-container:20px;
+  --cd84fx-r-dia:16px; --cd84fx-r-modal:18px;
+  --cd84fx-div:rgba(90,115,160,.20);          /* divisoria decorativa: transparente */
+  --cd84fx-borda:#a9bedd;                     /* borda firme (claro) */
+  --cd84fx-borda-forte:#7f9cc4;
+  --cd84fx-dark-bg:#0a1022;                   /* escuro nivel 0: fundo */
+  --cd84fx-dark-surface:#16213a;              /* escuro nivel 1: superficie */
+  --cd84fx-dark-raised:#22345c;               /* escuro nivel 2: destaque */
+  --cd84fx-dark-borda:#3d5a8f;
+  --cd84fx-dark-div:rgba(180,205,255,.14);
+}
+/* 1) Raio interno = raio externo - espacamento, minimo 4px (pares aninhados) */
+.card{border-radius:var(--cd84fx-r-card)!important}
+.card .stat-card,.card .cal-day{border-radius:max(4px,calc(var(--cd84fx-r-card) - 12px))}
+.tabs{border-radius:var(--cd84fx-r-tabs)}
+.tab-btn{border-radius:max(4px,calc(var(--cd84fx-r-tabs) - 6px))!important}
+html.mobile .container{border-radius:var(--cd84fx-r-container)}
+html.mobile .container>.tabs{border-radius:22px!important}
+html.mobile .container>.tabs .tab-btn{border-radius:max(4px,calc(22px - 8px))!important}
+html.mobile table:not(.nocard) tr,html.mobile .mb-card,html.mobile .stat-card{border-radius:max(4px,calc(var(--cd84fx-r-container) - 12px))!important}
+#mb-strip{border-radius:16px}
+#mb-strip>div{border-radius:max(4px,calc(16px - 8px))}
+#tab-dia{border-radius:var(--cd84fx-r-dia)}
+#tab-dia .pd-card,#tab-dia .pd-side,#tab-dia .pd-doca{border-radius:max(4px,calc(var(--cd84fx-r-dia) - 6px))}
+.ed-card{border-radius:var(--cd84fx-r-card)}
+.ed-card input,.ed-card button{border-radius:max(4px,calc(var(--cd84fx-r-card) - 12px))}
+#pd-modal>div{border-radius:var(--cd84fx-r-modal)!important}
+#pd-modal button{border-radius:max(4px,calc(var(--cd84fx-r-modal) - 10px))}
+.cd84pl-card{border-radius:var(--cd84fx-r-card)}
+.cd84pl-passo{border-radius:max(4px,calc(var(--cd84fx-r-card) - 12px))}
+/* 2) Borda transparente SO em divisoria decorativa; firme no operacional */
+.card h2,.card-header-flex{border-bottom-color:var(--cd84fx-div)}
+th,td{border-bottom-color:var(--cd84fx-div)}
+.mb-f,.vi-item{border-bottom-color:var(--cd84fx-div)}
+.card{border:1px solid var(--cd84fx-borda)!important}
+#tab-dia .pd-card,#tab-dia .pd-box,#tab-dia .pd-side{border:1px solid #2f6fb3!important}
+#tab-dia .pd-doca{border-width:1.5px;border-style:solid}
+#tab-dia .pd-livre{border:1.5px dashed #6f9fd0}
+html.mobile table:not(.nocard) tr,html.mobile .mb-card{border:1px solid var(--cd84fx-borda-forte)!important}
+.btn-action,.btn-login,.periodo-btn,.mb-b,.mb-ch button,.chip,.px-chip{border:1px solid rgba(3,27,73,.38)!important}
+.tab-btn{border:1px solid rgba(3,27,73,.25)!important}
+input:not([type=checkbox]):not([type=color]),select,textarea{border:1px solid var(--cd84fx-borda-forte)!important}
+.badge{border:1px solid rgba(3,27,73,.30)}
+/* 4) dvh so em janela sobreposta/tela cheia; svh onde nao pode pular; vh = reserva */
+.ed-card{max-height:92vh;max-height:92dvh}
+#mb-box{max-height:82vh;max-height:82dvh}
+#vp-pop{max-height:70vh;max-height:70dvh}
+#pd-modal>div{max-height:85vh!important;max-height:85dvh!important}
+#histBack>div{max-height:86vh!important;max-height:86dvh!important}
+html.mobile .container{min-height:calc(100vh - 140px);min-height:calc(100svh - 140px)}
+/* 5) Fila/listas rolaveis: SEM mascara no topo; embaixo so 24px, com folga
+      pro ultimo item aparecer inteiro. So celular. */
+@media (max-width:820px){
+  #pd-modal>div,#vp-pop,#mb-box{
+    padding-bottom:36px;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);
+    mask-image:linear-gradient(#000 calc(100% - 24px),transparent);
+  }
+  html.mobile #tabelaPatioCorpo{display:block;padding-bottom:24px;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);
+    mask-image:linear-gradient(#000 calc(100% - 24px),transparent);
+  }
+}
+/* 3) Escuro: no maximo 3 niveis bem distintos; status segue cor + texto */
+html[data-tema="dark"]{--m-bg:var(--cd84fx-dark-surface);--m-card:var(--cd84fx-dark-raised);--m-card2:var(--cd84fx-dark-raised);--m-in:var(--cd84fx-dark-bg);--m-bd:var(--cd84fx-dark-borda);--border:var(--cd84fx-dark-borda)}
+html[data-tema="dark"] body{background:var(--cd84fx-dark-bg)!important}
+html[data-tema="dark"] .card,html[data-tema="dark"]:not(.mobile) .tabs{background:var(--cd84fx-dark-surface)!important;border-color:var(--cd84fx-dark-borda)!important}
+html[data-tema="dark"] .stat-card,html[data-tema="dark"] .cal-day,html[data-tema="dark"] tbody td,html[data-tema="dark"] .vp-it,html[data-tema="dark"] .vi-item,html[data-tema="dark"] .chip,html[data-tema="dark"] .px-chip,html[data-tema="dark"] .periodo-btn{background:var(--cd84fx-dark-raised)!important;border-color:var(--cd84fx-dark-borda)!important}
+html[data-tema="dark"] tbody tr:hover td{background:var(--cd84fx-dark-raised)!important;filter:brightness(1.12)}
+html[data-tema="dark"] input:not([type=checkbox]):not([type=color]),html[data-tema="dark"] select,html[data-tema="dark"] textarea{background:var(--cd84fx-dark-bg)!important;border-color:var(--cd84fx-dark-borda)!important}
+html[data-tema="dark"] th,html[data-tema="dark"] td,html[data-tema="dark"] .mb-f{border-bottom-color:var(--cd84fx-dark-div)}
+html[data-tema="dark"].mobile .container{background:var(--cd84fx-dark-surface)!important}
+html[data-tema="dark"].mobile table:not(.nocard) tr,html[data-tema="dark"].mobile .mb-card,html[data-tema="dark"].mobile .stat-card{background:var(--cd84fx-dark-raised)!important;border-color:var(--cd84fx-dark-borda)!important}
+@media(prefers-color-scheme:dark){
+  html:not([data-tema="light"]){--m-bg:var(--cd84fx-dark-surface);--m-card:var(--cd84fx-dark-raised);--m-card2:var(--cd84fx-dark-raised);--m-in:var(--cd84fx-dark-bg);--m-bd:var(--cd84fx-dark-borda);--border:var(--cd84fx-dark-borda)}
+  html:not([data-tema="light"]) body{background:var(--cd84fx-dark-bg)!important}
+  html:not([data-tema="light"]) .card,html:not([data-tema="light"]):not(.mobile) .tabs{background:var(--cd84fx-dark-surface)!important;border-color:var(--cd84fx-dark-borda)!important}
+  html:not([data-tema="light"]) .stat-card,html:not([data-tema="light"]) .cal-day,html:not([data-tema="light"]) tbody td,html:not([data-tema="light"]) .vp-it,html:not([data-tema="light"]) .vi-item,html:not([data-tema="light"]) .chip,html:not([data-tema="light"]) .px-chip,html:not([data-tema="light"]) .periodo-btn{background:var(--cd84fx-dark-raised)!important;border-color:var(--cd84fx-dark-borda)!important}
+  html:not([data-tema="light"]) input:not([type=checkbox]):not([type=color]),html:not([data-tema="light"]) select,html:not([data-tema="light"]) textarea{background:var(--cd84fx-dark-bg)!important;border-color:var(--cd84fx-dark-borda)!important}
+  html:not([data-tema="light"]) th,html:not([data-tema="light"]) td,html:not([data-tema="light"]) .mb-f{border-bottom-color:var(--cd84fx-dark-div)}
+  html:not([data-tema="light"]).mobile .container{background:var(--cd84fx-dark-surface)!important}
+  html:not([data-tema="light"]).mobile table:not(.nocard) tr,html:not([data-tema="light"]).mobile .mb-card,html:not([data-tema="light"]).mobile .stat-card{background:var(--cd84fx-dark-raised)!important;border-color:var(--cd84fx-dark-borda)!important}
+}
+html[data-tema="dark"] tbody tr.rw-r td{background:#2a1820!important}
+html[data-tema="dark"] tbody tr.rw-y td{background:#2a2414!important}
+html[data-tema="dark"] tbody tr.rw-g td{background:#14291f!important}
+@media(prefers-color-scheme:dark){
+  html:not([data-tema="light"]) tbody tr.rw-r td{background:#2a1820!important}
+  html:not([data-tema="light"]) tbody tr.rw-y td{background:#2a2414!important}
+  html:not([data-tema="light"]) tbody tr.rw-g td{background:#14291f!important}
+}
+/* Painel do Dia (sempre escuro): fundo / superficie / doca-status */
+#tab-dia{background:linear-gradient(160deg,#0b1e3f,#071228)}
+#tab-dia .pd-card,#tab-dia .pd-box,#tab-dia .pd-side{background:#10294f!important}
+}
+</style>
 </body>
 </html>
 
