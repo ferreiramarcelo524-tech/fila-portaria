@@ -2910,5 +2910,215 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   th,td{white-space:normal;word-break:break-word}
 }
 </style>
+<!-- Meus Caminhões CD84 (2026-12-29): relatorio do transportador, somente leitura.
+     Aba so para e-mail cadastrado em "transportadores" (Marcelo = principal fixo).
+     Regra do Firestore por dono entra antes de liberar pra transportadores reais. -->
+<style>
+.cd84mc-chip{border:1px solid #b9d2f2;background:#eef4fd;color:#12356e;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.82rem;cursor:pointer}
+.cd84mc-chip.on{background:linear-gradient(135deg,#0f52ba,#168cff);color:#fff;border-color:#0f52ba}
+.cd84mc-card{background:#fff;border:1px solid #dbe4f0;border-radius:14px;padding:14px;margin-bottom:10px;text-align:left}
+.cd84mc-tot{display:flex;gap:8px;margin:12px 0}
+.cd84mc-tot>div{flex:1;background:#0b1e3f;color:#eaf2ff;border-radius:12px;padding:12px;text-align:left}
+.cd84mc-tot small{opacity:.75;display:block;font-size:.75rem}
+.cd84mc-tot b{font-size:1.1rem}
+</style>
+<script>
+(function(){
+  var cd84mcPrincipal="ferreiramarcelo524@gmail.com";
+  var cd84mcDb=firebase.firestore(), cd84mcAuth=firebase.auth();
+  var cd84mcEsc=function(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  var cd84mcBRL=function(v){return (+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});};
+  var cd84mcNormP=function(p){return String(p||"").toUpperCase().replace(/[^A-Z0-9]/g,"");};
+  var cd84mcFmtP=function(p){var s=cd84mcNormP(p);return s.length===7?s.slice(0,3)+"-"+s.slice(3):String(p||"");};
+  var cd84mcFmt=function(ts){var d=new Date(ts);return d.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})+" "+d.toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"});};
+  var cd84mcPlacas=[], cd84mcRegs=[], cd84mcMapaFrete=null, cd84mcTipos={}, cd84mcPeriodo="30dias", cd84mcCarregado=false;
+
+  var cd84mcTabs=document.querySelector("#area-logada .tabs");
+  var cd84mcArea=document.getElementById("area-logada");
+  if(!cd84mcTabs||!cd84mcArea) return;
+  var cd84mcBtn=document.createElement("button");
+  cd84mcBtn.type="button"; cd84mcBtn.className="tab-btn hidden"; cd84mcBtn.id="btn-tab-meuscaminhoes";
+  cd84mcBtn.textContent="🚛 Meus Caminhões";
+  cd84mcTabs.appendChild(cd84mcBtn);
+
+  var cd84mcSec=document.createElement("div");
+  cd84mcSec.id="tab-meuscaminhoes"; cd84mcSec.className="tab-conteudo";
+  cd84mcSec.innerHTML=
+    '<div style="text-align:left"><h3 style="margin:4px 0">🚛 Meus Caminhões</h3>'+
+    '<p style="color:#7f8c8d;font-size:.85rem;margin:0 0 12px">Relatório das suas placas · somente leitura</p>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
+    '<button type="button" class="cd84mc-chip on" data-cd84mc-per="30dias">30 dias</button>'+
+    '<button type="button" class="cd84mc-chip" data-cd84mc-per="mes">Este mês</button>'+
+    '<button type="button" class="cd84mc-chip" data-cd84mc-per="periodo">Período…</button>'+
+    '<select id="cd84mc-placa" class="cd84mc-chip" style="appearance:auto"><option value="">Todas as placas</option></select></div>'+
+    '<div id="cd84mc-datas" class="hidden" style="display:flex;gap:8px;margin-bottom:10px">'+
+    '<input type="date" id="cd84mc-ini" style="flex:1"><input type="date" id="cd84mc-fim" style="flex:1"></div>'+
+    '<div class="cd84mc-tot"><div><small>Frete no período</small><b id="cd84mc-tot-frete">—</b></div>'+
+    '<div><small>Viagens</small><b id="cd84mc-tot-viagens">—</b></div></div>'+
+    '<div id="cd84mc-lista"><p style="color:#7f8c8d">Carregando…</p></div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+    '<button type="button" id="cd84mc-print" style="flex:1;margin:0">🖨 Imprimir / PDF</button>'+
+    '<button type="button" id="cd84mc-csv" style="flex:1;margin:0">📄 Planilha</button></div></div>';
+  cd84mcArea.appendChild(cd84mcSec);
+
+  function cd84mcMostrar(){
+    cd84mcArea.querySelectorAll(":scope > .tab-conteudo").forEach(function(s){s.classList.toggle("ativo",s===cd84mcSec);});
+    cd84mcTabs.querySelectorAll(":scope > .tab-btn").forEach(function(b){b.classList.toggle("active",b===cd84mcBtn);});
+    if(!cd84mcCarregado) cd84mcCarregar();
+  }
+  cd84mcBtn.addEventListener("click",cd84mcMostrar);
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("#area-logada .tabs > .tab-btn");
+    if(b&&b!==cd84mcBtn){cd84mcSec.classList.remove("ativo");cd84mcBtn.classList.remove("active");}
+  });
+
+  function cd84mcCodigos(f){
+    if(!f) return [];
+    var s=String(f).trim(), out=[];
+    (/^\d+(\s+\d+)+$/.test(s)?s.split(/\s+/):s.split(/[\/,;+&|\n]|\s+e\s+/i)).forEach(function(p){
+      var m=p.trim().match(/^(\d+)/); if(m&&out.indexOf(m[1])<0) out.push(m[1]);
+    });
+    return out;
+  }
+  function cd84mcFrete(reg){
+    var cods=cd84mcCodigos(reg.filial), tipo=cd84mcTipos[cd84mcNormP(reg.placa)]||reg.tipoVeiculo||"";
+    if(!cd84mcMapaFrete||!cods.length||!tipo) return null;
+    var melhor=null;
+    cods.forEach(function(k){var r=cd84mcMapaFrete[k+"_"+tipo]; if(r&&(melhor===null||r.valor>melhor)) melhor=r.valor;});
+    return melhor; // maior loja so, nunca soma
+  }
+  function cd84mcIntervalo(){
+    var agora=new Date(), fim=agora.getTime(), ini;
+    if(cd84mcPeriodo==="mes") ini=new Date(agora.getFullYear(),agora.getMonth(),1).getTime();
+    else if(cd84mcPeriodo==="periodo"){
+      var i=document.getElementById("cd84mc-ini").value, f=document.getElementById("cd84mc-fim").value;
+      ini=i?new Date(i+"T00:00:00").getTime():fim-30*864e5;
+      fim=f?new Date(f+"T23:59:59").getTime():fim;
+    } else ini=fim-30*864e5;
+    return [ini,fim];
+  }
+  function cd84mcFiltrados(){
+    var placa=document.getElementById("cd84mc-placa").value;
+    var iv=cd84mcIntervalo();
+    return cd84mcRegs.filter(function(r){
+      return r.timestampSaida&&r.status!=="Cancelado"&&r.timestampSaida>=iv[0]&&r.timestampSaida<=iv[1]
+        &&(!placa||cd84mcNormP(r.placa)===cd84mcNormP(placa));
+    }).sort(function(a,b){return b.timestampSaida-a.timestampSaida;});
+  }
+  function cd84mcStatusAtual(placa){
+    var regs=cd84mcRegs.filter(function(r){return cd84mcNormP(r.placa)===cd84mcNormP(placa);})
+      .sort(function(a,b){return (b.timestampChegada||0)-(a.timestampChegada||0);});
+    var atual=regs.filter(function(r){return ["Aguardando","Em Doca"].indexOf(r.status)>=0||r.viagemRapidaAtiva;})[0]||regs[0];
+    if(!atual) return "Sem movimentação";
+    if(atual.viagemRapidaAtiva) return "⚡ Viagem rápida"+(atual.vrDoca?" · doca "+atual.vrDoca:"")+(atual.vrFilial?" · "+atual.vrFilial:"");
+    return atual.status+(atual.doca&&atual.doca!=="-"?" · doca "+atual.doca:"")+(atual.filial&&atual.filial!=="-"?" · "+atual.filial:"");
+  }
+  function cd84mcDesenhar(){
+    var lista=document.getElementById("cd84mc-lista"); if(!lista) return;
+    if(!cd84mcPlacas.length){
+      lista.innerHTML='<p style="color:#7f8c8d">Nenhuma placa selecionada ainda. Selecione as placas no painel, em Transportadores.</p>';
+      document.getElementById("cd84mc-tot-frete").textContent=cd84mcBRL(0);
+      document.getElementById("cd84mc-tot-viagens").textContent="0";
+      return;
+    }
+    var viagens=cd84mcFiltrados();
+    var total=viagens.reduce(function(s,r){return s+(cd84mcFrete(r)||0);},0);
+    var sem=viagens.filter(function(r){return cd84mcFrete(r)===null;}).length;
+    document.getElementById("cd84mc-tot-frete").textContent=cd84mcBRL(total);
+    document.getElementById("cd84mc-tot-viagens").textContent=String(viagens.length);
+    var placaSel=document.getElementById("cd84mc-placa").value;
+    var placas=placaSel?[placaSel]:cd84mcPlacas;
+    lista.innerHTML=placas.map(function(p){
+      var vs=viagens.filter(function(r){return cd84mcNormP(r.placa)===cd84mcNormP(p);});
+      var soma=vs.reduce(function(s,r){return s+(cd84mcFrete(r)||0);},0);
+      return '<div class="cd84mc-card"><b style="font-size:1.05rem">'+cd84mcEsc(cd84mcFmtP(p))+'</b> · '+cd84mcEsc(cd84mcStatusAtual(p))+
+        '<div style="color:#5b6b82;font-size:.88rem;margin-top:4px">'+vs.length+' viagem(ns) no período · frete '+cd84mcBRL(soma)+'</div>'+
+        (vs.length?'<div style="margin-top:8px;font-size:.88rem">'+vs.slice(0,10).map(function(r){
+          var f=cd84mcFrete(r);
+          return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #eef2f8"><span>'+cd84mcEsc(r.filial||"-")+'<br><small style="color:#7f8c8d">'+cd84mcFmt(r.timestampSaida)+'</small></span><b>'+(f===null?"—":cd84mcBRL(f))+'</b></div>';
+        }).join("")+(vs.length>10?'<small style="color:#7f8c8d">… e mais '+(vs.length-10)+' viagem(ns) no período (todas na impressão/planilha)</small>':"")+'</div>'
+        :'<div style="color:#7f8c8d;font-size:.88rem;margin-top:6px">Nenhuma viagem no período.</div>')+'</div>';
+    }).join("")+(sem?'<p style="color:#7f8c8d;font-size:.82rem">'+sem+' viagem(ns) sem frete cadastrado na tabela.</p>':"");
+  }
+  function cd84mcCarregar(){
+    cd84mcCarregado=true;
+    var variantes=[];
+    cd84mcPlacas.forEach(function(p){variantes.push(cd84mcFmtP(p));var s=cd84mcNormP(p);if(variantes.indexOf(s)<0)variantes.push(s);});
+    var consultas=[];
+    for(var i=0;i<variantes.length;i+=10)
+      consultas.push(cd84mcDb.collection("fila_patio").where("placa","in",variantes.slice(i,i+10)).get());
+    Promise.all([
+      cd84mcDb.collection("tabela_frete").get().then(function(s){var m={};s.forEach(function(d){var r=d.data();m[r.codigo+"_"+r.tipoCod]=r;});return m;}).catch(function(){return null;}),
+      Promise.all(cd84mcPlacas.map(function(p){
+        return cd84mcDb.collection("veiculos_frete").doc(cd84mcNormP(p)).get()
+          .then(function(d){if(d.exists)cd84mcTipos[cd84mcNormP(p)]=d.data().tipoCod||"";}).catch(function(){});
+      })),
+      Promise.all(consultas)
+    ]).then(function(res){
+      cd84mcMapaFrete=res[0];
+      var vistos={}, regs=[];
+      res[2].forEach(function(s){s.forEach(function(d){if(!vistos[d.id]){vistos[d.id]=1;regs.push(d.data());}});});
+      cd84mcRegs=regs;
+      cd84mcDesenhar();
+    }).catch(function(e){
+      document.getElementById("cd84mc-lista").innerHTML='<p style="color:#c0392b">Erro ao carregar: '+cd84mcEsc(e.message)+'</p>';
+    });
+  }
+
+  cd84mcSec.addEventListener("click",function(e){
+    var chip=e.target.closest&&e.target.closest("[data-cd84mc-per]");
+    if(chip){
+      cd84mcPeriodo=chip.dataset.cd84mcPer;
+      cd84mcSec.querySelectorAll("[data-cd84mc-per]").forEach(function(c){c.classList.toggle("on",c===chip);});
+      document.getElementById("cd84mc-datas").classList.toggle("hidden",cd84mcPeriodo!=="periodo");
+      cd84mcDesenhar();
+    }
+  });
+  ["cd84mc-placa","cd84mc-ini","cd84mc-fim"].forEach(function(id){
+    document.getElementById(id).addEventListener("change",cd84mcDesenhar);
+  });
+  document.getElementById("cd84mc-print").addEventListener("click",function(){
+    var viagens=cd84mcFiltrados();
+    var total=viagens.reduce(function(s,r){return s+(cd84mcFrete(r)||0);},0);
+    var linhas=viagens.map(function(r){var f=cd84mcFrete(r);
+      return "<tr><td>"+cd84mcEsc(cd84mcFmtP(r.placa))+"</td><td>"+cd84mcEsc(r.filial||"-")+"</td><td>"+cd84mcFmt(r.timestampSaida)+"</td><td style='text-align:right'>"+(f===null?"—":cd84mcBRL(f))+"</td></tr>";}).join("");
+    var w=window.open("","_blank");
+    if(!w){alert("Permita pop-ups para imprimir.");return;}
+    w.document.write("<html><head><title>Meus Caminhões CD84</title><style>body{font-family:Arial,sans-serif;color:#111}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ccc;padding:7px;text-align:left}</style></head><body>"+
+      "<h2>🚛 Meus Caminhões — CD84</h2><p>"+viagens.length+" viagem(ns) · Frete total: <b>"+cd84mcBRL(total)+"</b></p>"+
+      "<table><tr><th>Placa</th><th>Loja</th><th>Saída</th><th style='text-align:right'>Frete</th></tr>"+linhas+"</table>"+
+      "<script>window.onload=function(){window.print()}<\/script></body></html>");
+    w.document.close();
+  });
+  document.getElementById("cd84mc-csv").addEventListener("click",function(){
+    var viagens=cd84mcFiltrados();
+    var csv="Placa;Loja;Saida;Frete (R$)\n"+viagens.map(function(r){var f=cd84mcFrete(r);
+      return [cd84mcFmtP(r.placa),String(r.filial||"-").replace(/;/g,","),cd84mcFmt(r.timestampSaida),f===null?"":String(f).replace(".",",")].join(";");}).join("\n");
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+    a.download="meus-caminhoes-cd84.csv"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  });
+
+  cd84mcAuth.onAuthStateChanged(function(user){
+    if(!user){cd84mcBtn.classList.add("hidden");return;}
+    var email=String(user.email||"").toLowerCase();
+    cd84mcDb.collection("transportadores").doc(email).get().then(function(doc){
+      var liberado=doc.exists||email===cd84mcPrincipal;
+      cd84mcBtn.classList.toggle("hidden",!liberado);
+      if(!liberado) return;
+      cd84mcPlacas=(doc.exists&&Array.isArray(doc.data().placas))?doc.data().placas.map(cd84mcFmtP):[];
+      var sel=document.getElementById("cd84mc-placa");
+      sel.innerHTML='<option value="">Todas as placas</option>'+cd84mcPlacas.map(function(p){
+        return '<option value="'+cd84mcEsc(p)+'">'+cd84mcEsc(p)+'</option>';}).join("");
+      cd84mcCarregado=false;
+      if(cd84mcSec.classList.contains("ativo")) cd84mcCarregar(); else cd84mcDesenhar();
+    }).catch(function(){
+      // Sem leitura do cadastro: so o principal ve a aba (teste)
+      cd84mcBtn.classList.toggle("hidden",email!==cd84mcPrincipal);
+    });
+  });
+})();
+</script>
 </body>
 </html>
