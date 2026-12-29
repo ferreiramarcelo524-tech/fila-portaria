@@ -4948,6 +4948,152 @@ thead th,.stat-label,.vi-tit,.ed-l{font-size:.75rem!important}
   };
 })();
 </script>
+<!-- Transportadores CD84 (2026-12-29): cadastro manual e-mail -> placas.
+     Marcelo = transportador principal fixo, nao removivel (igual administrador principal).
+     Colecao Firestore "transportadores", doc por e-mail, campo placas[].
+     Regra do Firestore por dono entra antes de liberar pra transportadores reais. -->
+<style>
+#btn-tab-transportadores{order:96;font-size:.78rem;font-weight:500;opacity:.7;padding:8px 14px}
+#btn-tab-transportadores:hover,#btn-tab-transportadores.active{opacity:1}
+.cd84tr-chip{display:inline-flex;align-items:center;gap:6px;background:#e8f1fd;border:1px solid #b9d2f2;border-radius:999px;padding:4px 10px;margin:2px;font-weight:700;font-size:.85rem}
+.cd84tr-chip i{cursor:pointer;font-style:normal;color:#c0392b}
+.cd84tr-badge{background:#0f52ba;color:#fff;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:700}
+</style>
+<script>
+(function(){
+  var cd84trDb=firebase.firestore();
+  var cd84trPrincipal="ferreiramarcelo524@gmail.com";
+  var cd84trEsc=window.cd84Esc||function(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  var cd84trNormP=function(p){var s=String(p||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return s.length===7?s.slice(0,3)+"-"+s.slice(3):s;};
+  var cd84trLista=[]; // {email, placas[]}
+  var cd84trParar=null;
+
+  var cd84trTabs=document.querySelector(".container > .tabs");
+  var cd84trContainer=document.querySelector(".container");
+  if(!cd84trTabs||!cd84trContainer) return;
+
+  var cd84trBtn=document.createElement("button");
+  cd84trBtn.type="button"; cd84trBtn.className="tab-btn hidden"; cd84trBtn.id="btn-tab-transportadores";
+  cd84trBtn.textContent="🚛 Transportadores";
+  cd84trBtn.title="Cadastrar e-mail do transportador e as placas dele";
+  cd84trTabs.appendChild(cd84trBtn);
+
+  var cd84trSec=document.createElement("div");
+  cd84trSec.id="tab-transportadores"; cd84trSec.className="tab-conteudo";
+  cd84trSec.innerHTML=
+    '<section class="card"><h2>🚛 Transportadores</h2>'+
+    '<p style="font-size:.85rem;color:#7a8aa8;margin:0 0 12px">Cadastre o <b>e-mail do dono</b> e selecione as <b>placas dele</b>. Ao entrar no app dos motoristas com esse e-mail, ele vê a aba <b>Meus Caminhões</b> só com as placas dele (relatório, somente leitura). O e-mail principal é fixo e não pode ser removido.</p>'+
+    '<div class="periodo-seletor" style="display:flex;gap:8px;flex-wrap:wrap">'+
+    '<input id="cd84tr-email" class="input-busca" type="email" placeholder="E-mail do transportador" style="flex:2;min-width:220px">'+
+    '<input id="cd84tr-placas" class="input-busca" placeholder="Placas (ex: FOQ-3A90, EDP-5H36)" style="flex:3;min-width:220px">'+
+    '<button type="button" class="btn-action btn-add" id="cd84tr-add" style="margin:0">Adicionar</button></div>'+
+    '<div id="cd84tr-status" style="font-size:.85rem;color:#c0392b;margin-top:8px"></div>'+
+    '<div id="cd84tr-lista" style="margin-top:14px"></div></section>';
+  cd84trContainer.appendChild(cd84trSec);
+
+  function cd84trMostrar(){
+    cd84trContainer.querySelectorAll(":scope > .tab-conteudo").forEach(function(s){s.classList.toggle("ativo",s===cd84trSec);});
+    cd84trTabs.querySelectorAll(":scope > .tab-btn").forEach(function(b){b.classList.toggle("active",b===cd84trBtn);});
+  }
+  cd84trBtn.addEventListener("click",cd84trMostrar);
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".container > .tabs > .tab-btn");
+    if(b&&b!==cd84trBtn){cd84trSec.classList.remove("ativo");cd84trBtn.classList.remove("active");}
+  });
+
+  function cd84trPlacasDe(email){
+    var d=cd84trLista.filter(function(x){return x.email===email;})[0];
+    return d?(d.placas||[]):[];
+  }
+  function cd84trDesenhar(){
+    var box=document.getElementById("cd84tr-lista"); if(!box) return;
+    var emails=[cd84trPrincipal].concat(cd84trLista.map(function(x){return x.email;}).filter(function(e){return e!==cd84trPrincipal;}).sort());
+    box.innerHTML=emails.map(function(email){
+      var placas=cd84trPlacasDe(email);
+      var chips=placas.length?placas.map(function(p){
+        return '<span class="cd84tr-chip">'+cd84trEsc(p)+'<i data-cd84tr-del-placa="'+cd84trEsc(email)+'|'+cd84trEsc(p)+'" title="Remover placa">✕</i></span>';
+      }).join(""):'<span style="color:#7a8aa8;font-size:.85rem">Nenhuma placa selecionada</span>';
+      return '<div style="border:1px solid var(--border,#dbe4f0);border-radius:12px;padding:12px;margin-bottom:10px">'+
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+cd84trEsc(email)+'</b>'+
+        (email===cd84trPrincipal?'<span class="cd84tr-badge">Transportador principal</span><span style="color:#7a8aa8;font-size:.8rem">Fixo, não removível</span>'
+          :'<button type="button" class="btn-action btn-cancel" data-cd84tr-del-email="'+cd84trEsc(email)+'" style="margin:0">Remover</button>')+
+        '</div><div style="margin:8px 0">'+chips+'</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input-busca" placeholder="Adicionar placa (ex: FOQ-3A90)" data-cd84tr-in="'+cd84trEsc(email)+'" style="flex:1;min-width:180px">'+
+        '<button type="button" class="btn-action btn-add" data-cd84tr-add-placa="'+cd84trEsc(email)+'" style="margin:0">Adicionar placa</button></div></div>';
+    }).join("");
+  }
+  function cd84trSalvar(email,placas){
+    return cd84trDb.collection("transportadores").doc(email).set({
+      email:email, placas:placas,
+      atualizadoPor:window.cd84EmailLogado||null,
+      atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+  }
+  function cd84trParsePlacas(txt){
+    var out=[];
+    String(txt||"").split(/[\s,;]+/).forEach(function(p){
+      var n=cd84trNormP(p);
+      if(/^[A-Z]{3}-[0-9][A-Z0-9][0-9]{2}$/.test(n)&&out.indexOf(n)<0) out.push(n);
+    });
+    return out;
+  }
+  function cd84trErro(e){var s=document.getElementById("cd84tr-status"); if(s) s.textContent="Erro: "+(e&&e.message||e);}
+
+  document.getElementById("cd84tr-add").addEventListener("click",function(){
+    if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado()) return;
+    var email=String(document.getElementById("cd84tr-email").value||"").trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Informe um e-mail válido.");return;}
+    var novas=cd84trParsePlacas(document.getElementById("cd84tr-placas").value);
+    var atuais=cd84trPlacasDe(email);
+    var placas=atuais.concat(novas.filter(function(p){return atuais.indexOf(p)<0;}));
+    cd84trSalvar(email,placas).then(function(){
+      document.getElementById("cd84tr-email").value="";document.getElementById("cd84tr-placas").value="";
+      document.getElementById("cd84tr-status").textContent="";
+    }).catch(cd84trErro);
+  });
+  cd84trSec.addEventListener("click",function(e){
+    var add=e.target.closest&&e.target.closest("[data-cd84tr-add-placa]");
+    var delP=e.target.closest&&e.target.closest("[data-cd84tr-del-placa]");
+    var delE=e.target.closest&&e.target.closest("[data-cd84tr-del-email]");
+    if(!add&&!delP&&!delE) return;
+    if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado()) return;
+    if(add){
+      var email=add.dataset.cd84trAddPlaca;
+      var inp=cd84trSec.querySelector('[data-cd84tr-in="'+email+'"]');
+      var novas=cd84trParsePlacas(inp&&inp.value);
+      if(!novas.length){alert("Informe uma placa válida (ex: FOQ-3A90).");return;}
+      var atuais=cd84trPlacasDe(email);
+      cd84trSalvar(email,atuais.concat(novas.filter(function(p){return atuais.indexOf(p)<0;}))).catch(cd84trErro);
+    }else if(delP){
+      var partes=delP.dataset.cd84trDelPlaca.split("|");
+      cd84trSalvar(partes[0],cd84trPlacasDe(partes[0]).filter(function(p){return p!==partes[1];})).catch(cd84trErro);
+    }else if(delE){
+      var em=delE.dataset.cd84trDelEmail;
+      if(em===cd84trPrincipal){alert("O transportador principal não pode ser removido.");return;}
+      var ok=window.cd84Confirm?window.cd84Confirm("Remover "+em+" dos transportadores? Ele perde a aba Meus Caminhões no app.","Remover transportador",true):Promise.resolve(confirm("Remover "+em+"?"));
+      Promise.resolve(ok).then(function(sim){if(sim) return cd84trDb.collection("transportadores").doc(em).delete();}).catch(cd84trErro);
+    }
+  });
+
+  function cd84trAplicarAcesso(){
+    var autorizado=!!window.cd84Autorizado;
+    cd84trBtn.classList.toggle("hidden",!autorizado);
+    if(autorizado&&!cd84trParar){
+      cd84trParar=cd84trDb.collection("transportadores").onSnapshot(function(s){
+        cd84trLista=s.docs.map(function(d){var v=d.data()||{};return{email:String(v.email||d.id).toLowerCase(),placas:Array.isArray(v.placas)?v.placas:[]};});
+        cd84trDesenhar();
+      },function(err){cd84trErro(err);cd84trDesenhar();});
+    }
+    if(!autorizado){
+      if(cd84trParar){cd84trParar();cd84trParar=null;}
+      if(cd84trSec.classList.contains("ativo")&&typeof mudarAbaPainel==="function") mudarAbaPainel("operacao");
+    }
+  }
+  window.addEventListener("cd84-autorizacao",cd84trAplicarAcesso);
+  cd84trDesenhar();
+  cd84trAplicarAcesso();
+})();
+</script>
 </body>
 </html>
 
