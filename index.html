@@ -1247,12 +1247,18 @@ function iniciarListenerHistorico(){
 .cd84g-acao{background:linear-gradient(180deg,#8b5cf6,#5b21b6);color:#fff;border:0;border-radius:16px;padding:13px 16px;font-weight:900;margin:4px;font-size:16px;box-shadow:0 5px 0 #2e1065,0 10px 18px rgba(0,0,0,.35);cursor:pointer;transition:transform .08s ease;min-height:48px}
 .cd84g-acao:active{transform:translateY(4px);box-shadow:0 1px 0 #2e1065}
 .cd84g-acao:disabled{opacity:.45}
-.cd84g-palco{max-width:430px;margin:6px auto;text-align:center;animation:cd84gEntra .35s ease both}
-#cd84g-palco{position:relative;max-width:380px;margin:0 auto;line-height:0}
-.cd84g-palco canvas{background:#020617;border-radius:18px;width:100%;max-width:380px;touch-action:none;box-shadow:0 0 0 4px rgba(117,151,222,.55),0 20px 42px rgba(0,0,0,.55)}
-.cd84g-placar{display:inline-block;background:rgba(42,33,112,.85);border:1px solid rgba(255,255,255,.25);padding:7px 20px;border-radius:999px;font-size:22px;font-weight:900;margin:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(0,0,0,.35)}
+.cd84g-palco{max-width:430px;margin:2px auto;text-align:center;animation:cd84gEntra .35s ease both}
+#cd84g-palco{position:relative;max-width:400px;margin:0 auto;line-height:0}
+.cd84g-tools{position:absolute;top:6px;left:6px;right:6px;z-index:6;display:flex;justify-content:space-between;pointer-events:none}
+.cd84g-tools .cd84g-tools-lado{display:flex;gap:6px}
+.cd84g-tool{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:40px;height:40px;padding:0 8px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(10,18,44,.55);color:#fff;font-size:17px;font-weight:900;cursor:pointer;backdrop-filter:blur(3px);box-shadow:0 3px 10px rgba(0,0,0,.45);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.cd84g-tool:active{transform:translateY(2px)}
+.cd84g-tool:disabled{opacity:.4;cursor:default}
+.cd84g-tool .cd84g-tool-n{font-size:12px;vertical-align:2px}
+.cd84g-palco canvas{background:#020617;border-radius:18px;width:100%;max-width:400px;display:block;touch-action:none;box-shadow:0 0 0 4px rgba(117,151,222,.55),0 20px 42px rgba(0,0,0,.55)}
+.cd84g-placar{display:inline-block;background:rgba(42,33,112,.85);border:1px solid rgba(255,255,255,.25);padding:3px 16px;border-radius:999px;font-size:18px;font-weight:900;margin:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(0,0,0,.35)}
 .cd84g-placar.cd84g-pop{animation:cd84gPop .3s ease}
-.cd84g-msg{color:#c7dcff;min-height:22px;margin:6px 4px;font-weight:600;font-size:15px}
+.cd84g-msg{color:#c7dcff;min-height:19px;margin:2px 4px;font-weight:600;font-size:14px}
 .cd84g-ativas-titulo{color:#fde68a;font-weight:900;font-size:13px;letter-spacing:.6px;margin:12px 0 4px;text-transform:uppercase}
 .cd84g-ativas{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:row;gap:4px;margin:0;pointer-events:none}
 .cd84g-ativa{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;width:50px;height:54px;border:2px solid rgba(255,255,255,.45);border-radius:16px;color:#fff;font-weight:900;cursor:pointer;padding:3px 0;font-size:8.5px;line-height:1.2;background:rgba(14,116,233,.82);box-shadow:0 4px 10px rgba(0,0,0,.5);text-shadow:0 1px 3px rgba(0,0,0,.8);transition:transform .08s ease;opacity:.94}
@@ -1260,18 +1266,22 @@ function iniciarListenerHistorico(){
 .cd84g-ativa .cd84g-ativa-icone{display:block;font-size:17px;line-height:1.15}
 .cd84g-ativa.pronta{border-color:#4ade80;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 14px rgba(74,222,128,.65)}
 .cd84g-ativa:disabled{cursor:default;color:#dbeafe}
+.cd84g-rank-fim{position:absolute;top:292px;left:12px;right:12px;bottom:72px;z-index:6;display:none;pointer-events:none;background:linear-gradient(160deg,rgba(42,33,112,.94),rgba(10,42,94,.94));border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:12px 14px;text-align:left;font-size:14.5px;line-height:1.45;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.cd84g-rank-fim .cd84g-rf-titulo{font-weight:900;font-size:16px;text-align:center;margin-bottom:6px}
+.cd84g-rank-fim .cd84g-rf-linha{display:flex;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:10px}
+.cd84g-rank-fim .cd84g-rf-eu{background:linear-gradient(90deg,#f59e0b,#facc15);color:#1c1005;font-weight:900;box-shadow:0 4px 14px rgba(250,204,21,.45)}
+.cd84g-rank-fim .cd84g-rf-sep{text-align:center;color:#9fc3e8;line-height:1;padding:1px 0}
+.cd84g-rank-fim .cd84g-rf-rodape{text-align:center;color:#4ade80;font-weight:900;margin-top:8px}
 .cd84g-rank{max-width:400px;margin:14px auto;background:linear-gradient(160deg,rgba(42,33,112,.92),rgba(10,42,94,.92));border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px;text-align:left;font-size:15px;box-shadow:0 14px 30px rgba(0,0,0,.4);line-height:1.7}
 @media (prefers-reduced-motion:reduce){.cd84g-palco,#cd84g-btn{animation:none}}
 </style>
 <button id="cd84g-btn" title="Defesa do Pátio">🎮</button>
 <div id="cd84g-jogo" class="cd84g-tela">
-<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.7</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;max-width:430px;margin:0 auto"><h2>🚀 Defesa do Pátio <small>v1.8</small></h2><button class="cd84g-fechar" id="cd84g-jogo-fechar">Fechar</button></div>
 <div class="cd84g-palco">
 <div class="cd84g-placar" id="cd84g-placar">Pontos: 0</div>
 <div class="cd84g-msg" id="cd84g-msg">Defenda o CD84!</div>
 <div id="cd84g-palco"></div>
-<div id="cd84g-controles" style="margin-top:8px"></div>
-<button class="cd84g-acao" id="cd84g-reiniciar">↻ Jogar de novo</button>
 </div>
 <div class="cd84g-rank" id="cd84g-rank">🏆 Ranking…</div>
 </div>
@@ -1279,9 +1289,9 @@ function iniciarListenerHistorico(){
 (function(){
 'use strict';
 var btn=document.getElementById('cd84g-btn'),tela=document.getElementById('cd84g-jogo');
-var palco=document.getElementById('cd84g-palco'),controles=document.getElementById('cd84g-controles');
+var palco=document.getElementById('cd84g-palco');
 var placarEl=document.getElementById('cd84g-placar'),msgEl=document.getElementById('cd84g-msg'),rankEl=document.getElementById('cd84g-rank');
-var rafId=null,melhorLocal=0,melhorEmail='';
+var rafId=null,melhorLocal=0,melhorEmail='',rankFimEl=null;
 function limpar(){if(rafId)cancelAnimationFrame(rafId);rafId=null}
 function usuario(){try{return (typeof auth!=='undefined'&&auth.currentUser)?auth.currentUser:null}catch(e){return null}}
 function liberado(){var u=usuario();return !!(u&&u.email)}
@@ -1289,17 +1299,17 @@ function atualizarBotao(){btn.style.display=liberado()?'block':'none';if(!libera
 try{if(typeof auth!=='undefined')auth.onAuthStateChanged(atualizarBotao)}catch(e){}
 setInterval(atualizarBotao,3000);atualizarBotao();
 function salvarRanking(pts){
-  var u=usuario();if(!u||!u.email||pts<=0)return;
+  var u=usuario();if(!u||!u.email||pts<=0)return Promise.resolve();
   var email=u.email.toLowerCase();
   if(melhorEmail!==email){melhorEmail=email;melhorLocal=0}
-  if(melhorLocal>=pts)return;
+  if(melhorLocal>=pts)return Promise.resolve();
   try{
     var ref=db.collection('jogos_ranking').doc('shooter_'+email.replace(/[^a-z0-9]/g,'_'));
-    ref.get().then(function(s){
+    return ref.get().then(function(s){
       if(s.exists&&(s.data().pontos||0)>=pts){melhorLocal=Math.max(melhorLocal,s.data().pontos||0);return null}
       return ref.set({jogo:'shooter',nome:u.displayName||email,email:email,pontos:pts,em:Date.now()}).then(function(){melhorLocal=pts});
     }).then(mostrarRanking).catch(function(){rankEl.innerHTML='🏆 Ranking indisponível no momento — sua pontuação não foi salva.'});
-  }catch(e){rankEl.innerHTML='🏆 Ranking indisponível no momento — sua pontuação não foi salva.'}
+  }catch(e){rankEl.innerHTML='🏆 Ranking indisponível no momento — sua pontuação não foi salva.';return Promise.resolve()}
 }
 function mostrarRanking(){
   rankEl.innerHTML='🏆 Ranking…';
@@ -1310,15 +1320,39 @@ function mostrarRanking(){
     }).catch(function(){rankEl.innerHTML='🏆 Ranking indisponível no momento.'});
   }catch(e){rankEl.innerHTML='🏆 Ranking indisponível no momento.'}
 }
+function mostrarRankingFim(ptsJogador){
+  if(!rankFimEl)return;
+  rankFimEl.style.display='block';
+  rankFimEl.innerHTML='<div class="cd84g-rf-titulo">🏆 Ranking</div><div class="cd84g-rf-sep">carregando…</div>';
+  var u=usuario(),email=u&&u.email?u.email.toLowerCase():'';
+  function esc(t){return String(t||'Motorista').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function linha(r,i,eu){
+    return '<div class="cd84g-rf-linha'+(eu?' cd84g-rf-eu':'')+'"><span>'+(['🥇','🥈','🥉'][i]||((i+1)+'º'))+' '+esc(r.nome||r.email)+(eu?' (você)':'')+'</span><span>'+(+r.pontos||0)+' pts</span></div>';
+  }
+  try{
+    db.collection('jogos_ranking').orderBy('pontos','desc').limit(200).get().then(function(s){
+      var lista=s.docs.map(function(d){return d.data()}).filter(function(r){return r.jogo==='shooter'});
+      var pos=-1;
+      for(var i=0;i<lista.length;i++){if((lista[i].email||'').toLowerCase()===email){pos=i;break}}
+      var html='<div class="cd84g-rf-titulo">🏆 Ranking — Defesa do Pátio</div>';
+      if(!lista.length)html+='<div class="cd84g-rf-sep">Sem pontuações ainda.</div>';
+      lista.slice(0,5).forEach(function(r,i){html+=linha(r,i,i===pos)});
+      if(pos>=5)html+='<div class="cd84g-rf-sep">⋮</div>'+linha(lista[pos],pos,true);
+      else if(pos<0&&ptsJogador>0)html+='<div class="cd84g-rf-sep">⋮</div><div class="cd84g-rf-linha cd84g-rf-eu"><span>Você</span><span>'+ptsJogador+' pts</span></div>';
+      if(pos>=0)html+='<div class="cd84g-rf-sep" style="color:#fde68a;font-weight:900">Sua posição: '+(pos+1)+'º de '+lista.length+'</div>';
+      html+='<div class="cd84g-rf-rodape">▶ Toque para jogar de novo</div>';
+      rankFimEl.innerHTML=html;
+    }).catch(function(){rankFimEl.innerHTML='<div class="cd84g-rf-titulo">🏆 Ranking indisponível no momento.</div><div class="cd84g-rf-rodape">▶ Toque para jogar de novo</div>'});
+  }catch(e){rankFimEl.innerHTML='<div class="cd84g-rf-titulo">🏆 Ranking indisponível no momento.</div><div class="cd84g-rf-rodape">▶ Toque para jogar de novo</div>'}
+}
 btn.onclick=function(){if(!liberado())return;tela.style.display='block';mostrarRanking();iniciar()};
 document.getElementById('cd84g-jogo-fechar').onclick=function(){limpar();tela.style.display='none'};
-document.getElementById('cd84g-reiniciar').onclick=function(){if(liberado())iniciar()};
 
 /* ===== Defesa do Pátio ===== */
-var W=360,H=520;
+var W=360,H=640;
 var NAVE_Y_MAX=H-112; /* limite inferior da nave: acima da fileira de habilidades especiais no fim da tela */
 function iniciar(){
-  limpar();palco.innerHTML='';controles.innerHTML='';
+  limpar();palco.innerHTML='';
   var c=document.createElement('canvas');c.width=W;c.height=H;palco.appendChild(c);
   var x=c.getContext('2d');
   var estado='inicio'; // inicio | jogando | pausado | fim
@@ -1709,7 +1743,7 @@ function iniciar(){
     estado='fim';explodir(nave.x,nave.y,'#fff',70,5);
     if(pts>recorde){recorde=pts;try{localStorage.setItem('cd84-defesa-recorde',recorde)}catch(e){}}
     msg('A nave caiu na fase '+fase+'! '+pts+' pts');
-    salvarRanking(pts);atualizarBotoes();
+    salvarRanking(pts).then(function(){mostrarRankingFim(pts)});atualizarBotoes();
   }
   function pegarPoder(p){
     som(740,0.2,'triangle',0.08,1180);
@@ -2624,14 +2658,14 @@ function iniciar(){
     if(chefe){
       desenharChefeSprite();
       x.fillStyle='rgba(2,6,23,.78)';
-      x.beginPath();if(x.roundRect)x.roundRect(24,8,W-48,24,8);else x.rect(24,8,W-48,24);x.fill();
+      x.beginPath();if(x.roundRect)x.roundRect(24,52,W-48,24,8);else x.rect(24,52,W-48,24);x.fill();
       x.strokeStyle=chefe.cor;x.lineWidth=1.6;x.stroke();
       var pct=Math.max(0,chefe.hp/chefe.hpMax);
       var bg=x.createLinearGradient(28,0,W-28,0);bg.addColorStop(0,chefe.cor2);bg.addColorStop(0.55,chefe.cor);bg.addColorStop(1,'#fde68a');
       x.fillStyle=bg;
-      x.beginPath();if(x.roundRect)x.roundRect(28,20,(W-56)*pct,8,4);else x.rect(28,20,(W-56)*pct,8);x.fill();
+      x.beginPath();if(x.roundRect)x.roundRect(28,64,(W-56)*pct,8,4);else x.rect(28,64,(W-56)*pct,8);x.fill();
       x.fillStyle='#fff';x.font='900 11px Arial';x.textAlign='center';
-      x.fillText('CHEFÃO · '+chefe.nome,W/2,18);
+      x.fillText('CHEFÃO · '+chefe.nome,W/2,62);
     }
     // tiros
     if(habilidade.tipo==='laser'&&estado==='jogando'){
@@ -2680,18 +2714,18 @@ function iniciar(){
     // HUD
     if(estado!=='inicio'){
       x.textAlign='left';x.font='bold 14px Arial';x.fillStyle='#fff';
-      x.fillText('FASE '+fase,10,chefe?48:22);
-      for(var vi=0;vi<Math.max(0,vidas);vi++)desenharCoracao(19+vi*21,(chefe?66:42)-5,10);
+      x.fillText('FASE '+fase,10,chefe?96:66);
+      for(var vi=0;vi<Math.max(0,vidas);vi++)desenharCoracao(19+vi*21,(chefe?114:86)-5,10);
       x.textAlign='right';
-      x.save();x.translate(W-52,chefe?43:17);
+      x.save();x.translate(W-52,chefe?91:61);
       x.fillStyle=gradV(-8,8,['#64748b','#1e293b','#020617']);
       x.beginPath();x.arc(0,2,8,0,7);x.fill();
       x.strokeStyle='#facc15';x.lineWidth=2;x.beginPath();x.moveTo(2,-5);
       x.quadraticCurveTo(8,-11,12,-8);x.stroke();
       x.fillStyle='#fbbf24';x.beginPath();x.arc(13,-8,2.6,0,7);x.fill();x.restore();
-      x.fillText('×'+bombas,W-10,chefe?48:22);
+      x.fillText('×'+bombas,W-10,chefe?96:66);
       x.fillStyle=mult>1?'#f0abfc':'#c7dcff';
-      x.fillText(mult>1?'COMBO x'+mult:'arma nv.'+arma,W-10,chefe?68:42);
+      x.fillText(mult>1?'COMBO x'+mult:'arma nv.'+arma,W-10,chefe?116:86);
       if(!ehChefe(fase)&&estado==='jogando'){
         x.fillStyle='rgba(255,255,255,.18)';x.fillRect(10,H-40,110,7);
         x.fillStyle='#4ade80';x.fillRect(10,H-40,110*Math.min(1,abates/meta),7);
@@ -2700,7 +2734,7 @@ function iniciar(){
       }
       if(habilidade.tipo!=='basico'){
         var hh=HABILIDADES[habilidade.tipo],seg=Math.ceil(habilidade.restante/1000);
-        var bw=196,bx=(W-bw)/2,by=chefe?74:52;
+        var bw=196,bx=(W-bw)/2,by=chefe?140:104;
         x.fillStyle='rgba(5,8,22,.72)';x.beginPath();
         if(x.roundRect)x.roundRect(bx-6,by-17,bw+12,34,10);else x.rect(bx-6,by-17,bw+12,34);x.fill();
         x.strokeStyle=seg<=3?'#fb7185':hh.cor;x.lineWidth=1.6;x.stroke();
@@ -2750,17 +2784,16 @@ function iniciar(){
     }
     if(estado==='fim'){
       x.fillStyle='rgba(5,8,22,.72)';x.fillRect(0,0,W,H);
-      x.save();x.translate(W/2,138);x.shadowColor='#fb923c';x.shadowBlur=26;
+      x.save();x.translate(W/2,104);x.shadowColor='#fb923c';x.shadowBlur=26;
       x.fillStyle=gradV(-34,34,['#fef08a','#f97316','#991b1b']);
       x.beginPath();
       for(var ei=0;ei<16;ei++){var ea=ei*Math.PI/8,er=ei%2?17:38;
         var ex=Math.cos(ea)*er,ey=Math.sin(ea)*er;if(ei===0)x.moveTo(ex,ey);else x.lineTo(ex,ey)}
       x.closePath();x.fill();x.restore();x.textAlign='center';
-      x.fillStyle='#fb7185';x.font='900 34px Arial';x.fillText('FIM DE JOGO',W/2,204);
-      x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText(pts+' pontos · Fase '+fase,W/2,244);
+      x.fillStyle='#fb7185';x.font='900 34px Arial';x.fillText('FIM DE JOGO',W/2,172);
+      x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText(pts+' pontos · Fase '+fase,W/2,208);
       x.fillStyle='#fde68a';x.font='16px Arial';
-      x.fillText(pts>=recorde&&pts>0?'NOVO RECORDE!':'Recorde: '+recorde+' pts',W/2,278);
-      x.fillStyle='#4ade80';x.font='900 20px Arial';x.fillText('▶ TOQUE PARA JOGAR DE NOVO',W/2,348);
+      x.fillText(pts>=recorde&&pts>0?'NOVO RECORDE!':'Recorde: '+recorde+' pts',W/2,238);
     }
     x.restore();
     if(flash>0){x.fillStyle='rgba(255,240,200,'+Math.min(0.85,flash)+')';x.fillRect(0,0,W,H)}
@@ -2770,7 +2803,7 @@ function iniciar(){
     rafId=requestAnimationFrame(loop);
   }
   function comecar(){
-    reset();estado='jogando';mostrarBanner('FASE 1',1300);jingle([392,523,659]);atualizarBotoes();
+    if(rankFimEl)rankFimEl.style.display='none';reset();estado='jogando';mostrarBanner('FASE 1',1300);jingle([392,523,659]);atualizarBotoes();
   }
   function mover(e){
     var r=c.getBoundingClientRect();
@@ -2809,15 +2842,21 @@ function iniciar(){
     atualizarBotoes();
   }
   function atualizarBotoes(){
-    if(btnPausa)btnPausa.textContent=estado==='pausado'?'▶ Continuar':'⏸️ Pausa';
-    if(btnBomba){btnBomba.textContent='💣 Bomba ×'+(bombas||0);btnBomba.disabled=!(estado==='jogando'&&bombas>0)}
-    if(btnSom)btnSom.textContent=somLigado?'🔊 Som':'🔇 Som';
+    if(btnPausa){btnPausa.textContent=estado==='pausado'?'▶':'⏸';btnPausa.title=estado==='pausado'?'Continuar':'Pausa';btnPausa.setAttribute('aria-label',btnPausa.title)}
+    if(btnBomba){btnBomba.innerHTML='💣<span class="cd84g-tool-n">×'+(bombas||0)+'</span>';btnBomba.disabled=!(estado==='jogando'&&bombas>0)}
+    if(btnSom){btnSom.textContent=somLigado?'🔊':'🔇';btnSom.title=somLigado?'Som ligado':'Som desligado';btnSom.setAttribute('aria-label',btnSom.title)}
     if(typeof atualizarAtivas==='function')atualizarAtivas();
   }
-  function botao(rotulo,fn){var b=document.createElement('button');b.className='cd84g-acao';b.textContent=rotulo;b.onclick=fn;controles.appendChild(b);return b}
-  btnPausa=botao('⏸️ Pausa',alternarPausa);
-  btnBomba=botao('💣 Bomba ×2',usarBomba);
-  btnSom=botao('🔊 Som',function(){somLigado=!somLigado;atualizarBotoes();if(somLigado)som(660,0.12,'triangle',0.06)});
+  var barraTools=document.createElement('div');barraTools.className='cd84g-tools';
+  var toolsEsq=document.createElement('div');toolsEsq.className='cd84g-tools-lado';
+  var toolsDir=document.createElement('div');toolsDir.className='cd84g-tools-lado';
+  barraTools.appendChild(toolsEsq);barraTools.appendChild(toolsDir);palco.appendChild(barraTools);
+  function botao(lado,rotulo,titulo,fn){var b=document.createElement('button');b.type='button';b.className='cd84g-tool';b.innerHTML=rotulo;b.title=titulo;b.setAttribute('aria-label',titulo);b.addEventListener('pointerdown',function(e){e.stopPropagation()});b.onclick=function(e){e.stopPropagation();fn()};lado.appendChild(b);return b}
+  btnPausa=botao(toolsEsq,'⏸','Pausa',alternarPausa);
+  botao(toolsEsq,'↻','Jogar de novo',function(){if(liberado())iniciar()});
+  btnBomba=botao(toolsDir,'💣<span class="cd84g-tool-n">×2</span>','Bomba',usarBomba);
+  btnSom=botao(toolsDir,'🔊','Som',function(){somLigado=!somLigado;atualizarBotoes();if(somLigado)som(660,0.12,'triangle',0.06)});
+  rankFimEl=document.createElement('div');rankFimEl.className='cd84g-rank-fim';rankFimEl.style.display='none';palco.appendChild(rankFimEl);
   var gradeAtivas=document.createElement('div');gradeAtivas.className='cd84g-ativas';
   gradeAtivas.setAttribute('aria-label','Habilidades ativas');palco.appendChild(gradeAtivas);
   function infoNome(chave){return ATIVAS_INFO[chave]?ATIVAS_INFO[chave].nome:chave}
