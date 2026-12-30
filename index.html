@@ -3148,5 +3148,101 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   });
 })();
 </script>
+<script>
+(function(){
+  // Botao "Ativar avisos de chamada" (2026-12-30): resolve quem tocou
+  // "Agora nao" (adiado 24h) e quem ja negou a permissao no navegador.
+  var cd84avEmail="";
+  var cd84avUltimaPermissao=null;
+  var cd84avCaixa=document.createElement("div");
+  cd84avCaixa.id="cd84av-caixa";
+  cd84avCaixa.style.cssText="display:none;margin:0 0 14px";
+  cd84avCaixa.innerHTML=
+    '<button type="button" id="cd84av-btn" style="width:100%;padding:14px;border:none;border-radius:12px;background:#f6c453;color:#12356e;font-size:1rem;font-weight:700;cursor:pointer">🔔 Ativar avisos de chamada</button>'+
+    '<div id="cd84av-ajuda" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#10294f;color:#eaf2ff;font-size:.92rem;line-height:1.55;text-align:left"></div>';
+  var cd84avArea=document.getElementById("area-logada");
+  if(!cd84avArea) return;
+  var cd84avTabs=cd84avArea.querySelector(".tabs");
+  if(cd84avTabs) cd84avArea.insertBefore(cd84avCaixa,cd84avTabs);
+  else cd84avArea.appendChild(cd84avCaixa);
+  var cd84avBtn=document.getElementById("cd84av-btn");
+  var cd84avAjuda=document.getElementById("cd84av-ajuda");
+
+  function cd84avPermissao(){
+    if(!("Notification" in window)) return "sem-suporte";
+    return Notification.permission; // default | granted | denied
+  }
+  function cd84avMostrarAjuda(html){
+    cd84avAjuda.innerHTML=html;
+    cd84avAjuda.style.display="";
+  }
+  function cd84avAtualizar(){
+    if(!cd84avEmail){ cd84avCaixa.style.display="none"; return; }
+    cd84avCaixa.style.display="";
+    var p=cd84avPermissao();
+    if(p==="granted"){
+      cd84avBtn.textContent="✅ Avisos ativados";
+      cd84avBtn.style.background="#14532d";
+      cd84avBtn.style.color="#dcfce7";
+      cd84avBtn.disabled=true;
+      cd84avBtn.style.cursor="default";
+      cd84avAjuda.style.display="none";
+    }else{
+      cd84avBtn.textContent="🔔 Ativar avisos de chamada";
+      cd84avBtn.style.background="#f6c453";
+      cd84avBtn.style.color="#12356e";
+      cd84avBtn.disabled=false;
+      cd84avBtn.style.cursor="pointer";
+    }
+    // Liberou nas configuracoes e voltou: registra o token agora.
+    if(p==="granted" && cd84avUltimaPermissao && cd84avUltimaPermissao!=="granted" &&
+       typeof window.solicitarPermissaoNotificacao==="function"){
+      window.solicitarPermissaoNotificacao(cd84avEmail);
+    }
+    cd84avUltimaPermissao=p;
+  }
+  cd84avBtn.addEventListener("click",function(){
+    var p=cd84avPermissao();
+    if(p==="default"){
+      // O toque no botao ja e a escolha: marca o adiamento para o fluxo
+      // existente ir direto ao pedido do navegador, sem repetir a tela
+      // explicativa, e salvar o token em tokens_notificacao.
+      try{ localStorage.setItem("cd84_notif_no",String(Date.now())); }catch(e){}
+      if(typeof window.solicitarPermissaoNotificacao==="function"){
+        window.solicitarPermissaoNotificacao(cd84avEmail);
+      }
+      setTimeout(cd84avAtualizar,1500);
+      setTimeout(cd84avAtualizar,4000);
+    }else if(p==="denied"){
+      cd84avMostrarAjuda(
+        "<b>As notificações estão bloqueadas neste aparelho.</b><br>"+
+        "O navegador não deixa o app pedir de novo, então libere assim:<br>"+
+        "1. Toque no cadeado (ou ícone) ao lado do endereço do site;<br>"+
+        "2. Toque em <b>Permissões</b> e depois em <b>Notificações</b>;<br>"+
+        "3. Escolha <b>Permitir</b> e volte para o app.<br>"+
+        "Se não achar, abra as <b>Configurações do celular → Apps → Chrome → Notificações</b> e ative. "+
+        "No iPhone: <b>Ajustes → Notificações</b>, localize o app e ative <b>Permitir Notificações</b>.");
+    }else if(p==="sem-suporte"){
+      cd84avMostrarAjuda(
+        "<b>Este navegador não recebe avisos com o app fechado.</b><br>"+
+        "No iPhone, adicione o app à <b>tela inicial</b> (botão Compartilhar → Adicionar à Tela de Início), "+
+        "abra por esse ícone e toque neste botão de novo. No Android, abra o app pelo <b>Chrome</b>.");
+    }
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden) cd84avAtualizar();
+  });
+  window.addEventListener("focus",cd84avAtualizar);
+  setInterval(cd84avAtualizar,5000);
+  try{
+    firebase.auth().onAuthStateChanged(function(user){
+      cd84avEmail=user&&user.email?String(user.email).toLowerCase():"";
+      cd84avUltimaPermissao=null;
+      cd84avAtualizar();
+    });
+  }catch(e){}
+  cd84avAtualizar();
+})();
+</script>
 </body>
 </html>
