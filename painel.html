@@ -1205,6 +1205,8 @@ bg.onload=()=>requestAnimationFrame(frame);
     db.collection("fila_patio")
       .where("status", "in", ["Aguardando", "Em Doca", "Em Viagem"])
       .onSnapshot((snapshot) => {
+        window.cd84FilaPatioDocs = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })); // Painel do Dia desenha daqui, sem reler
+        if (window.cd84PdAgenda) window.cd84PdAgenda();
         const tabelaPatio = document.getElementById('tabelaPatioCorpo');
         const msgPatio = document.getElementById('msgPatioVazio');
         const tabelaViagem = document.getElementById('tabelaViagemCorpo');
@@ -1886,7 +1888,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
   // ---------- Dados ----------
   db.collection("docas_carregamentos").onSnapshot(s => {
-    ativos = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ordem || 0) - (b.ordem || 0)); carregou = true; desenhar(); totais(); autoPreencher(); sincFiliais();
+    ativos = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ordem || 0) - (b.ordem || 0)); carregou = true; window.cd84DocasCarregamentosDocs = ativos; if (window.cd84PdAgenda) window.cd84PdAgenda(); desenhar(); totais(); autoPreencher(); sincFiliais();
   });
   const hoje = iso(new Date());
   db.doc("docas_resumo/dia_" + hoje).onSnapshot(d => { rDia = d.exists ? d.data().total || 0 : 0; totais(); });
@@ -4414,32 +4416,64 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   '.pd-side{background:linear-gradient(160deg,rgba(20,60,130,.45),rgba(4,16,46,.9));border:1px solid #155e9c;border-radius:14px;padding:16px;margin-bottom:12px}'+
   '.pd-linha{display:flex;justify-content:space-between;align-items:center;margin:10px 0}.pd-linha b{font-size:1.4rem}';
   document.head.appendChild(css);
-  async function desenha(){
-    var el=document.getElementById('cd84-dia-conteudo');if(!el||typeof db==='undefined')return;
+  // Corte de leituras 2026-12-30: desenha da memoria. Fila e cargas vem dos
+  // listeners principais (window.cd84FilaPatioDocs / cd84DocasCarregamentosDocs);
+  // historico e saidas so de hoje, em listener; tabela/veiculos de frete com
+  // cache de 10 min (mesmo padrao da aba Frete). Timer de 15s nao rele nada.
+  var pdHistHoje=null,pdSaidasHoje=null,pdDiaChave=0,pdPararHist=null,pdPararSaidas=null;
+  var pdMapaFrete=null,pdVeicFrete=null,pdFreteEm=0,pdFreteTentativaEm=0,pdFreteCarregando=false,pdFretePronto=false;
+  function pdInicioHoje(){var h=new Date();h.setHours(0,0,0,0);return h}
+  function pdAssinaHoje(){
+    var chave=pdInicioHoje().getTime();
+    if(chave===pdDiaChave&&pdPararHist&&pdPararSaidas)return;
+    pdDiaChave=chave;
+    if(pdPararHist)pdPararHist();if(pdPararSaidas)pdPararSaidas();
+    pdHistHoje=null;pdSaidasHoje=null;
     try{
-      var agora=Date.now(),hoje=new Date();hoje.setHours(0,0,0,0);
-      var fila=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca','Em Viagem']).get();
+      pdPararHist=db.collection('docas_historico').where('finalizadoEm','>=',chave).onSnapshot(function(s){pdHistHoje=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});agenda()},function(){if(pdHistHoje===null)pdHistHoje=[];agenda()});
+      pdPararSaidas=db.collection('fila_patio').where('timestampSaida','>=',chave).onSnapshot(function(s){pdSaidasHoje=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});agenda()},function(){if(pdSaidasHoje===null)pdSaidasHoje=[];agenda()});
+    }catch(e){pdHistHoje=pdHistHoje||[];pdSaidasHoje=pdSaidasHoje||[]}
+  }
+  function pdCarregaFrete(){
+    var agoraMs=Date.now();
+    if(pdFreteCarregando)return;
+    if(pdMapaFrete&&pdVeicFrete&&agoraMs-pdFreteEm<600000)return;
+    if(agoraMs-pdFreteTentativaEm<60000)return;
+    pdFreteTentativaEm=agoraMs;pdFreteCarregando=true;
+    Promise.all([db.collection('tabela_frete').get(),db.collection('veiculos_frete').get()]).then(function(rs){
+      var mapaF={},mv={};
+      rs[0].docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
+      rs[1].docs.forEach(function(d){mv[d.id]=d.data()});
+      pdMapaFrete=mapaF;pdVeicFrete=mv;pdFreteEm=Date.now();pdFreteCarregando=false;pdFretePronto=true;agenda();
+    }).catch(function(){pdFreteCarregando=false;pdFretePronto=true;agenda()});
+  }
+  var pdAgendaT=null;
+  function agenda(){clearTimeout(pdAgendaT);pdAgendaT=setTimeout(desenha,600)}
+  window.cd84PdAgenda=agenda;
+  function desenha(){
+    var el=document.getElementById('cd84-dia-conteudo');if(!el||typeof db==='undefined')return;
+    pdAssinaHoje();pdCarregaFrete();
+    if(!window.cd84FilaPatioDocs||!window.cd84DocasCarregamentosDocs||pdHistHoje===null||pdSaidasHoje===null||!pdFretePronto)return; // aguarda a 1a carga, mantem a tela atual
+    try{
+      var agora=Date.now(),hoje=pdInicioHoje();
       var ag=[],dc=[],vg=[];
-      fila.docs.forEach(function(d){var v=d.data();v._id=d.id;if(v.status==='Aguardando')ag.push(v);else if(v.status==='Em Doca')dc.push(v);else if(v.timestampSaida&&v.timestampSaida>=hoje.getTime())vg.push(v)});
+      window.cd84FilaPatioDocs.forEach(function(orig){var v=Object.assign({},orig);v._id=orig.id;if(v.status==='Aguardando')ag.push(v);else if(v.status==='Em Doca')dc.push(v);else if(v.status==='Em Viagem'&&v.timestampSaida&&v.timestampSaida>=hoje.getTime())vg.push(v)});
       ag.sort(function(x,y){return (x.timestampChegada||0)-(y.timestampChegada||0)});dc.sort(function(x,y){return (x.timestampChamada||0)-(y.timestampChamada||0)});vg.sort(function(x,y){return (x.timestampSaida||0)-(y.timestampSaida||0)});
-      var cargas=await db.collection('docas_carregamentos').get();
+      var cargasDocs=window.cd84DocasCarregamentosDocs.map(function(orig){var x=Object.assign({},orig);x._id=orig.id;return x});
       var semValor=0,semVeic=0,prontas=0;
-      cargas.docs.forEach(function(d){var c=d.data();if(!c.filial)return;
+      cargasDocs.forEach(function(c){if(!c.filial)return;
         if(!(+c.valor>0))semValor++;else if(!String(c.veiculo||'').trim())semVeic++;else prontas++;});
-      var hist=await db.collection('docas_historico').where('finalizadoEm','>=',hoje.getTime()).get();
-      var fatHoje=0;hist.docs.forEach(function(d){fatHoje+=+d.data().valor||0});
-      var fatTotal=0;cargas.docs.forEach(function(d){fatTotal+=+d.data().valor||0});fatTotal+=fatHoje;
+      var histHoje=pdHistHoje;
+      var fatHoje=0;histHoje.forEach(function(x){fatHoje+=+x.valor||0});
+      var fatTotal=0;cargasDocs.forEach(function(c){fatTotal+=+c.valor||0});fatTotal+=fatHoje;
       var freteDia=0,freteSem=0;
-      var fatAtual=0;try{var rd=await db.doc('docas_resumo/dia_'+hoje.toISOString().slice(0,10)).get();if(rd.exists)fatAtual=+rd.data().total||0}catch(e){}
-      try{var tab=await db.collection('tabela_frete').get(),mapaF={},mv={};
-        tab.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
-        var vfs=await db.collection('veiculos_frete').get();vfs.docs.forEach(function(d){mv[d.id]=d.data()});
-        var concl=await db.collection('fila_patio').where('status','==','Concluido').get();
-        var viagensHoje=vg.concat(concl.docs.map(function(d){return d.data()}).filter(function(v){return v.timestampSaida&&v.timestampSaida>=hoje.getTime()}));
+      if(pdMapaFrete&&pdVeicFrete){
+        var mapaF=pdMapaFrete,mv=pdVeicFrete;
+        var viagensHoje=vg.concat(pdSaidasHoje.filter(function(v){return v.status==='Concluido'}));
         viagensHoje.forEach(function(v){var cods=String(v.filial||'').match(/\d+/g)||[],tipo=(mv[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||{}).tipoCod||v.tipoVeiculo||'',melhor=null;
           cods.forEach(function(k){var val=mapaF[k+'_'+tipo];if(val!=null&&(melhor===null||val>melhor))melhor=val});
           if(melhor===null)freteSem++;else freteDia+=melhor;});
-      }catch(e){}
+      }
       var docas={};dc.forEach(function(v){var n=parseInt(String(v.doca||'').replace(/\D/g,''),10);if(n){docas[n]=docas[n]||[];docas[n].push(v)}});
       ag.filter(function(v){return v.viagemRapidaAtiva&&v.vrDoca}).forEach(function(v){var n=parseInt(String(v.vrDoca).replace(/\D/g,''),10);if(n){var vv=Object.assign({},v,{doca:v.vrDoca,filial:v.vrFilial,timestampChamada:v.vrChamadaEm,vr:true});docas[n]=docas[n]||[];docas[n].push(vv);dc.push(vv)}});
       var maxDoca=8,livres=0,grade='';
@@ -4459,7 +4493,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       '<span class="pd-vivo">● AO VIVO</span><span>'+new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'long'})+'</span><b style="font-size:1.4rem">'+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})+'</b></div>'+
       '<div class="pd-cards">'+card('⏳','AGUARDANDO',ag.length,'veículos na fila','ag')+card('🚛','EM DOCA',dc.length,'carregando • operação ativa','dc')+card('🛣️','EM VIAGEM HOJE',vg.length,'saíram hoje','vg')+card('🏭','DOCAS LIVRES',livres,'disponíveis agora','livres')+'</div>'+
       '<div class="pd-grid"><div><h3>🗺️ MAPA DE DOCAS <small style="font-weight:400">🟢 dentro do prazo · 🟡 atenção · 🔴 verificar · ⬜ livre</small></h3><div class="pd-mapa">'+grade+'</div></div>'+
-      '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',hist.size,'#38bdf8')+'</div>'+
+      '<div><div class="pd-side"><h3>📋 CARGAS DO DIA</h3>'+linha('🟧','Sem valor',semValor,'#f59e0b')+linha('🟪','Sem veículo',semVeic,'#a855f7')+linha('🟩','Prontas',prontas,'#22c55e')+linha('✅','Finalizadas',histHoje.length,'#38bdf8')+'</div>'+
       '<div class="pd-side"><h3>💰 FATURAMENTO</h3>'+
       '<small>Faturamento total</small><div style="font-size:1.7rem;font-weight:900">'+brl(fatTotal)+'</div>'+
       '<small>Finalizadas hoje</small><div style="font-size:1.4rem;font-weight:900;color:#7dd3fc">'+brl(fatHoje)+'</div>'+
@@ -4485,7 +4519,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       el.querySelectorAll('[data-pd-livre]').forEach(function(c){c.onclick=function(){
         var doca=c.dataset.pdLivre;
         if(window.cd84ExigirAutorizado&&!window.cd84ExigirAutorizado())return;
-        var lojas=cargas.docs.map(function(d){var x=d.data();x._id=d.id;return x}).filter(function(x){return x.filial});
+        var lojas=cargasDocs.filter(function(x){return x.filial});
         mostra('🏭 Definir Doca '+doca,
         '<label style="font-weight:800">Lojas no pátio (Expedição) — toque para selecionar, pode mais de uma</label>'+
         '<div style="font-size:.8rem;margin:4px 0 2px;color:rgba(255,255,255,.85)"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(37,99,235,.55);border:2px solid rgba(56,189,248,.65);vertical-align:-2px"></span> já com veículo carregando &nbsp; <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.25);vertical-align:-2px"></span> sem veículo</div>'+
@@ -4537,7 +4571,7 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       }});
       el.querySelectorAll('[data-pd-placa]').forEach(function(c){c.onclick=function(){
         var v=dc.find(function(x){return x.placa===c.dataset.pdPlaca});if(!v)return;
-        var linhas=cargas.docs.map(function(d){return d.data()}).filter(function(x){return String(x.veiculo||'').includes(v.placa)});
+        var linhas=cargasDocs.filter(function(x){return String(x.veiculo||'').includes(v.placa)});
         var valor=linhas.reduce(function(t,x){return t+(+x.valor||0)},0);
         var dh=function(ts){return ts?new Date(ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'-'};
         mostra('🚛 '+escD(v.placa),
@@ -4578,14 +4612,10 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       }});
     }catch(e){el.textContent='Erro ao carregar: '+e.message}
   }
+  pdAssinaHoje();pdCarregaFrete();
+  // tempo real vem dos listeners principais (cd84PdAgenda) e dos de hoje acima;
+  // o timer de 15s so atualiza tempos/relogio desenhando da memoria, sem reler
   setTimeout(desenha,3000);setInterval(desenha,15000);
-  // tempo real: qualquer mudanca nas colecoes redesenha na hora
-  try{
-    var t;function agenda(){clearTimeout(t);t=setTimeout(desenha,600)}
-    db.collection('fila_patio').where('status','in',['Aguardando','Em Doca','Em Viagem']).onSnapshot(agenda,function(){});
-    db.collection('docas_carregamentos').onSnapshot(agenda,function(){});
-    db.collection('docas_historico').onSnapshot(agenda,function(){});
-  }catch(e){}
 })();
 </script>
 <script>
