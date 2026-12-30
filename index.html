@@ -490,18 +490,33 @@ const VAPID_KEY="BCOAMVhfSIuL6GzP9U690nI0-Vi1rkSivZW9qq0kfSD6q9hP9_U_Ltx_nq19t-D
 let mensageria=null;
 try{mensageria=firebase.messaging()}catch(e){console.error("Firebase Messaging não suportado:",e)}
 function solicitarPermissaoNotificacao(emailUsuario){
- if(!mensageria||!('Notification'in window)||!('serviceWorker'in navigator)){console.log("Navegador sem suporte a push.");return}
- navigator.serviceWorker.register('firebase-messaging-sw.js').then(registration=>{
-  Notification.requestPermission().then(permissao=>{
-   if(permissao!=='granted'){console.log("Permissão de notificação negada.");return}
-   mensageria.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:registration}).then(token=>{
-    if(!token)return;
-    db.collection("tokens_notificacao").doc(emailUsuario).set({
-     email:emailUsuario,token:token,atualizadoEm:Date.now()
-    },{merge:true}).catch(err=>console.error("Erro ao salvar token:",err));
-   }).catch(err=>console.error("Erro ao obter token:",err));
+ // Retorna Promise<{ok,permissao,etapa,erro}>: ok=true somente depois
+ // que o token foi gravado em tokens_notificacao (set confirmado).
+ // Falha nao fica so no console: quem chama mostra o erro na tela.
+ const falha=(etapa,err)=>{const m=(err&&(err.code||err.message))||String(err||etapa);console.error("Push ("+etapa+"):",err);return{ok:false,etapa:etapa,erro:m}};
+ if(!mensageria||!('Notification'in window)||!('serviceWorker'in navigator))return Promise.resolve(falha("suporte","Navegador sem suporte a push"));
+ const emailDoc=String(emailUsuario||"").toLowerCase();
+ // Campo email com a caixa exata da conta logada: a regra do Firestore
+ // compara com request.auth.token.email; o documento continua em
+ // minusculas, que e como a funcao de push procura.
+ const emailCampo=(auth.currentUser&&auth.currentUser.email)||emailDoc;
+ let etapaAtual="service-worker";
+ const fluxo=navigator.serviceWorker.register('firebase-messaging-sw.js').then(registration=>{
+  etapaAtual="permissao";
+  return Notification.requestPermission().then(permissao=>{
+   if(permissao!=='granted')return{ok:false,permissao:permissao};
+   etapaAtual="token";
+   return mensageria.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:registration}).then(token=>{
+    if(!token)return falha("token","Token vazio");
+    etapaAtual="gravar-token";
+    return db.collection("tokens_notificacao").doc(emailDoc).set({
+     email:emailCampo,token:token,atualizadoEm:Date.now()
+    },{merge:true}).then(()=>({ok:true,permissao:permissao}));
+   });
   });
- }).catch(err=>console.error("Erro ao registrar Service Worker:",err));
+ });
+ const limite=new Promise(res=>setTimeout(()=>res(falha("tempo","Tempo esgotado registrando o aparelho")),20000));
+ return Promise.race([fluxo.catch(err=>falha(etapaAtual,err)),limite]);
 }
 auth.onAuthStateChanged(user=>{
  if(user){
@@ -738,6 +753,7 @@ function iniciarListenerHistorico(){
   window.solicitarPermissaoNotificacao = em => {
     if (!("Notification" in window) || Notification.permission !== "default" || Date.now() - (+localStorage.getItem("cd84_notif_no") || 0) < 864e5) return origNot(em);
     pendEm = em; $("ax-not").classList.add("on");
+    return Promise.resolve({ok:false,permissao:"default"});
   };
   $("ax-nok").onclick = () => { $("ax-not").classList.remove("on"); origNot(pendEm); };
   $("ax-nno").onclick = () => { localStorage.setItem("cd84_notif_no", Date.now()); $("ax-not").classList.remove("on"); };
@@ -3150,10 +3166,14 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
 </script>
 <script>
 (function(){
-  // Botao "Ativar avisos de chamada" (2026-12-30): resolve quem tocou
-  // "Agora nao" (adiado 24h) e quem ja negou a permissao no navegador.
+  // Botao "Ativar avisos de chamada" (2026-12-30; correcao no mesmo
+  // dia): "Avisos ativados" so depois que a gravacao do token em
+  // tokens_notificacao confirma. Abriu logado com permissao concedida,
+  // forca registro/atualizacao do token; erro aparece na tela.
   var cd84avEmail="";
-  var cd84avUltimaPermissao=null;
+  var cd84avEstado=""; // "" | registrando | registrado | erro
+  var cd84avErro="";
+  var cd84avUltimaTentativa=0;
   var cd84avCaixa=document.createElement("div");
   cd84avCaixa.id="cd84av-caixa";
   cd84avCaixa.style.cssText="display:none;margin:0 0 14px";
@@ -3172,47 +3192,90 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
     if(!("Notification" in window)) return "sem-suporte";
     return Notification.permission; // default | granted | denied
   }
+  function cd84avEsc(t){ return String(t==null?"":t).replace(/[<>&"]/g,""); }
   function cd84avMostrarAjuda(html){
     cd84avAjuda.innerHTML=html;
     cd84avAjuda.style.display="";
   }
-  function cd84avAtualizar(){
+  function cd84avPintar(){
     if(!cd84avEmail){ cd84avCaixa.style.display="none"; return; }
     cd84avCaixa.style.display="";
-    var p=cd84avPermissao();
-    if(p==="granted"){
+    if(cd84avPermissao()==="granted" && cd84avEstado==="registrado"){
       cd84avBtn.textContent="✅ Avisos ativados";
       cd84avBtn.style.background="#14532d";
       cd84avBtn.style.color="#dcfce7";
       cd84avBtn.disabled=true;
       cd84avBtn.style.cursor="default";
       cd84avAjuda.style.display="none";
+    }else if(cd84avEstado==="registrando"){
+      cd84avBtn.textContent="⏳ Ativando avisos...";
+      cd84avBtn.style.background="#f6c453";
+      cd84avBtn.style.color="#12356e";
+      cd84avBtn.disabled=true;
+      cd84avBtn.style.cursor="default";
     }else{
       cd84avBtn.textContent="🔔 Ativar avisos de chamada";
       cd84avBtn.style.background="#f6c453";
       cd84avBtn.style.color="#12356e";
       cd84avBtn.disabled=false;
       cd84avBtn.style.cursor="pointer";
+      if(cd84avEstado==="erro" && cd84avErro){
+        cd84avMostrarAjuda(
+          "<b>Não consegui registrar este aparelho para os avisos.</b><br>"+
+          "Erro: "+cd84avEsc(cd84avErro)+"<br>"+
+          "Toque no botão <b>Ativar avisos de chamada</b> para tentar de novo. "+
+          "Se continuar, mostre esta tela para a expedição.");
+      }
     }
-    // Liberou nas configuracoes e voltou: registra o token agora.
-    if(p==="granted" && cd84avUltimaPermissao && cd84avUltimaPermissao!=="granted" &&
-       typeof window.solicitarPermissaoNotificacao==="function"){
-      window.solicitarPermissaoNotificacao(cd84avEmail);
+  }
+  function cd84avRegistrar(){
+    if(!cd84avEmail || cd84avEstado==="registrando" || cd84avEstado==="registrado") return;
+    if(typeof window.solicitarPermissaoNotificacao!=="function") return;
+    cd84avEstado="registrando";
+    cd84avErro="";
+    cd84avUltimaTentativa=Date.now();
+    cd84avPintar();
+    var emailTentativa=cd84avEmail;
+    Promise.resolve(window.solicitarPermissaoNotificacao(emailTentativa)).then(function(r){
+      if(emailTentativa!==cd84avEmail) return;
+      if(r && r.ok){
+        cd84avEstado="registrado";
+        cd84avErro="";
+      }else if(r && r.permissao && r.permissao!=="granted"){
+        cd84avEstado=""; // ainda nao aceitou: sem erro na tela
+      }else{
+        cd84avEstado="erro";
+        cd84avErro=((r&&r.etapa)?r.etapa+": ":"")+((r&&r.erro)||"erro desconhecido");
+      }
+      cd84avPintar();
+    }).catch(function(e){
+      if(emailTentativa!==cd84avEmail) return;
+      cd84avEstado="erro";
+      cd84avErro=String((e&&(e.code||e.message))||e);
+      cd84avPintar();
+    });
+  }
+  function cd84avAtualizar(){
+    cd84avPintar();
+    // Logado com permissao concedida (abriu o app, ou liberou nas
+    // configuracoes e voltou): forca registro/atualizacao do token,
+    // sem depender do primeiro pedido. Nova tentativa automatica no
+    // maximo a cada 30s enquanto nao confirmar.
+    if(cd84avEmail && cd84avPermissao()==="granted" &&
+       cd84avEstado!=="registrado" && cd84avEstado!=="registrando" &&
+       Date.now()-cd84avUltimaTentativa>30000){
+      cd84avRegistrar();
     }
-    cd84avUltimaPermissao=p;
   }
   cd84avBtn.addEventListener("click",function(){
     var p=cd84avPermissao();
-    if(p==="default"){
+    if(p==="default" || p==="granted"){
       // O toque no botao ja e a escolha: marca o adiamento para o fluxo
       // existente ir direto ao pedido do navegador, sem repetir a tela
       // explicativa, e salvar o token em tokens_notificacao.
       try{ localStorage.setItem("cd84_notif_no",String(Date.now())); }catch(e){}
-      if(typeof window.solicitarPermissaoNotificacao==="function"){
-        window.solicitarPermissaoNotificacao(cd84avEmail);
-      }
-      setTimeout(cd84avAtualizar,1500);
-      setTimeout(cd84avAtualizar,4000);
+      cd84avUltimaTentativa=0;
+      cd84avRegistrar();
     }else if(p==="denied"){
       cd84avMostrarAjuda(
         "<b>As notificações estão bloqueadas neste aparelho.</b><br>"+
@@ -3236,8 +3299,13 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   setInterval(cd84avAtualizar,5000);
   try{
     firebase.auth().onAuthStateChanged(function(user){
-      cd84avEmail=user&&user.email?String(user.email).toLowerCase():"";
-      cd84avUltimaPermissao=null;
+      var novoEmail=user&&user.email?String(user.email).toLowerCase():"";
+      if(novoEmail!==cd84avEmail){
+        cd84avEmail=novoEmail;
+        cd84avEstado="";
+        cd84avErro="";
+        cd84avUltimaTentativa=0;
+      }
       cd84avAtualizar();
     });
   }catch(e){}
