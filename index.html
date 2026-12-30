@@ -3312,5 +3312,23 @@ body.logado .tabs{background:linear-gradient(90deg,var(--cd84-premium-a),var(--c
   cd84avAtualizar();
 })();
 </script>
+<script>
+(function(){
+  // Versao do app dos motoristas (2026-12-30): selo discreto no
+  // cabecalho logado (#appbar), ao lado do nome. Somente exibicao;
+  // nao altera nenhuma logica. A versao do jogo Defesa do Patio
+  // (v1.9, no titulo do jogo) e independente desta.
+  var cd84verBar=document.getElementById("appbar");
+  if(!cd84verBar||document.getElementById("cd84ver")) return;
+  var cd84verSelo=document.createElement("span");
+  cd84verSelo.id="cd84ver";
+  cd84verSelo.textContent="v2.1";
+  cd84verSelo.title="Versão do app";
+  cd84verSelo.style.cssText="flex:none;background:#12356e;color:#eaf2ff;font-size:.68rem;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px";
+  var cd84verNome=cd84verBar.querySelector(".nm");
+  if(cd84verNome&&cd84verNome.nextSibling) cd84verBar.insertBefore(cd84verSelo,cd84verNome.nextSibling);
+  else cd84verBar.appendChild(cd84verSelo);
+})();
+</script>
 </body>
 </html>
