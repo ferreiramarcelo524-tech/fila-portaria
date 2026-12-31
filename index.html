@@ -696,6 +696,9 @@ function iniciarListenerFila(){
 }
 
 function iniciarListenerHistorico(){
+ // 2026-12-31 (Marcelo: "Deixa somente pra mim"): historico geral (Todos)
+ // so para o admin principal; para os demais o listener nunca liga.
+ if(!(auth.currentUser&&(auth.currentUser.email||"").toLowerCase()===ADMIN_EMAIL))return;
  if(listenerHistoricoAtivo)return;
  const listaHistorico=document.getElementById('listaHistorico'),msgHistoricoVazio=document.getElementById('msgHistoricoVazio');
  listenerHistoricoAtivo=db.collection("fila_patio").where("status","in",["Aguardando","Em Doca","Em Viagem"]).onSnapshot(snapshot=>{
@@ -792,11 +795,15 @@ function iniciarListenerHistorico(){
 
   // histórico: minhas viagens x todos
   function segInit() {
-    if ($("ax-seg")) return;
-    $("tab-historico").insertAdjacentHTML("afterbegin", '<div class="ax-seg" id="ax-seg"><button type="button" data-v="min">Minhas viagens</button><button type="button" data-v="all">Todos</button></div><div id="minhasViagens"></div>');
+    // 2026-12-31: "Todos" somente para o admin principal; demais motoristas
+    // veem so "Minhas viagens". Reconstrói a cada login p/ troca de conta.
+    if ($("ax-seg")) $("ax-seg").remove();
+    if ($("minhasViagens")) $("minhasViagens").remove();
+    $("tab-historico").insertAdjacentHTML("afterbegin", '<div class="ax-seg" id="ax-seg"><button type="button" data-v="min">Minhas viagens</button>' + (souAdmin() ? '<button type="button" data-v="all">Todos</button>' : '') + '</div><div id="minhasViagens"></div>');
     $("ax-seg").onclick = e => { if (e.target.dataset.v) seg(e.target.dataset.v); }; seg(souAdmin() ? "all" : "min");
   }
   function seg(v) {
+    if (v === "all" && !souAdmin()) v = "min";
     document.querySelectorAll("#ax-seg button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     $("minhasViagens").style.display = v === "min" ? "" : "none"; ["listaHistorico", "msgHistoricoVazio"].forEach(i => $(i).style.display = v === "all" ? "" : "none");
     if (v === "min") hist(); else if ($("tab-historico").classList.contains("ativo")) iniciarListenerHistorico();
