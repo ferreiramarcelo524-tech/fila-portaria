@@ -4524,10 +4524,14 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   document.head.appendChild(css);
   // Corte de leituras 2026-12-30: desenha da memoria. Fila e cargas vem dos
   // listeners principais (window.cd84FilaPatioDocs / cd84DocasCarregamentosDocs);
-  // historico e saidas so de hoje, em listener; tabela/veiculos de frete com
-  // cache de 10 min (mesmo padrao da aba Frete). Timer de 15s nao rele nada.
+  // historico e saidas so de hoje, em listener. Timer de 15s nao rele nada.
+  // Corte de leituras 2026-12-31: tabela/veiculos de frete em listener unico
+  // (consulta simples da colecao, identica a do frete.js, o SDK compartilha),
+  // em vez de buscar as colecoes inteiras a cada 10 min por aba.
   var pdHistHoje=null,pdSaidasHoje=null,pdDiaChave=0,pdPararHist=null,pdPararSaidas=null;
-  var pdMapaFrete=null,pdVeicFrete=null,pdFreteEm=0,pdFreteTentativaEm=0,pdFreteCarregando=false,pdFretePronto=false;
+  var pdMapaFrete=null,pdVeicFrete=null,pdFretePronto=false;
+  var pdFreteTabParar=null,pdFreteVeicParar=null,pdFreteTabErro=false,pdFreteVeicErro=false;
+  var pdFreteTabTentativaEm=0,pdFreteVeicTentativaEm=0;
   function pdInicioHoje(){var h=new Date();h.setHours(0,0,0,0);return h}
   function pdAssinaHoje(){
     var chave=pdInicioHoje().getTime();
@@ -4540,18 +4544,35 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       pdPararSaidas=db.collection('fila_patio').where('timestampSaida','>=',chave).onSnapshot(function(s){pdSaidasHoje=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});agenda()},function(){if(pdSaidasHoje===null)pdSaidasHoje=[];agenda()});
     }catch(e){pdHistHoje=pdHistHoje||[];pdSaidasHoje=pdSaidasHoje||[]}
   }
+  // Escutas criadas uma vez so (pdCarregaFrete e chamado a cada desenho, mas
+  // so assina se ainda nao assinou). A tela so libera depois das duas
+  // primeiras cargas; se uma falhar, libera mesmo assim (frete zerado, como
+  // no erro da busca antiga) e tenta assinar de novo apos 60s, sem travar.
+  function pdFreteLibera(){
+    if((pdMapaFrete||pdFreteTabErro)&&(pdVeicFrete||pdFreteVeicErro))pdFretePronto=true;
+    agenda();
+  }
   function pdCarregaFrete(){
+    if(typeof db==='undefined')return;
     var agoraMs=Date.now();
-    if(pdFreteCarregando)return;
-    if(pdMapaFrete&&pdVeicFrete&&agoraMs-pdFreteEm<600000)return;
-    if(agoraMs-pdFreteTentativaEm<60000)return;
-    pdFreteTentativaEm=agoraMs;pdFreteCarregando=true;
-    Promise.all([db.collection('tabela_frete').get(),db.collection('veiculos_frete').get()]).then(function(rs){
-      var mapaF={},mv={};
-      rs[0].docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
-      rs[1].docs.forEach(function(d){mv[d.id]=d.data()});
-      pdMapaFrete=mapaF;pdVeicFrete=mv;pdFreteEm=Date.now();pdFreteCarregando=false;pdFretePronto=true;agenda();
-    }).catch(function(){pdFreteCarregando=false;pdFretePronto=true;agenda()});
+    if(!pdFreteTabParar&&agoraMs-pdFreteTabTentativaEm>=60000){
+      pdFreteTabTentativaEm=agoraMs;
+      try{
+        pdFreteTabParar=db.collection('tabela_frete').onSnapshot(function(s){
+          var mapaF={};s.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
+          pdMapaFrete=mapaF;pdFreteTabErro=false;pdFreteLibera();
+        },function(){pdFreteTabParar=null;pdFreteTabErro=true;pdFreteLibera()});
+      }catch(e){pdFreteTabParar=null;pdFreteTabErro=true;pdFreteLibera()}
+    }
+    if(!pdFreteVeicParar&&agoraMs-pdFreteVeicTentativaEm>=60000){
+      pdFreteVeicTentativaEm=agoraMs;
+      try{
+        pdFreteVeicParar=db.collection('veiculos_frete').onSnapshot(function(s){
+          var mv={};s.docs.forEach(function(d){mv[d.id]=d.data()});
+          pdVeicFrete=mv;pdFreteVeicErro=false;pdFreteLibera();
+        },function(){pdFreteVeicParar=null;pdFreteVeicErro=true;pdFreteLibera()});
+      }catch(e){pdFreteVeicParar=null;pdFreteVeicErro=true;pdFreteLibera()}
+    }
   }
   var pdAgendaT=null;
   function agenda(){clearTimeout(pdAgendaT);pdAgendaT=setTimeout(desenha,600)}
