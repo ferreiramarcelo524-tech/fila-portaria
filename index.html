@@ -402,7 +402,7 @@ function mudarAba(nomeAba){
   document.getElementById('btn-tab-'+a).classList.toggle('active',a===nomeAba);
  });
  if(nomeAba==='fila'||nomeAba==='doca'||nomeAba==='loja')iniciarListenerFila();
- if(nomeAba==='historico')iniciarListenerHistorico();
+ // Corte de leituras 2026-12-31: historico geral (Todos) so liga ao tocar em Todos
 }
 
 const CD84_LAT=-5.3499439,CD84_LON=-49.0866814;
@@ -764,7 +764,7 @@ function iniciarListenerHistorico(){
     origAba(n); ativa = n;
     const id = { fila: "listaFila", doca: "listaDoca", loja: "listaLoja", historico: "listaHistorico" }[n];
     if (id && !loaded[n] && !$(id).children.length) $(id).innerHTML = '<div class="ax-sk"></div>'.repeat(3);
-    loaded[n] = 1; if (n === "historico") hist();
+    loaded[n] = 1; if (n === "historico") { hist(); const b = document.querySelector("#ax-seg .on"); if (b && b.dataset.v === "all") iniciarListenerHistorico(); }
   };
   let sx = 0, sy = 0;
   ct.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -799,7 +799,7 @@ function iniciarListenerHistorico(){
   function seg(v) {
     document.querySelectorAll("#ax-seg button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     $("minhasViagens").style.display = v === "min" ? "" : "none"; ["listaHistorico", "msgHistoricoVazio"].forEach(i => $(i).style.display = v === "all" ? "" : "none");
-    if (v === "min") hist();
+    if (v === "min") hist(); else if ($("tab-historico").classList.contains("ativo")) iniciarListenerHistorico();
   }
   async function hist() {
     const em = auth.currentUser && auth.currentUser.email.toLowerCase(), s = $("ax-seg"), box = $("minhasViagens"); if (!em || !s || s.querySelector(".on").dataset.v !== "min") return;
