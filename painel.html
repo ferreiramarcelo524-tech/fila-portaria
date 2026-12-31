@@ -1600,7 +1600,16 @@ bg.onload=()=>requestAnimationFrame(frame);
     if (btnAba) btnAba.classList.toggle("hidden", !window.cd84Autorizado);
     const btnUso = $("btn-uso-firebase"); if (btnUso) btnUso.classList.toggle("hidden", !window.cd84Autorizado);
     const btnAv = $("btn-aviso-motoristas"); if (btnAv) btnAv.classList.toggle("hidden", !window.cd84Autorizado);
-    const btnRec = $("btn-tab-recebimento"); if (btnRec) btnRec.classList.toggle("hidden", email !== ADMINISTRADOR_PRINCIPAL);
+    // Recebimento OCULTO para todos (inclusive o administrador principal)
+    // desde 2026-12-31, a pedido do Marcelo ("por enquanto"). Codigo da aba
+    // e colecoes estoque_cd84/recebimentos_cd84 intactos; sem o botao, a
+    // assinatura preguicosa nunca dispara. Para reexibir so para o e-mail
+    // dele, trocar a linha do btnRec abaixo por:
+    //   btnRec.classList.toggle("hidden", email !== ADMINISTRADOR_PRINCIPAL);
+    // e remover o redirecionamento da secRec.
+    const btnRec = $("btn-tab-recebimento"); if (btnRec) btnRec.classList.add("hidden");
+    const secRec = $("tab-recebimento");
+    if (secRec && secRec.classList.contains("ativo") && typeof mudarAbaPainel === "function") mudarAbaPainel("dia");
     if (!window.cd84Autorizado) {
       const sec = $("tab-usuarios");
       if (sec && sec.classList.contains("ativo") && typeof mudarAbaPainel === "function") mudarAbaPainel("operacao");
