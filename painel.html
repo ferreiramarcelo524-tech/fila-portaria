@@ -2663,16 +2663,23 @@ bg.onload=()=>requestAnimationFrame(frame);
   btn.onclick = () => {
     tabs.querySelectorAll("[data-sub]").forEach(b => b.classList.remove("active")); btn.classList.add("active");
     sec.querySelectorAll(".fr-sub").forEach(x => x.classList.add("hidden")); document.getElementById("fr-periodo-card").classList.add("hidden"); box.classList.remove("hidden");
+    desenhaPx();
   };
   tabs.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => { btn.classList.remove("active"); box.classList.add("hidden"); }));
 
-  let nomes = null;
+  let nomes = null, pxCods = [];
   const carregaNomes = () => nomes || (nomes = db.collection("tabela_frete").get().then(s => { const m = {}; s.forEach(d => { const r = d.data(); if (!m[r.codigo]) m[r.codigo] = String(r.nome || "").replace(/MATEUS SUPERMERCADOS S\.A\.\s*/i, ""); }); return m; }).catch(() => ({})));
-  db.collection("lojas_proximas").onSnapshot(async s => {
-    const cods = s.docs.map(d => d.id).sort((a, b) => a - b); window.cd84Proximas = new Set(cods);
-    const n = await carregaNomes();
-    document.getElementById("px-vazio").style.display = cods.length ? "none" : "block";
-    document.getElementById("px-lista").innerHTML = cods.map(k => `<span class="px-chip"><b>${esc(k)}</b>${n[k] ? " · " + esc(n[k]) : ""}<i data-px-del="${esc(k)}" title="Remover">✕</i></span>`).join("");
+  // Corte de leituras 2026-12-31: os nomes da tabela_frete (colecao inteira)
+  // so sao lidos quando a subaba Lojas Proximas esta aberta; o conjunto de
+  // codigos (retorno rapido) continua em tempo real, colecao pequena.
+  const desenhaPx = async () => {
+    const n = box.classList.contains("hidden") ? {} : await carregaNomes();
+    document.getElementById("px-vazio").style.display = pxCods.length ? "none" : "block";
+    document.getElementById("px-lista").innerHTML = pxCods.map(k => `<span class="px-chip"><b>${esc(k)}</b>${n[k] ? " · " + esc(n[k]) : ""}<i data-px-del="${esc(k)}" title="Remover">✕</i></span>`).join("");
+  };
+  db.collection("lojas_proximas").onSnapshot(s => {
+    pxCods = s.docs.map(d => d.id).sort((a, b) => a - b); window.cd84Proximas = new Set(pxCods);
+    desenhaPx();
   }, () => {});
   const logado = () => window.cd84ExigirAutorizado(); // USUÁRIOS AUTORIZADOS
   document.getElementById("px-add").onclick = () => {
@@ -4353,27 +4360,28 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
   function estado(){try{return JSON.parse(localStorage.getItem('cd84_avisos_limite')||'{}')}catch(e){return{}}}
   function salva(e){try{localStorage.setItem('cd84_avisos_limite',JSON.stringify(e))}catch(x){}}
   async function checa(){
-    if(typeof db==='undefined')return;
+    // Corte de leituras 2026-12-31: usa os dados ja em memoria dos listeners
+    // principais (mesmos docs da consulta antiga), sem .get() a cada minuto.
+    if(!window.cd84FilaPatioDocs||!window.cd84DocasCarregamentosDocs)return;
     var agora=Date.now(),avisos=[];
     try{
-      var snap=await db.collection('fila_patio').where('status','in',['Aguardando','Em Doca']).get();
-      snap.docs.forEach(function(d){var v=d.data();
+      window.cd84FilaPatioDocs.forEach(function(v){
+        if(v.status!=='Aguardando'&&v.status!=='Em Doca')return;
         if(v.status==='Aguardando'&&v.timestampChegada&&agora-v.timestampChegada<10*60e3)
-          avisos.push({id:'ch-'+d.id,txt:'🆕 '+v.placa+' chegou na fila'+(v.motorista?' · '+v.motorista:'')});
+          avisos.push({id:'ch-'+v.id,txt:'🆕 '+v.placa+' chegou na fila'+(v.motorista?' · '+v.motorista:'')});
         var limA=window.cd84LimitesDoca((window.cd84TiposVeiculo||{})[String(v.placa||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()]||v.tipoVeiculo);
         if(v.status==='Em Doca'&&v.timestampChamada&&agora-v.timestampChamada>=limA.verde*3600e3){
           var td=agora-v.timestampChamada,cor=td>=limA.vermelho*3600e3?'vermelho':(td>=limA.amarelo*3600e3?'amarelo':'verde');
-          avisos.push({id:'dc-'+d.id+'-'+cor,cor:cor,txt:'🚛 '+v.placa+' em doca há '+fmt(td)+' · '+(v.filial||'-')+' · '+(v.doca||'-')+(cor==='vermelho'?' · ⚠️ verificar':cor==='amarelo'?' · atenção':' · dentro do prazo')});
+          avisos.push({id:'dc-'+v.id+'-'+cor,cor:cor,txt:'🚛 '+v.placa+' em doca há '+fmt(td)+' · '+(v.filial||'-')+' · '+(v.doca||'-')+(cor==='vermelho'?' · ⚠️ verificar':cor==='amarelo'?' · atenção':' · dentro do prazo')});
         }
       });
-      var cargas=await db.collection('docas_carregamentos').get();
       var e=estado();e.visto=e.visto||{};
-      cargas.docs.forEach(function(d){var c=d.data();
+      window.cd84DocasCarregamentosDocs.forEach(function(c){
         var semVeic=!String(c.veiculo||'').trim();
         if((+c.valor||0)>0&&semVeic&&c.filial){
-          if(!e.visto[d.id])e.visto[d.id]=agora;
-          if(agora-e.visto[d.id]>30*60e3)avisos.push({id:'cg-'+d.id,txt:'📦 Carga '+c.filial+' ('+(c.doca||'-')+') sem veículo há '+fmt(agora-e.visto[d.id])});
-        }else delete e.visto[d.id];
+          if(!e.visto[c.id])e.visto[c.id]=agora;
+          if(agora-e.visto[c.id]>30*60e3)avisos.push({id:'cg-'+c.id,txt:'📦 Carga '+c.filial+' ('+(c.doca||'-')+') sem veículo há '+fmt(agora-e.visto[c.id])});
+        }else delete e.visto[c.id];
       });
       salva(e);
     }catch(err){return}
@@ -4773,13 +4781,21 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       alert('Base atualizada pela última planilha: '+lista.length+' produtos.');
     }catch(e){alert('Erro ao importar: '+e.message)}
   }
+  var rcIniciado=false;
   function iniciar(){
+    if(rcIniciado)return;
     if(typeof db==='undefined'){setTimeout(iniciar,1000);return}
+    rcIniciado=true;
     db.collection('estoque_cd84').onSnapshot(function(s){produtos=s.docs.map(function(d){return d.data()});desenha()},function(){desenha()});
     db.collection('recebimentos_cd84').where('em','>=',Date.now()-30*24*60*60*1000).orderBy('em','desc').limit(500).onSnapshot(function(s){recebimentos=s.docs.map(function(d){var x=d.data();x._id=d.id;return x});desenha()},function(){desenha()});
-    desenha();
   }
-  setTimeout(iniciar,2500);
+  // Corte de leituras 2026-12-31: so assina estoque/recebimentos quando a aba
+  // Recebimento e aberta pela 1a vez (antes assinava a cada abertura do
+  // painel, mesmo com a aba oculta). Ate la fica o "Carregando..." da aba.
+  var rcBtn=document.getElementById('btn-tab-recebimento');
+  if(rcBtn)rcBtn.addEventListener('click',iniciar);
+  var rcTab=document.getElementById('tab-recebimento');
+  if(rcTab&&rcTab.classList.contains('ativo'))iniciar();
 })();
 </script>
 <!-- menu inferior premium -->
