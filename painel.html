@@ -564,7 +564,15 @@ bg.onload=()=>requestAnimationFrame(frame);
         </section>
 
         <section class="card historico">
-            <h2>Histórico de Saídas (Em Viagem)</h2>
+            <div class="card-header-flex">
+                <h2>Histórico de Saídas (Em Viagem)</h2>
+                <div class="periodo-seletor">
+                    <span id="cd84-hs-info" style="font-size:.85rem;font-weight:700">Mostrando hoje</span>
+                    <input type="date" id="cd84-hs-data" class="input-data-especifica" title="Pesquisar um dia anterior">
+                    <button type="button" class="periodo-btn" onclick="cd84HsPesquisar()">Pesquisar</button>
+                    <button type="button" class="periodo-btn" onclick="cd84HsHoje()">Hoje</button>
+                </div>
+            </div>
             <table>
                 <thead>
                     <tr>
@@ -1202,10 +1210,83 @@ bg.onload=()=>requestAnimationFrame(frame);
         }
     }
 
+    // Corte de leituras 2026-12-31 (aprovado: oculto + pesquisa): o listener
+    // principal nao escuta mais todas as viagens ja feitas. Ativos
+    // (Aguardando/Em Doca) + saidas de hoje; dia anterior so via pesquisa
+    // sob demanda (cd84HsPesquisar), sem listener permanente do passado.
+    let cd84AtivosDocs = null, cd84ViagensHojeDocs = null, cd84HsBusca = null;
+    let cd84HsDiaChave = 0, cd84HsPararViagens = null;
+    window.cd84HsBuscaMap = {};
+    function cd84HsInicioDia(valor) {
+        let ano, mes, dia;
+        if (valor) { const p = valor.split('-').map(Number); ano = p[0]; mes = p[1]; dia = p[2]; }
+        else {
+            const partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+            const o = {}; partes.forEach(x => o[x.type] = x.value);
+            ano = +o.year; mes = +o.month; dia = +o.day;
+        }
+        const meioDiaUtc = Date.UTC(ano, mes - 1, dia, 12);
+        const p2 = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(meioDiaUtc));
+        const o2 = {}; p2.forEach(x => o2[x.type] = x.value);
+        const offset = Date.UTC(+o2.year, +o2.month - 1, +o2.day, (+o2.hour) % 24, +o2.minute, +o2.second) - meioDiaUtc;
+        return Date.UTC(ano, mes - 1, dia) - offset;
+    }
+    function cd84HsMescla() {
+        if (!cd84AtivosDocs || !cd84ViagensHojeDocs) return; // espera as duas cargas, sem piscar
+        cd84DesenhaPatio(cd84AtivosDocs.concat(cd84ViagensHojeDocs));
+    }
+    function cd84HsAssinaHoje() {
+        const chave = cd84HsInicioDia(null);
+        if (chave === cd84HsDiaChave && cd84HsPararViagens) return;
+        cd84HsDiaChave = chave;
+        if (cd84HsPararViagens) cd84HsPararViagens();
+        cd84ViagensHojeDocs = null;
+        cd84HsPararViagens = db.collection("fila_patio").where("timestampSaida", ">=", chave).onSnapshot((snap) => {
+            cd84ViagensHojeDocs = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() })).filter(v => v.status === 'Em Viagem');
+            cd84HsMescla();
+        }, (err) => { console.error("Erro ao acompanhar saidas de hoje:", err); if (!cd84ViagensHojeDocs) { cd84ViagensHojeDocs = []; cd84HsMescla(); } });
+    }
+    window.cd84HsPesquisar = async () => {
+        const inp = document.getElementById('cd84-hs-data');
+        if (!inp || !inp.value) return;
+        const info = document.getElementById('cd84-hs-info');
+        if (info) info.textContent = 'Pesquisando…';
+        try {
+            const inicio = cd84HsInicioDia(inp.value);
+            const p = inp.value.split('-').map(Number);
+            const fim = cd84HsInicioDia(new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1)).toISOString().slice(0, 10));
+            const snap = await db.collection("fila_patio").where("timestampSaida", ">=", inicio).where("timestampSaida", "<", fim).get();
+            const porPlaca = {};
+            snap.forEach((doc) => {
+                const dados = { id: doc.id, ...doc.data() };
+                if (dados.status !== 'Em Viagem' || !dados.placa) return;
+                const chave = dados.placa.toUpperCase();
+                if (!porPlaca[chave] || (dados.timestampChegada || 0) > (porPlaca[chave].timestampChegada || 0)) porPlaca[chave] = dados;
+            });
+            cd84HsBusca = { data: inp.value, lista: Object.values(porPlaca).sort((a, b) => (b.timestampSaida || 0) - (a.timestampSaida || 0)) };
+            cd84HsMescla();
+        } catch (err) {
+            if (info) info.textContent = cd84HsBusca ? 'Mostrando ' + cd84HsBusca.data.split('-').reverse().join('/') : 'Mostrando hoje';
+            alert("Erro ao pesquisar: " + err.message);
+        }
+    };
+    window.cd84HsHoje = () => {
+        cd84HsBusca = null;
+        const inp = document.getElementById('cd84-hs-data');
+        if (inp) inp.value = '';
+        cd84HsMescla();
+    };
     db.collection("fila_patio")
-      .where("status", "in", ["Aguardando", "Em Doca", "Em Viagem"])
+      .where("status", "in", ["Aguardando", "Em Doca"])
       .onSnapshot((snapshot) => {
-        window.cd84FilaPatioDocs = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })); // Painel do Dia desenha daqui, sem reler
+        cd84AtivosDocs = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        cd84HsMescla();
+      }, (err) => console.error("Erro ao acompanhar a fila:", err));
+    cd84HsAssinaHoje();
+    setInterval(cd84HsAssinaHoje, 60000); // virada do dia reassina a janela de hoje
+
+    function cd84DesenhaPatio(snapshotDocs) {
+        window.cd84FilaPatioDocs = snapshotDocs; // Painel do Dia desenha daqui, sem reler
         if (window.cd84PdAgenda) window.cd84PdAgenda();
         const tabelaPatio = document.getElementById('tabelaPatioCorpo');
         const msgPatio = document.getElementById('msgPatioVazio');
@@ -1216,8 +1297,7 @@ bg.onload=()=>requestAnimationFrame(frame);
 
         let ultimaViagemPorPlaca = {};
 
-        snapshot.forEach((doc) => {
-            const dados = { id: doc.id, ...doc.data() };
+        snapshotDocs.forEach((dados) => {
             if (!dados.placa) return;
 
             const chave = dados.placa.toUpperCase();
@@ -1243,10 +1323,19 @@ bg.onload=()=>requestAnimationFrame(frame);
 
         noPatio.sort((a, b) => a.timestampChegada - b.timestampChegada);
         emViagem.sort((a, b) => b.timestampSaida - a.timestampSaida);
+        const emViagemHoje = emViagem;
+        if (cd84HsBusca) {
+            emViagem = cd84HsBusca.lista.filter(v => !noPatio.some(a => a.id === v.id || (a.placa && v.placa && a.placa.toUpperCase() === v.placa.toUpperCase() && (a.timestampChegada || 0) > (v.timestampChegada || 0))));
+        }
+        window.cd84HsBuscaMap = {};
+        if (cd84HsBusca) emViagem.forEach(v => { window.cd84HsBuscaMap[v.id] = v; });
+        const hsInfo = document.getElementById('cd84-hs-info');
+        if (hsInfo) hsInfo.textContent = cd84HsBusca ? ('Mostrando ' + cd84HsBusca.data.split('-').reverse().join('/') + ' · ' + emViagem.length + ' viagem(ns)') : 'Mostrando hoje';
+        msgViagem.textContent = cd84HsBusca ? 'Nenhum veículo saiu em viagem nesse dia.' : 'Nenhum veículo saiu em viagem hoje.';
 
         window.cd84PatioMap = {};
         noPatio.forEach(v => { window.cd84PatioMap[v.id] = v; });
-        emViagem.forEach(v => { window.cd84PatioMap[v.id] = v; });
+        emViagemHoje.forEach(v => { window.cd84PatioMap[v.id] = v; });
 
         listaAguardandoGlobal = noPatio.filter(v => v.status === 'Aguardando');
 
@@ -1344,12 +1433,12 @@ bg.onload=()=>requestAnimationFrame(frame);
         }
 
         if (window.cd84OnPatioUpdate) window.cd84OnPatioUpdate(noPatio);
-    });
+    }
 
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-op]');
         if (!b) return;
-        const op = b.dataset.op, id = b.dataset.id, v = window.cd84PatioMap[id] || {};
+        const op = b.dataset.op, id = b.dataset.id, v = window.cd84PatioMap[id] || (window.cd84HsBuscaMap || {})[id] || {};
         if (op === 'chamar') chamar(id);
         else if (op === 'liberar') liberar(id);
         else if (op === 'editarRota') editarRota(id, v.filial || '', v.doca || '', v.conferente || '');
