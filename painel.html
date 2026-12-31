@@ -2670,6 +2670,10 @@ bg.onload=()=>requestAnimationFrame(frame);
   const fmt = ts => { const d = new Date(ts); return d.toLocaleDateString("pt-BR", {timeZone:'America/Sao_Paulo', day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("pt-BR", {timeZone:'America/Sao_Paulo', hour: "2-digit", minute: "2-digit" }); };
   let tabP = null, tabT = 0, tok = 0, rect = null;
   const tabela = () => {
+    // Corte de leituras 2026-12-31: reusa o mapa da tabela_frete ja em
+    // memoria (listener do Painel do Dia); so busca se ainda nao carregou.
+    const mem = window.cd84TabelaFreteMapa;
+    if (mem && Object.keys(mem).length) return Promise.resolve(mem);
     if (tabP && Date.now() - tabT < 600000) return tabP;
     tabT = Date.now();
     return tabP = db.collection("tabela_frete").get().then(s => { const m = {}; s.forEach(d => { const r = d.data(); m[r.codigo + "_" + r.tipoCod] = r; }); return m; }).catch(e => { tabP = null; throw e; });
@@ -2766,7 +2770,13 @@ bg.onload=()=>requestAnimationFrame(frame);
   tabs.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => { btn.classList.remove("active"); box.classList.add("hidden"); }));
 
   let nomes = null, pxCods = [];
-  const carregaNomes = () => nomes || (nomes = db.collection("tabela_frete").get().then(s => { const m = {}; s.forEach(d => { const r = d.data(); if (!m[r.codigo]) m[r.codigo] = String(r.nome || "").replace(/MATEUS SUPERMERCADOS S\.A\.\s*/i, ""); }); return m; }).catch(() => ({})));
+  const carregaNomes = () => {
+    // Corte de leituras 2026-12-31: reusa os nomes ja em memoria (listener
+    // do Painel do Dia); so busca a colecao se ainda nao carregou.
+    const mem = window.cd84TabelaFreteNomes;
+    if (mem && Object.keys(mem).length) return Promise.resolve(mem);
+    return nomes || (nomes = db.collection("tabela_frete").get().then(s => { const m = {}; s.forEach(d => { const r = d.data(); if (!m[r.codigo]) m[r.codigo] = String(r.nome || "").replace(/MATEUS SUPERMERCADOS S\.A\.\s*/i, ""); }); return m; }).catch(() => ({})));
+  };
   // Corte de leituras 2026-12-31: os nomes da tabela_frete (colecao inteira)
   // so sao lidos quando a subaba Lojas Proximas esta aberta; o conjunto de
   // codigos (retorno rapido) continua em tempo real, colecao pequena.
@@ -3114,7 +3124,18 @@ bg.onload=()=>requestAnimationFrame(frame);
     copyBtn.parentNode.insertBefore(wrap, copyBtn);
     wrap.querySelector('select').onchange = async e => { localStorage.setItem('cd84_hist_pedidos_dias', e.target.value); await carregarHistorico(); verificarDuplicidade(false); renderTable(); };
   })();
-  carregarHistorico();
+  // Corte de leituras 2026-12-31: historico de pedidos preguicoso — so
+  // carrega (com a limpeza dos antigos) ao abrir a aba Pedidos. A
+  // conversao aguarda garantirHistorico() se ainda nao carregou, entao
+  // o alerta de pedido repetido funciona igual.
+  let histPromise = null;
+  const garantirHistorico = () => {
+    if (histCarregado) return Promise.resolve();
+    if (!histPromise) histPromise = carregarHistorico().then(() => { histPromise = null; });
+    return histPromise;
+  };
+  btn.addEventListener('click', () => { garantirHistorico(); });
+  if (sec.classList.contains('ativo')) garantirHistorico();
   // Botao Historico: acompanha as importacoes (pedidos copiados)
   (function () {
     const copyBtn = document.getElementById('copyBtn'); if (!copyBtn || document.getElementById('histBtn')) return;
@@ -3476,7 +3497,7 @@ bg.onload=()=>requestAnimationFrame(frame);
     await cd84plEtapa(76, 'Conferindo itens casados', 'Aplicando as correções automáticas dos pares…');
     let notificacoesCorrecao = aplicarCorrecaoItensCasados();
     await cd84plEtapa(84, 'Verificando pedidos repetidos', histCarregado ? 'Comparando com o histórico…' : 'Carregando o histórico de pedidos…');
-    if (!histCarregado) await carregarHistorico();
+    if (!histCarregado) await garantirHistorico();
     verificarDuplicidade(true);
     await cd84plEtapa(93, 'Gerando os códigos', currentItems.length + (currentItems.length === 1 ? ' item para montar na tabela…' : ' itens para montar na tabela…'));
     renderTable();
@@ -4559,8 +4580,8 @@ try{setTimeout(function(){if(typeof db!=='undefined')db.collection('veiculos_fre
       pdFreteTabTentativaEm=agoraMs;
       try{
         pdFreteTabParar=db.collection('tabela_frete').onSnapshot(function(s){
-          var mapaF={};s.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor});
-          pdMapaFrete=mapaF;pdFreteTabErro=false;pdFreteLibera();
+          var mapaF={},mapaR={},nomesF={};s.docs.forEach(function(d){var r=d.data();mapaF[r.codigo+'_'+r.tipoCod]=r.valor;mapaR[r.codigo+'_'+r.tipoCod]=r;if(!nomesF[r.codigo])nomesF[r.codigo]=String(r.nome||'').replace(/MATEUS SUPERMERCADOS S\.A\.\s*/i,'')});
+          pdMapaFrete=mapaF;window.cd84TabelaFreteMapa=mapaR;window.cd84TabelaFreteNomes=nomesF;pdFreteTabErro=false;pdFreteLibera();
         },function(){pdFreteTabParar=null;pdFreteTabErro=true;pdFreteLibera()});
       }catch(e){pdFreteTabParar=null;pdFreteTabErro=true;pdFreteLibera()}
     }
